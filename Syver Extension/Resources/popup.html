@@ -1,11 +1,48 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <link rel="stylesheet" href="popup.css">
-    <script type="module" src="popup.js"></script>
+  <meta charset="UTF-8" />
+  <title>Syver Settings</title>
+  <!-- Odnośnik do zewnętrznego pliku CSS -->
+  <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
-    <strong>Hello World!</strong>
+  <h3>Syver Settings</h3>
+
+  <div class="section">
+    <label>
+      Dark Mode
+      <select id="darkMode">
+        <option value="system">System</option>
+        <option value="dark">Always Dark</option>
+        <option value="light">Always Light</option>
+      </select>
+    </label>
+    <div class="info">Choose how the extension applies dark mode.</div>
+  </div>
+
+  <div class="section">
+    <label>
+      Cookies
+      <select id="cookies">
+        <option value="none">Do Nothing</option>
+        <option value="accept">Automatically Accept</option>
+        <option value="reject">Automatically Reject</option>
+      </select>
+    </label>
+    <div class="info">Control how cookie banners are handled.</div>
+  </div>
+
+  <div class="section">
+    <label>
+      <input type="checkbox" id="adBlock" />
+      Enable Ad Blocker
+    </label>
+    <div class="info">Block ads and sponsored content on pages.</div>
+  </div>
+
+  <div class="footer">Syver Extension v1.0</div>
+
+  <script src="popup.js"></script>
 </body>
 </html>
