@@ -1,124 +1,92 @@
-// Sprawdzamy czy to jest normalny URL http(s)
-const currentUrl = window.location.href;
-if (!currentUrl.startsWith("http") && !currentUrl.startsWith("https")) {
-  // Jeśli nie, to znaczy że jest to wewnętrzna strona Safari i ją pomijamy
-  return;
+// Sprawdzamy czy skrypt już był wczytany w tym samym dokumencie
+if (window.cookieScriptLoaded) {
+    console.log("[Cookies] Skrypt już był uruchomiony – pomijam dalsze ładowanie.");
+} else {
+    window.cookieScriptLoaded = true;
+    
+    window.addEventListener("load", () => {
+        
+        // Małe opóźnienie aby DOM zdążył się zbudować
+        setTimeout(async () => {
+            try {
+                const { cookiesEnabled = false } = await browser.storage.local.get("cookiesEnabled");
+                console.log(`[Cookies] cookiesEnabled: ${cookiesEnabled}`);
+                
+                if (cookiesEnabled) {
+                    // Najpierw próbujemy odrzucić
+                    const rejected = findAndClickButton(REJECT_KEYWORDS);
+                    if (!rejected) {
+                        // Jeśli nie udało się odrzucić to akceptujemy
+                        findAndClickButton(ACCEPT_KEYWORDS);
+                    }
+                }
+            } catch (err) {
+                console.error("[Cookies] Błąd pobierania cookiesEnabled z storage:", err);
+            }
+        }, 500);
+    });
 }
 
-// Natychmiastowe ustawienie ciemnego filtra na cały dokument
-document.documentElement.style.filter = "invert(1) hue-rotate(180deg)";
+const REJECT_KEYWORDS = [
+    "decline", "reject", "odrzuć", "nie zgadzam", "nie zgadzam się", "nie wyrażam zgody", "brak zgody",
+    "nie akceptuj", "odrzuć wszystko", "odrzuć wszystkie", "odmowa", "disagree", "deny", "block",
+    "refuse", "not allow", "do not accept", "do not agree", "reject all", "essential cookies only",
+    "odrzucam", "odrzucam wszystko", "odrzucić", "nie zezwalam", "blokuj", "nie akceptuję", "odrzucenie",
+    "odmowa", "anuluj", "zamknij", "essential cookies", "only essential cookies", "odrzucenie wszystkich",
+    "i decline", "i reject", "reject additional cookies", "reject cookies", "decline cookies",
+    "odrzuć opcjonalne pliki cookie", "odrzuć niewymagane", "odrzuć wszystkie poza niezbędnymi"
+];
 
-(async () => {
-  const { darkMode, cookies, adBlock } = await browser.storage.local.get({
-    darkMode: 'system',
-    cookies: 'none',
-    adBlock: false
-  });
+const ACCEPT_KEYWORDS = [
+    "accept", "agree", "allow", "consent", "approve", "understand", "permit", "confirm",
+    "akceptuj", "zgadzam się", "zezwól", "potwierdzam", "zatwierdź", "przyjmuję", "rozumiem", "akceptuję",
+    "zgadzam", "zaakceptuj wszystko", "akceptuj wszystkie", "zaakceptuj wszystkie", "wchodzę do serwisu",
+    "accept all", "zezwól na wszystkie", "akceptuj wszystko", "zezwól na wszystko", "przejdź do serwisu",
+    "i agree", "i accept", "accept additional cookies", "accept cookies", "zezwól na wszystkie lokalizacje",
+    "akceptuję i przechodzę do serwisu", "przejdź", "przechodzę do serwisu", "wchodzę", "zgoda", "zgodę"
+];
 
-  if (darkMode === 'dark') {
-    // Poprawiamy obrazki z opóźnieniem:
-    applyDoubleInvertToImages();
-  } else if (darkMode === 'light') {
-    disableDarkMode();
-  } else {
-    // Motyw systemowy
-    if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      applyDoubleInvertToImages();
-    } else {
-      disableDarkMode();
-    }
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
-      if (e.matches) {
-        enableDarkMode();
-      } else {
-        disableDarkMode();
-      }
-    });
-      
-    document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) {
-          if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            enableDarkMode();
-          } else {
-            disableDarkMode();
-          }
+const COOKIE_BANNERS = [
+    "cookie", "cookies", "zgoda", "ciasteczka", "ciasteczek", "cookie,", "cookies,", "cookies:",
+    "prywatność", "zgodę", "zgode", "prywatność:", "ciasteczek,", "ciasteczka,", "cookie:"
+];
+
+let alreadyClicked = false;
+
+function findAndClickButton(keywords) {
+    if (alreadyClicked) return false;
+
+    const allElements = document.querySelectorAll("button, input[type='button'], a, [role='button']");
+
+    for (const el of allElements) {
+        const textContent = (el.textContent || "").toLowerCase().trim();
+        const ariaLabel   = (el.getAttribute("aria-label") || "").toLowerCase().trim();
+
+        // Czy element jest wewnątrz "cookie banner"?
+        let parent = el;
+        let isCookieBanner = false;
+        let temp = el;
+        for (let i = 0; i < 5 && temp; i++) {
+            if (COOKIE_BANNERS.some(banner => (temp.textContent || "").toLowerCase().includes(banner))) {
+                isCookieBanner = true;
+                break;
+            }
+            temp = temp.parentElement;
         }
-    });
-  }
+        if (!isCookieBanner) continue;
 
-  // Obsługa cookies
-  if (cookies === 'accept') acceptCookies();
-  else if (cookies === 'reject') rejectCookies();
+        // Sprawdzamy czy dany element pasuje do słowa kluczowego
+        const found = keywords.some(keyword =>
+            textContent.includes(keyword) || ariaLabel.includes(keyword)
+        );
 
-  // Obsługa adBlock
-  if (adBlock) removeAds();
-
-  // Nasłuchujemy zmian w storage, by reagować w locie
-  browser.storage.onChanged.addListener(async (changes, area) => {
-    if (area === 'local') {
-      const updated = await browser.storage.local.get({
-        darkMode: 'system',
-        cookies: 'none',
-        adBlock: false
-      });
-      applySettings(updated);
+        // Dodatkowe ograniczenie długości tekstu
+        if (found && textContent.length < 35) {
+            console.log(`[Cookies] Klikam w element: "${el.textContent}"`);
+            el.click();
+            alreadyClicked = true;
+            return true; // Udało się kliknąć
+        }
     }
-  });
-})();
-
-function enableDarkMode() {
-  document.documentElement.style.filter = "invert(1) hue-rotate(180deg)";
-  applyDoubleInvertToImages();
-}
-
-function disableDarkMode() {
-  document.documentElement.style.filter = "";
-  revertImages();
-}
-
-function applyDoubleInvertToImages() {
-  // Minimalne opóźnienie, by filtr na <html> został zastosowany.
-  requestAnimationFrame(() => {
-    document.querySelectorAll("img, video, picture, svg, canvas, iframe, embed, object").forEach(media => {
-      // Double invert => obrazki wracają do normalnych kolorów
-      media.style.filter = "invert(1) hue-rotate(180deg)";
-    });
-  });
-}
-
-function revertImages() {
-  document.querySelectorAll("img, video, picture, svg, canvas, iframe, embed, object").forEach(media => {
-    media.style.filter = "";
-  });
-}
-
-function acceptCookies() {
-  document.querySelectorAll(".cookie-banner").forEach(banner => banner.remove());
-}
-
-function rejectCookies() {
-  document.querySelectorAll(".cookie-banner").forEach(banner => banner.remove());
-}
-
-function removeAds() {
-  document.querySelectorAll(".ad, .ads, .sponsored").forEach(ad => ad.remove());
-}
-
-function applySettings({ darkMode, cookies, adBlock }) {
-  if (darkMode === 'dark') {
-    enableDarkMode();
-  } else if (darkMode === 'light') {
-    disableDarkMode();
-  } else {
-    // system
-    if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      enableDarkMode();
-    } else {
-      disableDarkMode();
-    }
-  }
-  if (cookies === 'accept') acceptCookies();
-  else if (cookies === 'reject') rejectCookies();
-
-  if (adBlock) removeAds();
+    return false; // Nie znaleźliśmy przycisku
 }
