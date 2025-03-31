@@ -1,92 +1,249 @@
-// Sprawdzamy czy skrypt już był wczytany w tym samym dokumencie
-if (window.cookieScriptLoaded) {
-    console.log("[Cookies] Skrypt już był uruchomiony – pomijam dalsze ładowanie.");
-} else {
-    window.cookieScriptLoaded = true;
-    
-    window.addEventListener("load", () => {
-        
-        // Małe opóźnienie aby DOM zdążył się zbudować
-        setTimeout(async () => {
-            try {
-                const { cookiesEnabled = false } = await browser.storage.local.get("cookiesEnabled");
-                console.log(`[Cookies] cookiesEnabled: ${cookiesEnabled}`);
-                
-                if (cookiesEnabled) {
-                    // Najpierw próbujemy odrzucić
-                    const rejected = findAndClickButton(REJECT_KEYWORDS);
-                    if (!rejected) {
-                        // Jeśli nie udało się odrzucić to akceptujemy
-                        findAndClickButton(ACCEPT_KEYWORDS);
-                    }
+// Klasa odpowiedzialna za automatyczne klikanie przycisków dot. Cookies
+class AutoCookies {
+    constructor() {
+        // Słowa kluczowe do przycisków odrzucania
+        this.REJECT_KEYWORDS = [
+            "decline", "reject", "odrzuć", "nie zgadzam", "nie zgadzam się", "nie wyrażam zgody", "brak zgody",
+            "nie akceptuj", "odrzuć wszystko", "odrzuć wszystkie", "odmowa", "disagree", "deny", "block",
+            "refuse", "not allow", "do not accept", "do not agree", "reject all", "essential cookies only",
+            "odrzucam", "odrzucam wszystko", "odrzucić", "nie zezwalam", "blokuj", "nie akceptuję", "odrzucenie",
+            "odmowa", "anuluj", "zamknij", "essential cookies", "only essential cookies", "odrzucenie wszystkich",
+            "i decline", "i reject", "reject additional cookies", "reject cookies", "decline cookies", "no, thank you",
+            "odrzuć opcjonalne pliki cookie", "odrzuć niewymagane", "odrzuć wszystkie poza niezbędnymi"
+        ];
+
+        // Słowa kluczowe do przycisków akceptacji
+        this.ACCEPT_KEYWORDS = [
+            "accept", "agree", "allow", "consent", "approve", "understand", "permit", "confirm", "tylko niezbędne",
+            "akceptuj", "zgadzam się", "zezwól", "potwierdzam", "zatwierdź", "przyjmuję", "rozumiem", "akceptuję",
+            "zgadzam", "zaakceptuj wszystko", "akceptuj wszystkie", "zaakceptuj wszystkie", "wchodzę do serwisu",
+            "accept all", "zezwól na wszystkie", "akceptuj wszystko", "zezwól na wszystko", "przejdź do serwisu",
+            "i agree", "i accept", "accept additional cookies", "accept cookies", "zezwól na wszystkie lokalizacje",
+            "akceptuję i przechodzę do serwisu", "przejdź", "przechodzę do serwisu", "wchodzę", "zgoda", "zgodę",
+            "potwierdzam wybrane", "potwierdzam wszystkie"
+        ];
+
+        // Identyfikatory bannera cookies
+        this.COOKIE_BANNERS = [
+            "cookie", "cookies", "ciasteczka", "ciasteczek", "cookie,", "cookies,", "cookies:", "privacy",
+            "prywatność", "prywatność:", "ciasteczek,", "ciasteczka,", "cookie:", "preferences", "prywatności"
+        ];
+
+        this.alreadyClicked = false;
+        this._autoCookiesEnabled = false;
+    }
+
+    setEnabledState(isEnabled) {
+        this._autoCookiesEnabled = isEnabled;
+    }
+
+    init() {
+        window.addEventListener("load", () => {
+            // Krótkie opóźnienie, żeby bannery zdążyły się wyrenderować
+            setTimeout(() => {
+                if (!this._autoCookiesEnabled) {
+                    console.log("[AutoCookies] autoCookiesEnabled = false");
+                    return;
                 }
-            } catch (err) {
-                console.error("[Cookies] Błąd pobierania cookiesEnabled z storage:", err);
+
+                // Najpierw próbujemy odrzucić
+                const rejected = this.findAndClickButton(this.REJECT_KEYWORDS);
+                if (!rejected) {
+                    // Jeśli nie udało się odrzucić, to akceptujemy
+                    this.findAndClickButton(this.ACCEPT_KEYWORDS);
+                }
+            }, 800);
+        });
+    }
+
+    // Przeszukuje wszystkie przyciski na stronie i klika w pierwszy napotkany pasujący do słów kluczowych
+    findAndClickButton(keywords) {
+        if (this.alreadyClicked) return false;
+
+        const allElements = document.querySelectorAll("button, input[type='button'], a, [role='button']");
+
+        for (const el of allElements) {
+            const textContent = (el.textContent || "").toLowerCase().trim();
+            const ariaLabel = (el.getAttribute("aria-label") || "").toLowerCase().trim();
+
+            // Sprawdzamy, czy element jest wewnątrz "cookie banner"
+            let temp = el;
+            let isCookieBanner = false;
+            for (let i = 0; i < 5 && temp; i++) {
+                if (this.COOKIE_BANNERS.some(banner => (temp.textContent || "").toLowerCase().includes(banner))) {
+                    isCookieBanner = true;
+                    break;
+                }
+                temp = temp.parentElement;
             }
-        }, 500);
-    });
+            if (!isCookieBanner) continue;
+
+            // Dopasowanie do słów kluczowych
+            const found = keywords.some(keyword =>
+                textContent.includes(keyword) || ariaLabel.includes(keyword)
+            );
+
+            // Dodatkowe ograniczenie, żeby nie klikać losowych przycisków z długim tekstem
+            if (found && textContent.length < 35) {
+                console.log(`[AutoCookies] Clicking the element: "${el.textContent}"`);
+                el.click();
+                this.alreadyClicked = true;
+                return true; // Udało się kliknąć
+            }
+        }
+        return false; // Nie znaleziono nic do kliknięcia
+    }
 }
 
-const REJECT_KEYWORDS = [
-    "decline", "reject", "odrzuć", "nie zgadzam", "nie zgadzam się", "nie wyrażam zgody", "brak zgody",
-    "nie akceptuj", "odrzuć wszystko", "odrzuć wszystkie", "odmowa", "disagree", "deny", "block",
-    "refuse", "not allow", "do not accept", "do not agree", "reject all", "essential cookies only",
-    "odrzucam", "odrzucam wszystko", "odrzucić", "nie zezwalam", "blokuj", "nie akceptuję", "odrzucenie",
-    "odmowa", "anuluj", "zamknij", "essential cookies", "only essential cookies", "odrzucenie wszystkich",
-    "i decline", "i reject", "reject additional cookies", "reject cookies", "decline cookies",
-    "odrzuć opcjonalne pliki cookie", "odrzuć niewymagane", "odrzuć wszystkie poza niezbędnymi"
-];
-
-const ACCEPT_KEYWORDS = [
-    "accept", "agree", "allow", "consent", "approve", "understand", "permit", "confirm",
-    "akceptuj", "zgadzam się", "zezwól", "potwierdzam", "zatwierdź", "przyjmuję", "rozumiem", "akceptuję",
-    "zgadzam", "zaakceptuj wszystko", "akceptuj wszystkie", "zaakceptuj wszystkie", "wchodzę do serwisu",
-    "accept all", "zezwól na wszystkie", "akceptuj wszystko", "zezwól na wszystko", "przejdź do serwisu",
-    "i agree", "i accept", "accept additional cookies", "accept cookies", "zezwól na wszystkie lokalizacje",
-    "akceptuję i przechodzę do serwisu", "przejdź", "przechodzę do serwisu", "wchodzę", "zgoda", "zgodę"
-];
-
-const COOKIE_BANNERS = [
-    "cookie", "cookies", "zgoda", "ciasteczka", "ciasteczek", "cookie,", "cookies,", "cookies:",
-    "prywatność", "zgodę", "zgode", "prywatność:", "ciasteczek,", "ciasteczka,", "cookie:"
-];
-
-let alreadyClicked = false;
-
-function findAndClickButton(keywords) {
-    if (alreadyClicked) return false;
-
-    const allElements = document.querySelectorAll("button, input[type='button'], a, [role='button']");
-
-    for (const el of allElements) {
-        const textContent = (el.textContent || "").toLowerCase().trim();
-        const ariaLabel   = (el.getAttribute("aria-label") || "").toLowerCase().trim();
-
-        // Czy element jest wewnątrz "cookie banner"?
-        let parent = el;
-        let isCookieBanner = false;
-        let temp = el;
-        for (let i = 0; i < 5 && temp; i++) {
-            if (COOKIE_BANNERS.some(banner => (temp.textContent || "").toLowerCase().includes(banner))) {
-                isCookieBanner = true;
-                break;
-            }
-            temp = temp.parentElement;
-        }
-        if (!isCookieBanner) continue;
-
-        // Sprawdzamy czy dany element pasuje do słowa kluczowego
-        const found = keywords.some(keyword =>
-            textContent.includes(keyword) || ariaLabel.includes(keyword)
-        );
-
-        // Dodatkowe ograniczenie długości tekstu
-        if (found && textContent.length < 35) {
-            console.log(`[Cookies] Klikam w element: "${el.textContent}"`);
-            el.click();
-            alreadyClicked = true;
-            return true; // Udało się kliknąć
+// Klasa odpowiedzialna za automatyczne przewijanie
+class AutoScroller {
+    constructor(initialSpeed = 0.6) {
+        this.speed = initialSpeed;
+        this.isScrolling = false;
+        this.scrollInterval = null;
+    }
+    
+    start() {
+        if (this.isScrolling) return;
+        this.isScrolling = true;
+        const intervalMs = 15;
+        this.scrollInterval = setInterval(() => {
+            window.scrollBy(0, this.speed);
+        }, intervalMs);
+    }
+    
+    stop() {
+        if (!this.isScrolling) return;
+        this.isScrolling = false;
+        clearInterval(this.scrollInterval);
+        this.scrollInterval = null;
+    }
+    
+    setSpeed(newSpeed) {
+        this.speed = parseFloat(newSpeed);
+        if (this.isScrolling) {
+            this.stop();
+            this.start();
         }
     }
-    return false; // Nie znaleźliśmy przycisku
 }
+
+// Klasa główna, odpowiedzialna za inicjalizację i zarządzanie logiką (AutoCookies, AutoScroller, nasłuchy zdarzeń i komunikaty).
+class Content {
+    constructor() {
+        this.autoCookies = new AutoCookies();
+        this.autoScroller = new AutoScroller();
+        this.handleUserScroll = this.handleUserScroll.bind(this);
+
+        // Nasłuch komunikatów (zmiana włącz/wyłącz, zmiana prędkości) od background/popup
+        browser.runtime.onMessage.addListener((message) => {
+            switch (message.type) {
+                case "AUTO_SCROLL_ENABLED_CHANGED": {
+                    const isEnabled = message.payload;
+                    if (isEnabled) {
+                        this.autoScroller.start();
+                    } else {
+                        this.autoScroller.stop();
+                    }
+                    break;
+                }
+                case "SCROLL_SPEED_CHANGED": {
+                    const newSpeed = message.payload;
+                    this.autoScroller.setSpeed(newSpeed);
+                    break;
+                }
+                default:
+                    break;
+            }
+        });
+
+        // Nasłuch na komunikat o pobranie zawartości strony - na przypadek zmiany architektury
+        browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
+            if (request.type === "GET_PAGE_CONTENT") {
+                const text = document.body.innerText || "";
+                sendResponse({ text });
+                return true;
+            }
+        });
+    }
+
+    // Główna inicjalizacja Content Scriptu.
+    async init() {
+        try {
+            // Pobieramy ustawienia z background -> Swift
+            const hostSettings = await this.fetchCurrentSettingsFromHost();
+            const autoCookiesEnabledFromHost = !!hostSettings.autoCookiesEnabled;
+
+            // Ustawiamy AutoCookies w zależności od aktualnych ustawień
+            this.autoCookies.setEnabledState(autoCookiesEnabledFromHost);
+
+            // Obsługa auto-scroll
+            const response = await browser.runtime.sendMessage({ type: "SHOULD_RESET_AUTO_SCROLL" });
+            if (response.shouldReset) {
+                await browser.storage.local.set({ autoScrollEnabled: false });
+            }
+            const { scrollSpeed = 0.6 } = await browser.storage.local.get("scrollSpeed");
+            this.autoScroller.setSpeed(scrollSpeed);
+
+            // Podpinamy nasłuchy
+            this.addManualScrollListeners();
+            this.addPageExitListener();
+
+            // Inicjujemy AutoCookies
+            this.autoCookies.init();
+
+        } catch (err) {
+            console.error("Error initializing content script:", err);
+        }
+    }
+
+    // Helper do pobrania bieżących ustawień
+    fetchCurrentSettingsFromHost() {
+        return new Promise((resolve, reject) => {
+            browser.runtime.sendMessage({ action: "GET_CURRENT_SETTINGS" }, (response) => {
+                if (browser.runtime.lastError) {
+                    reject(browser.runtime.lastError);
+                    return;
+                }
+                if (!response) {
+                    reject("No response from GET_CURRENT_SETTINGS");
+                    return;
+                }
+                resolve(response);
+            });
+        });
+    }
+
+    addManualScrollListeners() {
+        window.addEventListener("wheel", this.handleUserScroll, { passive: true });
+        window.addEventListener("touchstart", this.handleUserScroll, { passive: true });
+        window.addEventListener("keydown", this.handleUserScroll, { passive: true });
+    }
+
+    async handleUserScroll() {
+        if (this.autoScroller.isScrolling) {
+            this.autoScroller.stop();
+            await browser.storage.local.set({ autoScrollEnabled: false });
+        }
+    }
+
+    addPageExitListener() {
+        window.addEventListener("pagehide", async () => {
+            if (this.autoScroller.isScrolling) {
+                this.autoScroller.stop();
+                await browser.storage.local.set({ autoScrollEnabled: false });
+            }
+        });
+        
+        window.addEventListener("beforeunload", () => {
+            if (this.autoScroller.isScrolling) {
+                this.autoScroller.stop();
+                browser.storage.local.set({ autoScrollEnabled: false });
+            }
+        });
+    }
+}
+
+// Tworzymy instancję i wywołujemy inicjalizację
+const content = new Content();
+content.init();

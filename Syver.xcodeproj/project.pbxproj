@@ -7,10 +7,18 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		1C3A6EF92D9B09F800BBC181 /* Syver Content Blocker.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1C3A6EF02D9B09F800BBC181 /* Syver Content Blocker.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		1C9073CF2D7F7412003B70F5 /* Syver Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1C9073CE2D7F7412003B70F5 /* Syver Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		1C3A6EF72D9B09F800BBC181 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1C9073A92D7F7410003B70F5 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1C3A6EEF2D9B09F800BBC181;
+			remoteInfo = "Syver Content Blocker";
+		};
 		1C9073D02D7F7412003B70F5 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 1C9073A92D7F7410003B70F5 /* Project object */;
@@ -28,6 +36,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				1C9073CF2D7F7412003B70F5 /* Syver Extension.appex in Embed Foundation Extensions */,
+				1C3A6EF92D9B09F800BBC181 /* Syver Content Blocker.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -35,11 +44,19 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		1C3A6EF02D9B09F800BBC181 /* Syver Content Blocker.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Syver Content Blocker.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		1C9073B12D7F7411003B70F5 /* Syver.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Syver.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1C9073CE2D7F7412003B70F5 /* Syver Extension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Syver Extension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		1C3A6EFD2D9B09F800BBC181 /* Exceptions for "Syver Content Blocker" folder in "Syver Content Blocker" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 1C3A6EEF2D9B09F800BBC181 /* Syver Content Blocker */;
+		};
 		1C9073E82D7F7412003B70F5 /* Exceptions for "Syver" folder in "Syver" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -57,6 +74,14 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		1C3A6EF12D9B09F800BBC181 /* Syver Content Blocker */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				1C3A6EFD2D9B09F800BBC181 /* Exceptions for "Syver Content Blocker" folder in "Syver Content Blocker" target */,
+			);
+			path = "Syver Content Blocker";
+			sourceTree = "<group>";
+		};
 		1C9073B32D7F7411003B70F5 /* Syver */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -80,6 +105,13 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		1C3A6EED2D9B09F800BBC181 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		1C9073AE2D7F7411003B70F5 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -102,6 +134,7 @@
 			children = (
 				1C9073B32D7F7411003B70F5 /* Syver */,
 				1C9073D22D7F7412003B70F5 /* Syver Extension */,
+				1C3A6EF12D9B09F800BBC181 /* Syver Content Blocker */,
 				1C9073B22D7F7411003B70F5 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -111,6 +144,7 @@
 			children = (
 				1C9073B12D7F7411003B70F5 /* Syver.app */,
 				1C9073CE2D7F7412003B70F5 /* Syver Extension.appex */,
+				1C3A6EF02D9B09F800BBC181 /* Syver Content Blocker.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -118,6 +152,28 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		1C3A6EEF2D9B09F800BBC181 /* Syver Content Blocker */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1C3A6EFA2D9B09F800BBC181 /* Build configuration list for PBXNativeTarget "Syver Content Blocker" */;
+			buildPhases = (
+				1C3A6EEC2D9B09F800BBC181 /* Sources */,
+				1C3A6EED2D9B09F800BBC181 /* Frameworks */,
+				1C3A6EEE2D9B09F800BBC181 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				1C3A6EF12D9B09F800BBC181 /* Syver Content Blocker */,
+			);
+			name = "Syver Content Blocker";
+			packageProductDependencies = (
+			);
+			productName = "Syver Content Blocker";
+			productReference = 1C3A6EF02D9B09F800BBC181 /* Syver Content Blocker.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		1C9073B02D7F7411003B70F5 /* Syver */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 1C9073EE2D7F7412003B70F5 /* Build configuration list for PBXNativeTarget "Syver" */;
@@ -131,6 +187,7 @@
 			);
 			dependencies = (
 				1C9073D12D7F7412003B70F5 /* PBXTargetDependency */,
+				1C3A6EF82D9B09F800BBC181 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				1C9073B32D7F7411003B70F5 /* Syver */,
@@ -174,6 +231,9 @@
 				LastSwiftUpdateCheck = 1620;
 				LastUpgradeCheck = 1620;
 				TargetAttributes = {
+					1C3A6EEF2D9B09F800BBC181 = {
+						CreatedOnToolsVersion = 16.2;
+					};
 					1C9073B02D7F7411003B70F5 = {
 						CreatedOnToolsVersion = 16.2;
 					};
@@ -198,11 +258,19 @@
 			targets = (
 				1C9073B02D7F7411003B70F5 /* Syver */,
 				1C9073CD2D7F7412003B70F5 /* Syver Extension */,
+				1C3A6EEF2D9B09F800BBC181 /* Syver Content Blocker */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		1C3A6EEE2D9B09F800BBC181 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		1C9073AF2D7F7411003B70F5 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -220,6 +288,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		1C3A6EEC2D9B09F800BBC181 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		1C9073AD2D7F7411003B70F5 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -237,6 +312,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		1C3A6EF82D9B09F800BBC181 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1C3A6EEF2D9B09F800BBC181 /* Syver Content Blocker */;
+			targetProxy = 1C3A6EF72D9B09F800BBC181 /* PBXContainerItemProxy */;
+		};
 		1C9073D12D7F7412003B70F5 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 1C9073CD2D7F7412003B70F5 /* Syver Extension */;
@@ -245,6 +325,62 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		1C3A6EFB2D9B09F800BBC181 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = "$(ARCHS_STANDARD_64_BIT)";
+				CODE_SIGN_ENTITLEMENTS = "Syver Content Blocker/Syver Content Blocker.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = KV29DSPCB2;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Syver Content Blocker/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Syver Content Blocker";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.drab.syver.ContentBlocker;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		1C3A6EFC2D9B09F800BBC181 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = "$(ARCHS_STANDARD_64_BIT)";
+				CODE_SIGN_ENTITLEMENTS = "Syver Content Blocker/Syver Content Blocker.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = KV29DSPCB2;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Syver Content Blocker/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Syver Content Blocker";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.drab.syver.ContentBlocker;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		1C9073EA2D7F7412003B70F5 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -323,7 +459,7 @@
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -359,7 +495,7 @@
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -501,6 +637,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		1C3A6EFA2D9B09F800BBC181 /* Build configuration list for PBXNativeTarget "Syver Content Blocker" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1C3A6EFB2D9B09F800BBC181 /* Debug */,
+				1C3A6EFC2D9B09F800BBC181 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		1C9073AC2D7F7410003B70F5 /* Build configuration list for PBXProject "Syver" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

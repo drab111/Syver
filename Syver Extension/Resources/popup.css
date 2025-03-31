@@ -1,3 +1,7 @@
+:root {
+    color-scheme: light dark;
+}
+
 /* Wyzerowanie marginesów i wypełnień */
 * {
   margin: 0;
@@ -57,14 +61,6 @@ body {
   color: #555;
 }
 
-/* User account */
-.user-account {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  align-items: center;
-}
-
 .apple-button {
   display: inline-flex;
   align-items: center;
@@ -79,19 +75,6 @@ body {
   font-weight: 500;
   font-size: 0.9rem;
   gap: 0.3rem;
-}
-
-.apple-logo {
-  font-size: 1rem;
-}
-
-.sign-out-button {
-  color: #ff3b30;
-  background: none;
-  border: none;
-  font-size: 0.9rem;
-  cursor: pointer;
-  text-decoration: underline;
 }
 
 /* Styl dla prostych checkboxów */
@@ -146,6 +129,26 @@ body {
 
 .checkbox-container input[type="checkbox"]:checked ~ .checkmark::after {
   display: block;
+}
+
+.summarize-ai-button {
+  background-color: #000;
+  color: #fff;
+  font-size: 0.9rem;
+  padding: 0.6rem;
+  border-radius: 8px;
+  font-weight: 500;
+  margin-top: 0.3rem;
+}
+
+.summarize-ai-button:hover {
+  background-color: #222;
+}
+
+.disclaimer {
+  font-size: 0.75rem;
+  color: #666;
+  margin-top: 0.4rem;
 }
 
 /* Dark mode */

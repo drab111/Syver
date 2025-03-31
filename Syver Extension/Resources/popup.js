@@ -1,119 +1,149 @@
+async function fetchSettingsFromBackground() {
+    return new Promise((resolve, reject) => {
+        browser.runtime.sendMessage(
+            { action: "GET_CURRENT_SETTINGS" },
+            (response) => {
+                if (browser.runtime.lastError) {
+                    return reject(browser.runtime.lastError);
+                }
+                resolve(response);
+            }
+        );
+    });
+}
+
 async function getStorage(keys) {
-  return await browser.storage.local.get(keys);
+    return await browser.storage.local.get(keys);
 }
 
 async function setStorage(obj) {
-  return await browser.storage.local.set(obj);
+    return await browser.storage.local.set(obj);
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  // Elementy sekcji "User account"
-  const userAccountContainer = document.getElementById("user-account");
-  
-  // CheckBoxy w Privacy & Security
-  const autoCookiesToggle = document.getElementById("autoCookiesToggle");
-  const adblockToggle     = document.getElementById("adblockToggle");
-  const popupToggle       = document.getElementById("popupToggle");
-
-  // Auto Scroll
-  const autoScrollToggle  = document.getElementById("autoScrollToggle");
-  const scrollSpeed       = document.getElementById("scrollSpeed");
-  const scrollSpeedGroup  = document.getElementById("scrollSpeedGroup");
-  
-  // Odczytujemy aktualne wartości z browser.storage.local
-  const {
-    isSignedIn = false,
-    cookiesEnabled = false,
-    adBlockEnabled = false,
-    popupBlockerEnabled = false,
-    autoScrollEnabled = false,
-    scrollSpeed: storedSpeed = 0.5
-  } = await getStorage([
-    "isSignedIn",
-    "cookiesEnabled",
-    "adBlockEnabled",
-    "popupBlockerEnabled",
-    "autoScrollEnabled",
-    "scrollSpeed"
-  ]);
-
-  // --------- USER ACCOUNT ----------
-  function renderUserAccountSection(signedIn) {
-    userAccountContainer.innerHTML = "";
+    // CheckBoxy w Privacy & Security
+    const adblockToggle = document.getElementById("adblockToggle");
+    const hideCookiesToggle = document.getElementById("hideCookiesToggle");
+    const autoCookiesToggle = document.getElementById("autoCookiesToggle");
     
-    if (signedIn) {
-      // Zalogowany
-      const userInfoDiv = document.createElement("div");
-      userInfoDiv.className = "user-info";
-      userInfoDiv.textContent = "Signed in as: John Appleseed";
-      
-      const signOutBtn = document.createElement("button");
-      signOutBtn.className = "sign-out-button";
-      signOutBtn.textContent = "Sign Out";
-      signOutBtn.addEventListener("click", async () => {
-        await setStorage({ isSignedIn: false });
-        renderUserAccountSection(false);
-      });
-      
-      userAccountContainer.appendChild(userInfoDiv);
-      userAccountContainer.appendChild(signOutBtn);
-    } else {
-      // Wylogowany
-      const signInBtn = document.createElement("button");
-      signInBtn.className = "apple-button";
-      
-      const appleLogoSpan = document.createElement("span");
-      appleLogoSpan.className = "apple-logo";
-      appleLogoSpan.textContent = "";
-      
-      const labelSpan = document.createElement("span");
-      labelSpan.textContent = "Sign in with Apple";
-      
-      signInBtn.appendChild(appleLogoSpan);
-      signInBtn.appendChild(labelSpan);
-      
-      signInBtn.addEventListener("click", async () => {
-        // Tutaj normalnie wywołanie logiki Apple Sign In
-        await setStorage({ isSignedIn: true });
-        renderUserAccountSection(true);
-      });
-      
-      userAccountContainer.appendChild(signInBtn);
-    }
-  }
-
-  // Inicjalnie renderujemy user account:
-  renderUserAccountSection(isSignedIn);
-
-  // --------- TOGGLE: Automatic Cookies ----------
-  autoCookiesToggle.checked = cookiesEnabled;
-  autoCookiesToggle.addEventListener("change", async () => {
-    await setStorage({ cookiesEnabled: autoCookiesToggle.checked });
-  });
-
-  // --------- TOGGLE: AdBlock ----------
-  adblockToggle.checked = adBlockEnabled;
-  adblockToggle.addEventListener("change", async () => {
-    await setStorage({ adBlockEnabled: adblockToggle.checked });
-  });
-
-  // --------- TOGGLE: Block Pop-ups ----------
-  popupToggle.checked = popupBlockerEnabled;
-  popupToggle.addEventListener("change", async () => {
-    await setStorage({ popupBlockerEnabled: popupToggle.checked });
-  });
-
-  // --------- AUTO SCROLL ----------
-  autoScrollToggle.checked = autoScrollEnabled;
-  scrollSpeed.value = storedSpeed;
-  scrollSpeedGroup.style.display = autoScrollToggle.checked ? "block" : "none";
-
-  autoScrollToggle.addEventListener("change", async () => {
-    await setStorage({ autoScrollEnabled: autoScrollToggle.checked });
+    // Auto Scroll
+    const autoScrollToggle = document.getElementById("autoScrollToggle");
+    const scrollSpeed = document.getElementById("scrollSpeed");
+    const scrollSpeedGroup = document.getElementById("scrollSpeedGroup");
+    
+    const {
+        autoScrollEnabled = false,
+        scrollSpeed: storedSpeed = 0.6
+    } = await getStorage([
+        "autoScrollEnabled",
+        "scrollSpeed"
+    ]);
+    
+    // --------- AUTO SCROLL ----------
+    autoScrollToggle.checked = autoScrollEnabled;
+    scrollSpeed.value = storedSpeed;
     scrollSpeedGroup.style.display = autoScrollToggle.checked ? "block" : "none";
-  });
-
-  scrollSpeed.addEventListener("input", async (e) => {
-    await setStorage({ scrollSpeed: e.target.value });
-  });
+    
+    autoScrollToggle.addEventListener("change", async () => {
+        await setStorage({ autoScrollEnabled: autoScrollToggle.checked });
+        scrollSpeedGroup.style.display = autoScrollToggle.checked ? "block" : "none";
+    });
+    
+    scrollSpeed.addEventListener("input", async (e) => {
+        await setStorage({ scrollSpeed: e.target.value });
+    });
+    
+    // Obserwujemy zmiany w storage
+    browser.storage.onChanged.addListener((changes, area) => {
+        if (area === "local") {
+            if (changes.autoScrollEnabled) {
+                const newValue = changes.autoScrollEnabled.newValue;
+                autoScrollToggle.checked = newValue;
+                scrollSpeedGroup.style.display = newValue ? "block" : "none";
+            }
+            if (changes.scrollSpeed) {
+                scrollSpeed.value = changes.scrollSpeed.newValue;
+            }
+        }
+    });
+    
+    // ----- [POBIERAMY ADBLOCK, HIDECOOKIES, AUTOCOOKIES] -----
+    let hostSettings;
+    try {
+        hostSettings = await fetchSettingsFromBackground();
+        console.log("hostSettings:", hostSettings);
+    } catch (e) {
+        console.error("Failed to fetch settings from host app:", e);
+        // Fallback
+        hostSettings = {
+            adBlockEnabled: false,
+            hideCookiesEnabled: false,
+            autoCookiesEnabled: false
+        };
+    }
+    
+    // Ustawiamy przełączniki w UI (tylko pamiętane w host app)
+    adblockToggle.checked = !!hostSettings.adBlockEnabled;
+    hideCookiesToggle.checked = !!hostSettings.hideCookiesEnabled;
+    autoCookiesToggle.checked = !!hostSettings.autoCookiesEnabled;
+    
+    // --- Obsługa clicków: wysyłamy do background -> Swift
+    adblockToggle.addEventListener("change", () => {
+        browser.runtime.sendMessage({
+            action: "UPDATE_ADBLOCK_SETTING",
+            data: { adBlockEnabled: adblockToggle.checked }
+        });
+    });
+    
+    hideCookiesToggle.addEventListener("change", () => {
+        browser.runtime.sendMessage({
+            action: "UPDATE_HIDECOOKIES_SETTING",
+            data: { hideCookiesEnabled: hideCookiesToggle.checked }
+        });
+    });
+    
+    autoCookiesToggle.addEventListener("change", () => {
+        browser.runtime.sendMessage({
+            action: "UPDATE_AUTOCOOKIES_SETTING",
+            data: { autoCookiesEnabled: autoCookiesToggle.checked }
+        });
+    });
+    
+    // Wysyłanie zapytania na serwer Vapor
+    const sendUrlBtn = document.getElementById("sendUrlBtn");
+    const serverResponseDiv = document.getElementById("serverResponse");
+    
+    sendUrlBtn.addEventListener("click", async () => {
+        try {
+            // Pobieramy aktywną kartę
+            const [currentTab] = await browser.tabs.query({ active: true, currentWindow: true });
+            
+            // Wyciągamy URL oraz język użytkownika
+            const pageUrl = currentTab.url;
+            const userLang = navigator.language || navigator.userLanguage;
+            
+            // Wywołujemy endpoint Vapor
+            const response = await fetch(`https://backendsyver-production.up.railway.app/summarize?url=${encodeURIComponent(pageUrl)}&lang=${encodeURIComponent(userLang)}`);
+            
+            // Odczytujemy odpowiedź jako tekst
+            const summaryText = await response.text();
+            
+            // Wyświetlamy w popupie
+            serverResponseDiv.textContent = `${summaryText}`;
+            
+            const summaryData = {
+                url: pageUrl,
+                summary: summaryText
+            };
+            // Powiadamiamy background.js, że trzeba zapisać te dane
+            browser.runtime.sendMessage({
+                action: "STORE_SERVER_RESPONSE",
+                data: summaryData
+            });
+            
+        } catch (error) {
+            console.error("Error sending URL:", error);
+            serverResponseDiv.textContent = `Error: ${error}`;
+        }
+    });
 });
