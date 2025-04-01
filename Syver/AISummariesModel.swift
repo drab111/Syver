@@ -7,27 +7,12 @@
 
 import SwiftUI
 import SafariServices
-import os.log
 
 class AISummariesModel: ObservableObject {
     @Published var aiSummaries: [AISummaryItem] = []
-    
-    // Zmień na właściwe App Group ID
     private let userDefaults = UserDefaults(suiteName: "group.com.drab.syver")
     
     init() {
-        reloadFromDefaults()
-        
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(onUserDefaultsChanged),
-            name: UserDefaults.didChangeNotification,
-            object: userDefaults
-        )
-    }
-    
-    @objc private func onUserDefaultsChanged(_ notification: Notification) {
-        // Gdy iOS wygeneruje to powiadomienie, odśwież
         reloadFromDefaults()
     }
     

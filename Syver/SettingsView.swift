@@ -9,17 +9,12 @@ import SwiftUI
 import SafariServices
 import os.log
 
-import SwiftUI
-import SafariServices
-import os.log
-
 struct SettingsView: View {
-    // MARK: - PROPERTIES
     
+    // MARK: - PROPERTIES
     private let suiteName = "group.com.drab.syver"
     private let contentBlockerBundleIdentifier = "com.drab.syver.ContentBlocker"
     
-    // Flags stored in App Group
     @AppStorage("autoCookiesEnabled", store: UserDefaults(suiteName: "group.com.drab.syver"))
     private var isAutoCookiesEnabled: Bool = false
     
@@ -32,28 +27,24 @@ struct SettingsView: View {
     @AppStorage("aiSummariesEnabled", store: UserDefaults(suiteName: "group.com.drab.syver"))
     private var isAISummarizeEnabled: Bool = false
     
-    // Content blocker enabled state
     @State private var contentBlockerEnabled: Bool = false
-    
-    // Summaries model injected from SceneDelegate
+    @State private var showSignOutConfirmation = false
     @ObservedObject var summariesModel: AISummariesModel
+    @EnvironmentObject var userSession: UserSession
     
     // MARK: - BODY
     var body: some View {
         NavigationView {
             ScrollView {
                 VStack(alignment: .center, spacing: 20) {
-                    
                     // Title
                     Text("Syver")
-                        .font(.system(size: 24, weight: .bold))
+                        .font(.system(size: 28, weight: .bold))
                         .padding(.top, 10)
                         .foregroundColor(.white)
                     
-                    // Professional instructions
                     Text("""
 To fully enjoy Syver features, you must enable two components in Safari:
-
 1. “Syver” (Content Blocker)
 2. “Syver Extension” (Web Extension)
 
@@ -67,6 +58,15 @@ How to do that:
                     .foregroundColor(Color.white.opacity(0.9))
                     .multilineTextAlignment(.leading)
                     .padding(.horizontal, 30)
+                    
+                    // Open iOS Settings
+                    Button("Open iOS Settings") {
+                        if let url = URL(string: UIApplication.openSettingsURLString) {
+                            UIApplication.shared.open(url)
+                        }
+                    }
+                    .tint(.blue)
+                    .padding(.top, 10)
                     
                     // Content blocker status
                     VStack(spacing: 8) {
@@ -85,87 +85,89 @@ How to do that:
                             .onChange(of: isAdBlockEnabled) { _ in
                                 reloadContentBlocker()
                             }
+                            .foregroundColor(.white)
                         
                         Toggle("Hide Cookie Banners", isOn: $isHideCookiesEnabled)
                             .onChange(of: isHideCookiesEnabled) { _ in
                                 reloadContentBlocker()
                             }
+                            .foregroundColor(.white)
                         
                         Toggle("Auto Cookie Clicker", isOn: $isAutoCookiesEnabled)
+                            .foregroundColor(.white)
                     }
                     
                     // AI Summaries
                     groupBoxWithBackground(title: "AI Summaries") {
                         Toggle("Enable AI Summaries", isOn: $isAISummarizeEnabled)
+                            .foregroundColor(.white)
                         
                         if isAISummarizeEnabled {
                             NavigationLink(destination: SummariesView(summariesModel: summariesModel)) {
                                 Text("Open Summaries")
                                     .frame(maxWidth: .infinity)
                             }
-                            .buttonStyle(.borderedProminent)
-                            .tint(.gray)
+                            .tint(.blue)
                             .padding(.top, 8)
                         }
                     }
                     
-                    // Open iOS Settings
-                    Button("Open iOS Settings") {
-                        // We can't jump directly to Safari > Extensions
-                        // This opens your app's settings page
-                        if let url = URL(string: UIApplication.openSettingsURLString) {
-                            UIApplication.shared.open(url)
-                        }
+                    // Sign Out
+                    Button("Sign Out") {
+                        showSignOutConfirmation = true
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.gray)
-                    .padding(.top, 10)
-                    
+                    .foregroundColor(.red)
+                    .padding(.bottom, 20)
                 }
                 .padding(20)
             }
-            .withGradientBackground()   // nasz modyfikator z gradientem
+            .withGradientBackground()
             .navigationBarHidden(true)
             .onAppear {
-                checkContentBlockerState()
+                updateContentBlockerStatus()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                updateContentBlockerStatus()
+            }
+            .alert(isPresented: $showSignOutConfirmation) {
+                Alert(
+                    title: Text("Sign Out"),
+                    message: Text("Are you sure you want to sign out?"),
+                    primaryButton: .destructive(Text("Sign Out")) {
+                        userSession.signOut()
+                    },
+                    secondaryButton: .cancel()
+                )
             }
         }
     }
     
     // MARK: - HELPER METHODS
-    
-    private func groupBoxWithBackground<Content: View>(title: String,
-                                                       @ViewBuilder content: @escaping () -> Content) -> some View {
+    private func groupBoxWithBackground<Content: View>(title: String, @ViewBuilder content: @escaping () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
                 .font(.headline)
-                .foregroundColor(.primary)
+                .foregroundColor(.white)
             content()
         }
         .padding()
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(Color.white.opacity(0.4))
+                .fill(Color.gray.opacity(0.1))
         )
         .padding(.horizontal, 20)
     }
     
-    private func checkContentBlockerState() {
-        SFContentBlockerManager.getStateOfContentBlocker(
-            withIdentifier: contentBlockerBundleIdentifier
-        ) { state, error in
+    private func updateContentBlockerStatus() {
+        SFContentBlockerManager.getStateOfContentBlocker(withIdentifier: contentBlockerBundleIdentifier) { state, _ in
             DispatchQueue.main.async {
-                if let state = state {
-                    self.contentBlockerEnabled = state.isEnabled
-                }
+                self.contentBlockerEnabled = state?.isEnabled ?? false
             }
         }
     }
     
     private func reloadContentBlocker() {
-        SFContentBlockerManager.reloadContentBlocker(
-            withIdentifier: contentBlockerBundleIdentifier
-        ) { error in
+        SFContentBlockerManager.reloadContentBlocker(withIdentifier: contentBlockerBundleIdentifier) { error in
             if let error = error {
                 os_log("Error reloading content blocker: %@", error.localizedDescription)
             }
@@ -173,6 +175,7 @@ How to do that:
     }
 }
 
-/*#Preview {
-    SettingsView()
-}*/
+#Preview {
+    let summariesModel = AISummariesModel()
+    SettingsView(summariesModel: summariesModel)
+}

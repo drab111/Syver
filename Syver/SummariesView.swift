@@ -35,7 +35,7 @@ struct SummariesView: View {
         }
         .navigationTitle("Your Summaries")
         .listStyle(PlainListStyle())
-        .background(Color.clear) // Tło listy
+        .background(Color.clear)
         .onAppear {
             if #available(iOS 16.0, *) {
                 UITableView.appearance().backgroundColor = .clear
@@ -44,4 +44,3 @@ struct SummariesView: View {
         .withGradientBackground()
     }
 }
-

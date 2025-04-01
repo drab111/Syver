@@ -7,34 +7,61 @@
 
 import SwiftUI
 import UIKit
+import AuthenticationServices
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     var window: UIWindow?
-    
-    // Nasz model do AI Summaries – żyje w obrębie całej sceny
     let summariesModel = AISummariesModel()
+    let userSession = UserSession()
     
-    func scene(
-        _ scene: UIScene,
-        willConnectTo session: UISceneSession,
-        options connectionOptions: UIScene.ConnectionOptions
-    ) {
-        // Główny widok ustawień, do którego wstrzykujemy model
-        let contentView = SettingsView(summariesModel: summariesModel)
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+        // rootView decyduje, czy pokazać SignInView czy SettingsView
+        let rootView = RootView()
+            .environmentObject(userSession)
+            .environmentObject(summariesModel)
         
         guard let windowScene = (scene as? UIWindowScene) else { return }
         self.window = UIWindow(windowScene: windowScene)
-        self.window?.rootViewController = UIHostingController(rootView: contentView)
+        self.window?.rootViewController = UIHostingController(rootView: rootView)
         self.window?.makeKeyAndVisible()
     }
     
-    /// Gdy aplikacja staje się aktywna (np. user wraca z Safari),
-    /// chcemy upewnić się, że mamy aktualne dane w summariesModel.
     func sceneDidBecomeActive(_ scene: UIScene) {
+        // Po aktywacji sprawdzamy, czy user wciąż jest autoryzowany
+        if let userID = userSession.userID {
+               ASAuthorizationAppleIDProvider().getCredentialState(forUserID: userID) { [weak self] (state, error) in
+                   DispatchQueue.main.async {
+                       switch state {
+                       case .authorized:
+                           // Użytkownik nadal zalogowany
+                           break
+                       case .revoked, .notFound, .transferred:
+                           // Konto usunięte/wylogowane po stronie Apple -> signOut()
+                           self?.userSession.signOut()
+                       default:
+                           break
+                       }
+                   }
+               }
+           }
+        
+        // Ładujemy ponownie listę streszczeń
         summariesModel.reloadFromDefaults()
     }
-    
-    // (Możesz też używać sceneWillEnterForeground, sceneDidEnterBackground, itd. w razie potrzeby.)
 }
 
+struct RootView: View {
+    @EnvironmentObject var userSession: UserSession
+    @EnvironmentObject var summariesModel: AISummariesModel
+    
+    var body: some View {
+        Group {
+            if let _ = userSession.userID {
+                SettingsView(summariesModel: summariesModel)
+            } else {
+                SignInView()
+            }
+        }
+    }
+}

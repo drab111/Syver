@@ -10,11 +10,11 @@ import SwiftUI
 struct SummaryDetailView: View {
     let item: AISummaryItem
     @ObservedObject var summariesModel: AISummariesModel
-    
     @Environment(\.presentationMode) private var presentationMode
+    @State private var showDeleteConfirmation = false
     
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 30) {
             Text(item.url)
                 .font(.headline)
                 .foregroundColor(.white)
@@ -34,8 +34,7 @@ struct SummaryDetailView: View {
             }
             
             Button("Remove Summary") {
-                summariesModel.remove(item: item)
-                presentationMode.wrappedValue.dismiss()
+                showDeleteConfirmation = true
             }
             .foregroundColor(.red)
             
@@ -45,5 +44,17 @@ struct SummaryDetailView: View {
         .navigationTitle("Summary Details")
         .navigationBarTitleDisplayMode(.inline)
         .withGradientBackground()
+        .alert(isPresented: $showDeleteConfirmation) {
+            Alert(
+                title: Text("Delete Summary?"),
+                message: Text("Are you sure you want to permanently remove this summary?"),
+                primaryButton: .destructive(Text("Delete")) {
+                    summariesModel.remove(item: item)
+                    summariesModel.reloadFromDefaults()
+                    presentationMode.wrappedValue.dismiss()
+                },
+                secondaryButton: .cancel()
+            )
+        }
     }
 }

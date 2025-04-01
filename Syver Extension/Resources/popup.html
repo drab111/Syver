@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <title>Syver Safari Extension</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="popup.css" />
-</head>
-<body>
-  <div class="container">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Syver Safari Extension</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="container">
+      
       <!-- AUTO SCROLL -->
       <section class="section">
         <h2>Auto Scroll</h2>
@@ -17,7 +18,7 @@
           <div class="setting-row">
             <label class="checkbox-container">
               <span>Enable Auto Scroll</span>
-              <input type="checkbox" id="autoScrollToggle"/>
+              <input type="checkbox" id="autoScrollToggle" />
               <span class="checkmark"></span>
             </label>
           </div>
@@ -30,54 +31,54 @@
         </div>
       </section>
 
-    <!-- VAPOR COMMUNICATION -->
-    <section class="section">
-      <h2>AI Summary</h2>
-      <button id="sendUrlBtn" class="apple-button summarize-ai-button">Summarize Page</button>
-      <p class="disclaimer">This will send the page URL to our server for summarization.</p>
-      <div id="serverResponse"></div>
-    </section>
+      <!-- VAPOR COMMUNICATION -->
+      <section class="section">
+        <h2>AI Summary</h2>
+        <button id="sendUrlBtn" class="apple-button summarize-ai-button">Summarize Page</button>
+        <p class="disclaimer">This will send the page URL to our server for summarization.</p>
+        <div id="serverResponse"></div>
+      </section>
 
-    <!-- PRIVACY & SECURITY -->
-    <section class="section">
-      <h2>Privacy & Security</h2>
-      
-      <!-- Ad Blocker -->
-      <div class="setting-group">
-        <div class="setting-row">
-          <label class="checkbox-container">
-            <span>Ad Blocker</span>
-            <input type="checkbox" id="adblockToggle"/>
-            <span class="checkmark"></span>
-          </label>
+      <!-- PRIVACY & SECURITY -->
+      <section class="section">
+        <h2>Privacy & Security</h2>
+
+        <!-- Ad Blocker -->
+        <div class="setting-group">
+          <div class="setting-row">
+            <label class="checkbox-container">
+              <span>Ad Blocker</span>
+              <input type="checkbox" id="adblockToggle" />
+              <span class="checkmark"></span>
+            </label>
+          </div>
         </div>
-      </div>
 
-      <!-- Hide Cookie Banners -->
-      <div class="setting-group">
-        <div class="setting-row">
-          <label class="checkbox-container">
-            <span>Hide Cookie Banners</span>
-            <input type="checkbox" id="hideCookiesToggle"/>
-            <span class="checkmark"></span>
-          </label>
+        <!-- Hide Cookie Banners -->
+        <div class="setting-group">
+          <div class="setting-row">
+            <label class="checkbox-container">
+              <span>Hide Cookie Banners</span>
+              <input type="checkbox" id="hideCookiesToggle" />
+              <span class="checkmark"></span>
+            </label>
+          </div>
         </div>
-      </div>
-      
-      <!-- Auto Cookie Clicker -->
-      <div class="setting-group">
-        <div class="setting-row">
-          <label class="checkbox-container">
-            <span>Auto Cookie Clicker</span>
-            <input type="checkbox" id="autoCookiesToggle"/>
-            <span class="checkmark"></span>
-          </label>
+
+        <!-- Auto Cookie Clicker -->
+        <div class="setting-group">
+          <div class="setting-row">
+            <label class="checkbox-container">
+              <span>Auto Cookie Clicker</span>
+              <input type="checkbox" id="autoCookiesToggle" />
+              <span class="checkmark"></span>
+            </label>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-  </div>
+    </div>
 
-  <script src="popup.js"></script>
-</body>
+    <script src="popup.js"></script>
+  </body>
 </html>
