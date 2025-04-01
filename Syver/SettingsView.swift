@@ -27,7 +27,6 @@ struct SettingsView: View {
     @AppStorage("aiSummariesEnabled", store: UserDefaults(suiteName: "group.com.drab.syver"))
     private var isAISummarizeEnabled: Bool = false
     
-    @State private var contentBlockerEnabled: Bool = false
     @State private var showSignOutConfirmation = false
     @ObservedObject var summariesModel: AISummariesModel
     @EnvironmentObject var userSession: UserSession
@@ -36,51 +35,38 @@ struct SettingsView: View {
     var body: some View {
         NavigationView {
             ScrollView {
-                VStack(alignment: .center, spacing: 20) {
+                VStack(alignment: .center, spacing: 30) {
+                    
                     // Title
                     Text("Syver")
                         .font(.system(size: 28, weight: .bold))
-                        .padding(.top, 10)
                         .foregroundColor(.white)
+                        .padding(.top, 10)
                     
-                    Text("""
-To fully enjoy Syver features, you must enable two components in Safari:
-1. “Syver” (Content Blocker)
-2. “Syver Extension” (Web Extension)
-
-How to do that:
-• Open the iOS Settings app
-• Scroll down and tap Safari
-• Select “Extensions”
-• Make sure both “Syver” and “Syver Extension” are turned ON
-""")
-                    .font(.callout)
-                    .foregroundColor(Color.white.opacity(0.9))
-                    .multilineTextAlignment(.leading)
-                    .padding(.horizontal, 30)
+                    // Syver Icon
+                    Image("LargeIcon")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 120, height: 120)
+                        .clipShape(RoundedRectangle(cornerRadius: 24))
+                        .shadow(radius: 10)
                     
-                    // Open iOS Settings
-                    Button("Open iOS Settings") {
-                        if let url = URL(string: UIApplication.openSettingsURLString) {
-                            UIApplication.shared.open(url)
-                        }
-                    }
-                    .tint(.blue)
-                    .padding(.top, 10)
-                    
-                    // Content blocker status
-                    VStack(spacing: 8) {
-                        Text("Syver Content Blocker Enabled:")
+                    // Przycisk do nowego widoku z instrukcją
+                    NavigationLink(destination: ExtensionSetupView()) {
+                        Text("How to Enable Syver in Safari")
                             .font(.headline)
-                            .foregroundColor(.white)
-                        Text(contentBlockerEnabled ? "Yes" : "No")
-                            .foregroundColor(contentBlockerEnabled ? .green : .red)
+                            .foregroundColor(.blue)
+                            .padding()
+                            .background(
+                                RoundedRectangle(cornerRadius: 10)
+                                    .fill(Color.white.opacity(0.1))
+                            )
                     }
                     
                     Divider().padding(.horizontal, 40)
                     
                     // Privacy & Security
-                    groupBoxWithBackground(title: "Privacy & Security") {
+                    groupBoxWithBackground(title: "Privacy & Security", symbol: "lock.shield") {
                         Toggle("Ad Blocker", isOn: $isAdBlockEnabled)
                             .onChange(of: isAdBlockEnabled) { _ in
                                 reloadContentBlocker()
@@ -98,7 +84,7 @@ How to do that:
                     }
                     
                     // AI Summaries
-                    groupBoxWithBackground(title: "AI Summaries") {
+                    groupBoxWithBackground(title: "AI Summaries", symbol: "doc.text.magnifyingglass") {
                         Toggle("Enable AI Summaries", isOn: $isAISummarizeEnabled)
                             .foregroundColor(.white)
                         
@@ -118,17 +104,12 @@ How to do that:
                     }
                     .foregroundColor(.red)
                     .padding(.bottom, 20)
+                    
                 }
                 .padding(20)
             }
             .withGradientBackground()
             .navigationBarHidden(true)
-            .onAppear {
-                updateContentBlockerStatus()
-            }
-            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-                updateContentBlockerStatus()
-            }
             .alert(isPresented: $showSignOutConfirmation) {
                 Alert(
                     title: Text("Sign Out"),
@@ -143,11 +124,17 @@ How to do that:
     }
     
     // MARK: - HELPER METHODS
-    private func groupBoxWithBackground<Content: View>(title: String, @ViewBuilder content: @escaping () -> Content) -> some View {
+    private func groupBoxWithBackground<Content: View>(title: String, symbol: String? = nil, @ViewBuilder content: @escaping () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title)
-                .font(.headline)
-                .foregroundColor(.white)
+            HStack(spacing: 10) {
+                if let symbol = symbol {
+                    Image(systemName: symbol)
+                        .foregroundColor(.blue)
+                }
+                Text(title)
+                    .font(.headline)
+                    .foregroundColor(.white)
+            }
             content()
         }
         .padding()
@@ -156,14 +143,6 @@ How to do that:
                 .fill(Color.gray.opacity(0.1))
         )
         .padding(.horizontal, 20)
-    }
-    
-    private func updateContentBlockerStatus() {
-        SFContentBlockerManager.getStateOfContentBlocker(withIdentifier: contentBlockerBundleIdentifier) { state, _ in
-            DispatchQueue.main.async {
-                self.contentBlockerEnabled = state?.isEnabled ?? false
-            }
-        }
     }
     
     private func reloadContentBlocker() {
@@ -178,4 +157,5 @@ How to do that:
 #Preview {
     let summariesModel = AISummariesModel()
     SettingsView(summariesModel: summariesModel)
+        .environmentObject(UserSession())
 }

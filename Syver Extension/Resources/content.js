@@ -20,7 +20,7 @@ class AutoCookies {
             "accept all", "zezwól na wszystkie", "akceptuj wszystko", "zezwól na wszystko", "przejdź do serwisu",
             "i agree", "i accept", "accept additional cookies", "accept cookies", "zezwól na wszystkie lokalizacje",
             "akceptuję i przechodzę do serwisu", "przejdź", "przechodzę do serwisu", "wchodzę", "zgoda", "zgodę",
-            "potwierdzam wybrane", "potwierdzam wszystkie"
+            "potwierdzam wybrane", "potwierdzam wszystkie", "tak, zgadzam się"
         ];
 
         // Identyfikatory bannera cookies

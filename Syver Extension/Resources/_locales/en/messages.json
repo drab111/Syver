@@ -4,7 +4,7 @@
         "description": "The display name for the extension."
     },
     "extension_description": {
-        "message": "Syver enhances your browsing with AI summaries, automatic cookie banner handling, ad hiding, and auto-scrolling.",
+        "message": "Syver improves the web browsing experience by providing AI-driven summaries, automated cookie banner management, advertisement suppression, and automatic page scrolling.",
         "description": "Description of what the extension does."
     }
 }

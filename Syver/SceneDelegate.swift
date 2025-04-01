@@ -34,10 +34,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                    DispatchQueue.main.async {
                        switch state {
                        case .authorized:
-                           // Użytkownik nadal zalogowany
                            break
                        case .revoked, .notFound, .transferred:
-                           // Konto usunięte/wylogowane po stronie Apple -> signOut()
                            self?.userSession.signOut()
                        default:
                            break
