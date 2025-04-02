@@ -45,7 +45,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
            }
         
         // Ładujemy ponownie listę streszczeń
-        summariesModel.reloadFromDefaults()
+        summariesModel.loadFromiCloud()
     }
 }
 

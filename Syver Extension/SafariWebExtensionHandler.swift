@@ -135,15 +135,8 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
                 return
             }
             
-            var existingList = defaults?.array(forKey: "aiSummariesList") as? [[String: String]] ?? []
-            let newEntry: [String: String] = [
-                "url": url,
-                "summary": summary
-            ]
-            existingList.append(newEntry)
-            
-            defaults?.set(existingList, forKey: "aiSummariesList")
-            defaults?.synchronize()
+            // Zapis do CloudKit
+            CloudKitManager.shared.saveSummary(url: url, summary: summary) { _ in }
         }
         
         // Odpowiedź

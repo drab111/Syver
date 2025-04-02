@@ -5,44 +5,80 @@
 //  Created by Wiktor Drab on 31/03/2025.
 //
 
-import SwiftUI
+import CloudKit
 import SafariServices
+import SwiftUI
 
 class AISummariesModel: ObservableObject {
     @Published var aiSummaries: [AISummaryItem] = []
-    private let userDefaults = UserDefaults(suiteName: "group.com.drab.syver")
     
     init() {
-        reloadFromDefaults()
+        loadFromiCloud()
     }
     
-    func reloadFromDefaults() {
-        guard let defaults = userDefaults else { return }
-        
-        if let array = defaults.array(forKey: "aiSummariesList") as? [[String: String]] {
-            let items = array.compactMap { dict -> AISummaryItem? in
-                guard let url = dict["url"], let summary = dict["summary"] else {
-                    return nil
+    func loadFromiCloud() {
+        CloudKitManager.shared.fetchSummaries { [weak self] result in
+            switch result {
+            case .success(let records):
+                let items = records.map { record -> AISummaryItem in
+                    let url = record["url"] as? String ?? "No URL"
+                    let summary = record["summary"] as? String ?? "No summary"
+                    
+                    return AISummaryItem(
+                        url: url,
+                        summary: summary,
+                        recordID: record.recordID
+                    )
                 }
-                return AISummaryItem(url: url, summary: summary)
+                self?.aiSummaries = items
+                
+            case .failure(let error):
+                print("iCloud download error: \(error.localizedDescription)")
             }
-            aiSummaries = items
-        } else {
-            aiSummaries = []
         }
     }
     
     func remove(item: AISummaryItem) {
-        guard let defaults = userDefaults else { return }
-        
-        aiSummaries.removeAll { $0.id == item.id }
-        
-        var existingList = defaults.array(forKey: "aiSummariesList") as? [[String: String]] ?? []
-        existingList.removeAll { dict in
-            dict["url"] == item.url && dict["summary"] == item.summary
+        // Jeśli z jakiegoś powodu recordID jest nil to nie usuwamy z iCloud
+        guard let recordID = item.recordID else {
+            return
         }
         
-        defaults.setValue(existingList, forKey: "aiSummariesList")
-        defaults.synchronize()
+        CloudKitManager.shared.deleteSummary(recordID: recordID) { [weak self] result in
+            switch result {
+            case .success(let deletedID):
+                // Skoro usunęliśmy z iCloud, możemy usunąć także lokalnie
+                DispatchQueue.main.async {
+                    self?.aiSummaries.removeAll { $0.recordID == deletedID }
+                }
+            case .failure(let error):
+                print("Error deleting from iCloud: \(error.localizedDescription)")
+            }
+        }
+    }
+    
+    func update(item: AISummaryItem, newSummary: String) {
+        guard let recordID = item.recordID else {
+            return
+        }
+
+        CloudKitManager.shared.updateSummary(recordID: recordID, newSummary: newSummary) { [weak self] result in
+            switch result {
+            case .success(let updatedRecord):
+                DispatchQueue.main.async {
+                    // Po udanym zapisie, aktualizujemy również lokalny model
+                    if let index = self?.aiSummaries.firstIndex(where: { $0.recordID == updatedRecord.recordID }) {
+                        let url = updatedRecord["url"] as? String ?? "No URL"
+                        let summary = updatedRecord["summary"] as? String ?? "No summary"
+                        
+                        // Tworzymy nowy obiekt AISummaryItem z tym samym recordID
+                        let updatedItem = AISummaryItem(url: url, summary: summary, recordID: updatedRecord.recordID)
+                        self?.aiSummaries[index] = updatedItem
+                    }
+                }
+            case .failure(let error):
+                print("iCloud summary update error: \(error.localizedDescription)")
+            }
+        }
     }
 }

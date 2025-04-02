@@ -8,6 +8,7 @@
 import SwiftUI
 import SafariServices
 import os.log
+import CloudKit
 
 struct SettingsView: View {
     
@@ -28,6 +29,7 @@ struct SettingsView: View {
     private var isAISummarizeEnabled: Bool = false
     
     @State private var showSignOutConfirmation = false
+    @State private var iCloudAvailable: Bool = false
     @ObservedObject var summariesModel: AISummariesModel
     @EnvironmentObject var userSession: UserSession
     
@@ -84,9 +86,18 @@ struct SettingsView: View {
                     }
                     
                     // AI Summaries
-                    groupBoxWithBackground(title: "AI Summaries", symbol: "doc.text.magnifyingglass") {
+                    groupBoxWithBackground(title: "AI Summaries", symbol: "text.magnifyingglass") {
+                        // Jeśli iCloud jest niedostępny, toggle jest nieaktywny i pokazujemy komunikat
                         Toggle("Enable AI Summaries", isOn: $isAISummarizeEnabled)
                             .foregroundColor(.white)
+                            .disabled(!iCloudAvailable)
+                        
+                        if !iCloudAvailable {
+                            Text("To use AI Summaries in this app, you must be logged in to iCloud and have iCloud Drive enabled.")
+                                .font(.footnote)
+                                .foregroundColor(.red)
+                                .padding(.top, 6)
+                        }
                         
                         if isAISummarizeEnabled {
                             NavigationLink(destination: SummariesView(summariesModel: summariesModel)) {
@@ -120,10 +131,37 @@ struct SettingsView: View {
                     secondaryButton: .cancel()
                 )
             }
+            .onAppear {
+                checkiCloudAvailability()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                checkiCloudAvailability()
+            }
         }
     }
     
     // MARK: - HELPER METHODS
+    
+    private func checkiCloudAvailability() {
+        CKContainer(identifier: "iCloud.com.drab.syver").accountStatus { status, error in
+            DispatchQueue.main.async {
+                if let error = error {
+                    os_log(.error, "iCloud check error: %@", error.localizedDescription)
+                    self.iCloudAvailable = false
+                    return
+                }
+                
+                switch status {
+                case .available:
+                    self.iCloudAvailable = true
+                default:
+                    self.iCloudAvailable = false
+                    self.isAISummarizeEnabled = false
+                }
+            }
+        }
+    }
+    
     private func groupBoxWithBackground<Content: View>(title: String, symbol: String? = nil, @ViewBuilder content: @escaping () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {

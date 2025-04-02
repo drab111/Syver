@@ -71,6 +71,13 @@
 			);
 			target = 1C9073CD2D7F7412003B70F5 /* Syver Extension */;
 		};
+		1CB86B612D9D9829001B7CF6 /* Exceptions for "Syver" folder in "Syver Extension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				CloudKitManager.swift,
+			);
+			target = 1C9073CD2D7F7412003B70F5 /* Syver Extension */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -86,6 +93,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				1C9073E82D7F7412003B70F5 /* Exceptions for "Syver" folder in "Syver" target */,
+				1CB86B612D9D9829001B7CF6 /* Exceptions for "Syver" folder in "Syver Extension" target */,
 			);
 			path = Syver;
 			sourceTree = "<group>";

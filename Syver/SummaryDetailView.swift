@@ -12,35 +12,113 @@ struct SummaryDetailView: View {
     @ObservedObject var summariesModel: AISummariesModel
     @Environment(\.presentationMode) private var presentationMode
     @State private var showDeleteConfirmation = false
-    
+    @State private var isEditing = false
+    @State private var editedText: String
+    @State private var currentSummary: String
+
+    init(item: AISummaryItem, summariesModel: AISummariesModel) {
+        self.item = item
+        self.summariesModel = summariesModel
+        _editedText = State(initialValue: item.summary)
+        _currentSummary = State(initialValue: item.summary)
+    }
+
     var body: some View {
-        VStack(spacing: 30) {
-            Text(item.url)
-                .font(.headline)
-                .foregroundColor(.white)
-                .bold()
-            
-            ScrollView {
-                Text(item.summary)
-                    .padding()
+        VStack(spacing: 15) {
+            HStack {
+                Image(systemName: "link")
+                    .foregroundColor(.blue)
+                
+                Text(item.url)
+                    .font(.subheadline)
                     .foregroundColor(.white)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                    .truncationMode(.middle)
             }
-            .border(Color.gray.opacity(0.3))
-            
-            Button("Open in Safari") {
-                if let urlObj = URL(string: item.url) {
-                    UIApplication.shared.open(urlObj)
+            .padding()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(Color.gray.opacity(0.1))
+            )
+            .padding(.horizontal)
+            .padding(.top, 20)
+
+            // Pole tekstowe do edycji
+            if isEditing {
+                TextEditor(text: $editedText)
+                    .foregroundColor(.white)
+                    .padding()
+                    .border(Color.gray.opacity(0.3))
+                    .frame(minHeight: 200)
+            } else {
+                // Jeżeli nie edytujemy to pokazujemy normalny tekst
+                ScrollView {
+                    Text(currentSummary)
+                        .padding()
+                        .foregroundColor(.white)
+                        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 200, alignment: .topLeading)
                 }
+                .border(Color.gray.opacity(0.3))
             }
-            
-            Button("Remove Summary") {
-                showDeleteConfirmation = true
+
+            VStack(spacing: 15) {
+                Button(isEditing ? "Cancel Editing" : "Edit Summary") {
+                    isEditing.toggle()
+                    if !isEditing {
+                        editedText = item.summary
+                    }
+                }
+                .foregroundColor(.blue)
+
+                if isEditing {
+                    Button("Save Changes") {
+                        summariesModel.update(item: item, newSummary: editedText)
+                        currentSummary = editedText
+                        isEditing = false
+                        summariesModel.loadFromiCloud()
+                    }
+                    .foregroundColor(.green)
+                }
+                
+                Button("Remove Summary") {
+                    showDeleteConfirmation = true
+                }
+                .foregroundColor(.red)
+
             }
-            .foregroundColor(.red)
-            
+            .padding()
+            .background(
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(Color.black.opacity(0.2))
+            )
+            .padding(.horizontal, 20)
+
+            Divider().padding(.vertical)
+
+            Button(action: {
+                if let url = URL(string: item.url) {
+                    UIApplication.shared.open(url)
+                }
+            }) {
+                Text("Open in Safari")
+                    .font(.headline)
+                    .foregroundColor(.white)
+                    .padding()
+                    .frame(maxWidth: .infinity)
+                    .background(
+                        RoundedRectangle(cornerRadius: 10)
+                            .fill(Color.blue)
+                    )
+            }
+
             Spacer()
         }
         .padding()
+        .safeAreaInset(edge: .top, spacing: 0) {
+            Color.clear.frame(height: 20)
+        }
         .navigationTitle("Summary Details")
         .navigationBarTitleDisplayMode(.inline)
         .withGradientBackground()
@@ -50,8 +128,8 @@ struct SummaryDetailView: View {
                 message: Text("Are you sure you want to permanently remove this summary?"),
                 primaryButton: .destructive(Text("Delete")) {
                     summariesModel.remove(item: item)
-                    summariesModel.reloadFromDefaults()
-                    presentationMode.wrappedValue.dismiss()
+                    summariesModel.loadFromiCloud()
+                    presentationMode.wrappedValue.dismiss() // Wracamy do poprzedniego widoku
                 },
                 secondaryButton: .cancel()
             )

@@ -114,6 +114,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     const serverResponseDiv = document.getElementById("serverResponse");
     
     sendUrlBtn.addEventListener("click", async () => {
+        // Ukrywamy przycisk do wysyłania zapytania do czasu otrzymania odpowiedzi
+        sendUrlBtn.style.display = "none";
+        serverResponseDiv.textContent = "Summarizing page...";
+        
         try {
             // Pobieramy aktywną kartę
             const [currentTab] = await browser.tabs.query({ active: true, currentWindow: true });
@@ -135,6 +139,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 url: pageUrl,
                 summary: summaryText
             };
+            
             // Powiadamiamy background.js, że trzeba zapisać te dane
             browser.runtime.sendMessage({
                 action: "STORE_SERVER_RESPONSE",
@@ -144,6 +149,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         } catch (error) {
             console.error("Error sending URL:", error);
             serverResponseDiv.textContent = `Error: ${error}`;
+        } finally {
+            // Przywracamy przycisk, aby można było ponownie wywołać akcję
+            sendUrlBtn.style.display = "block";
         }
     });
 });
