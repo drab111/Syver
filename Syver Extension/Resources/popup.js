@@ -20,6 +20,33 @@ async function setStorage(obj) {
     return await browser.storage.local.set(obj);
 }
 
+// Funkcje pomocnicze do ograniczania zapytań na serwer
+function getTodayKey() {
+    const now = new Date();
+    return now.toISOString().split("T")[0];
+}
+
+async function checkDailyLimit() {
+    let { dailyUsage } = await getStorage(["dailyUsage"]);
+    // Jeśli nie ma w storage nic – tworzymy nowy obiekt
+    if (!dailyUsage) {
+        dailyUsage = { date: getTodayKey(), count: 0 };
+    }
+    // Jeśli data się zmieniła w stosunku do ostatniego użycia, resetujemy liczbę
+    if (dailyUsage.date !== getTodayKey()) {
+        dailyUsage.date = getTodayKey();
+        dailyUsage.count = 0;
+    }
+    // Sprawdzamy, czy osiągnięto limit
+    if (dailyUsage.count >= 30) {
+        return false;
+    }
+    // Jeśli nie, zwiększamy i zapisujemy
+    dailyUsage.count += 1;
+    await setStorage({ dailyUsage });
+    return true;
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
     // CheckBoxy w Privacy & Security
     const adblockToggle = document.getElementById("adblockToggle");
@@ -114,6 +141,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     const serverResponseDiv = document.getElementById("serverResponse");
     
     sendUrlBtn.addEventListener("click", async () => {
+        // Najpierw sprawdzamy limit dzienny
+        const limitWarning = document.getElementById("limitWarning");
+        const allowed = await checkDailyLimit();
+        if (!allowed) {
+            limitWarning.style.display = "block";
+            serverResponseDiv.textContent = "";
+            return;
+        }
+        
         // Ukrywamy przycisk do wysyłania zapytania do czasu otrzymania odpowiedzi
         sendUrlBtn.style.display = "none";
         serverResponseDiv.textContent = "Summarizing page...";

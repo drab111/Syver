@@ -15,6 +15,8 @@ struct SummaryDetailView: View {
     @State private var isEditing = false
     @State private var editedText: String
     @State private var currentSummary: String
+    @State private var showOperationErrorAlert = false
+    @State private var operationErrorMessage: String = ""
 
     init(item: AISummaryItem, summariesModel: AISummariesModel) {
         self.item = item
@@ -64,6 +66,22 @@ struct SummaryDetailView: View {
             }
 
             VStack(spacing: 15) {
+                if isEditing {
+                    Button("Save Changes") {
+                        summariesModel.update(item: item, newSummary: editedText) { error in
+                            if let error = error {
+                                operationErrorMessage = error.localizedDescription
+                                showOperationErrorAlert = true
+                            } else {
+                                currentSummary = editedText
+                                isEditing = false
+                                summariesModel.loadFromiCloud()
+                            }
+                        }
+                    }
+                    .foregroundColor(.green)
+                }
+                
                 Button(isEditing ? "Cancel Editing" : "Edit Summary") {
                     isEditing.toggle()
                     if !isEditing {
@@ -71,16 +89,6 @@ struct SummaryDetailView: View {
                     }
                 }
                 .foregroundColor(.blue)
-
-                if isEditing {
-                    Button("Save Changes") {
-                        summariesModel.update(item: item, newSummary: editedText)
-                        currentSummary = editedText
-                        isEditing = false
-                        summariesModel.loadFromiCloud()
-                    }
-                    .foregroundColor(.green)
-                }
                 
                 Button("Remove Summary") {
                     showDeleteConfirmation = true
@@ -127,12 +135,23 @@ struct SummaryDetailView: View {
                 title: Text("Delete Summary?"),
                 message: Text("Are you sure you want to permanently remove this summary?"),
                 primaryButton: .destructive(Text("Delete")) {
-                    summariesModel.remove(item: item)
-                    summariesModel.loadFromiCloud()
-                    presentationMode.wrappedValue.dismiss() // Wracamy do poprzedniego widoku
+                    summariesModel.remove(item: item) { error in
+                        if let error = error {
+                            operationErrorMessage = error.localizedDescription
+                            showOperationErrorAlert = true
+                        } else {
+                            summariesModel.loadFromiCloud()
+                            presentationMode.wrappedValue.dismiss() // Wracamy do poprzedniego widoku
+                        }
+                    }
                 },
                 secondaryButton: .cancel()
             )
+        }
+        .alert("Error", isPresented: $showOperationErrorAlert) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(operationErrorMessage)
         }
     }
 }

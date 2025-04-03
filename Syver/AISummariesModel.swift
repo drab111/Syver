@@ -12,11 +12,7 @@ import SwiftUI
 class AISummariesModel: ObservableObject {
     @Published var aiSummaries: [AISummaryItem] = []
     
-    init() {
-        loadFromiCloud()
-    }
-    
-    func loadFromiCloud() {
+    func loadFromiCloud(completion: @escaping (Error?) -> Void = { _ in }) {
         CloudKitManager.shared.fetchSummaries { [weak self] result in
             switch result {
             case .success(let records):
@@ -31,16 +27,20 @@ class AISummariesModel: ObservableObject {
                     )
                 }
                 self?.aiSummaries = items
+                completion(nil)
                 
             case .failure(let error):
                 print("iCloud download error: \(error.localizedDescription)")
+                completion(error)
             }
         }
     }
     
-    func remove(item: AISummaryItem) {
+    func remove(item: AISummaryItem, completion: @escaping (Error?) -> Void) {
         // Jeśli z jakiegoś powodu recordID jest nil to nie usuwamy z iCloud
         guard let recordID = item.recordID else {
+            let err = NSError(domain: "AISummariesModel", code: 0, userInfo: [NSLocalizedDescriptionKey: "RecordID is nil."])
+            completion(err)
             return
         }
         
@@ -51,14 +51,18 @@ class AISummariesModel: ObservableObject {
                 DispatchQueue.main.async {
                     self?.aiSummaries.removeAll { $0.recordID == deletedID }
                 }
+                completion(nil)
             case .failure(let error):
                 print("Error deleting from iCloud: \(error.localizedDescription)")
+                completion(error)
             }
         }
     }
     
-    func update(item: AISummaryItem, newSummary: String) {
+    func update(item: AISummaryItem, newSummary: String, completion: @escaping (Error?) -> Void) {
         guard let recordID = item.recordID else {
+            let err = NSError(domain: "AISummariesModel", code: 0, userInfo: [NSLocalizedDescriptionKey: "RecordID is nil."])
+            completion(err)
             return
         }
 
@@ -76,8 +80,10 @@ class AISummariesModel: ObservableObject {
                         self?.aiSummaries[index] = updatedItem
                     }
                 }
+                completion(nil)
             case .failure(let error):
                 print("iCloud summary update error: \(error.localizedDescription)")
+                completion(error)
             }
         }
     }

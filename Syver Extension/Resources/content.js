@@ -7,7 +7,7 @@ class AutoCookies {
             "nie akceptuj", "odrzuć wszystko", "odrzuć wszystkie", "odmowa", "disagree", "deny", "block",
             "refuse", "not allow", "do not accept", "do not agree", "reject all", "essential cookies only",
             "odrzucam", "odrzucam wszystko", "odrzucić", "nie zezwalam", "blokuj", "nie akceptuję", "odrzucenie",
-            "odmowa", "anuluj", "zamknij", "essential cookies", "only essential cookies", "odrzucenie wszystkich",
+            "odmowa", "zamknij", "essential cookies", "only essential cookies", "odrzucenie wszystkich",
             "i decline", "i reject", "reject additional cookies", "reject cookies", "decline cookies", "no, thank you",
             "odrzuć opcjonalne pliki cookie", "odrzuć niewymagane", "odrzuć wszystkie poza niezbędnymi"
         ];

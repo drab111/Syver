@@ -23,6 +23,9 @@ class CloudKitManager {
         let query = CKQuery(recordType: "Summary", predicate: NSPredicate(format: "uuid != %@", ""))
         let operation = CKQueryOperation(query: query)
         var fetchedRecords: [CKRecord] = []
+        
+        // 5s timeout
+        operation.configuration.timeoutIntervalForRequest = 5
 
         operation.recordMatchedBlock = { recordID, recordResult in
             switch recordResult {

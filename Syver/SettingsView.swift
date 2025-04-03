@@ -30,6 +30,8 @@ struct SettingsView: View {
     
     @State private var showSignOutConfirmation = false
     @State private var iCloudAvailable: Bool = false
+    @State private var isLoadingSummaries = false
+    @State private var showSummariesView = false
     @ObservedObject var summariesModel: AISummariesModel
     @EnvironmentObject var userSession: UserSession
     
@@ -99,13 +101,42 @@ struct SettingsView: View {
                                 .padding(.top, 6)
                         }
                         
+                        // Jeśli AI Summaries są włączone, pokazujemy przycisk do Summaries
                         if isAISummarizeEnabled {
-                            NavigationLink(destination: SummariesView(summariesModel: summariesModel)) {
-                                Text("Open Summaries")
-                                    .frame(maxWidth: .infinity)
+                            if isLoadingSummaries {
+                                // Gdy trwa ładowanie z iClouda – spinner
+                                ProgressView("Syncing with iCloud…")
+                                    .frame(maxWidth: .infinity, alignment: .center)
+                                    .padding(.top, 8)
+                            } else {
+                                // Gdy nie ładujemy danych
+                                Button {
+                                    isLoadingSummaries = true
+                                    summariesModel.loadFromiCloud { error in
+                                        DispatchQueue.main.async {
+                                            // Ignorujemy callback gdy mineło 10s
+                                            guard isLoadingSummaries else { return }
+                                            isLoadingSummaries = false
+                                            if error == nil {
+                                                showSummariesView = true
+                                            }
+                                        }
+                                    }
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 15) {
+                                        if isLoadingSummaries {
+                                            isLoadingSummaries = false
+                                        }
+                                    }
+                                } label: {
+                                    Text("Open Summaries")
+                                        .frame(maxWidth: .infinity)
+                                }
+                                .tint(.blue)
+                                .padding(.top, 8)
                             }
-                            .tint(.blue)
-                            .padding(.top, 8)
+                            
+                            NavigationLink("", destination: SummariesView(summariesModel: summariesModel), isActive: $showSummariesView)
+                            .hidden()
                         }
                     }
                     

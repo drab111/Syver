@@ -151,6 +151,18 @@ body {
   margin-top: 0.4rem;
 }
 
+#limitWarning {
+  display: none;
+  margin-top: 0.6rem;
+  padding: 0.7rem;
+  background-color: #fff3cd;
+  color: #856404;
+  border: 1px solid #ffeeba;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
 /* Dark mode */
 @media (prefers-color-scheme: dark) {
   body {
@@ -168,5 +180,11 @@ body {
 
   .apple-button {
     background-color: #333;
+  }
+  
+  #limitWarning {
+    background-color: #3a2e14;
+    color: #ffd966;
+    border-color: #5a4a1f;
   }
 }
