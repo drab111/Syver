@@ -38,25 +38,38 @@ class AutoCookies {
     }
 
     init() {
+        // Po załadowaniu okna startujemy z kilkoma próbami klikania
         window.addEventListener("load", () => {
-            // Krótkie opóźnienie, żeby bannery zdążyły się wyrenderować
-            setTimeout(() => {
-                if (!this._autoCookiesEnabled) {
-                    console.log("[AutoCookies] autoCookiesEnabled = false");
-                    return;
-                }
+            const attempts = [500, 1500, 2500, 4000];
 
-                // Najpierw próbujemy odrzucić
-                const rejected = this.findAndClickButton(this.REJECT_KEYWORDS);
-                if (!rejected) {
-                    // Jeśli nie udało się odrzucić, to akceptujemy
-                    this.findAndClickButton(this.ACCEPT_KEYWORDS);
-                }
-            }, 800);
+            attempts.forEach((delay) => {
+                setTimeout(() => {
+                    if (this._autoCookiesEnabled && !this.alreadyClicked) {
+                        // Najpierw próbujemy odrzucić cookies
+                        const rejected = this.findAndClickButton(this.REJECT_KEYWORDS);
+                        // Jeśli się nie udało, to próbujemy akceptować
+                        if (!rejected) {
+                            this.findAndClickButton(this.ACCEPT_KEYWORDS);
+                        }
+                    }
+                }, delay);
+            });
         });
     }
 
-    // Przeszukuje wszystkie przyciski na stronie i klika w pierwszy napotkany pasujący do słów kluczowych
+    // Sprawdza czy element jest widoczny w dokumencie
+    isElementVisible(el) {
+        if (!el) return false;
+        const rect = el.getBoundingClientRect();
+        // Jest widoczny jeśli ma jakieś wymiary i jest w obszarze widocznym
+        return (
+            rect.width > 0 && rect.height > 0 && rect.bottom >= 0 &&rect.right >= 0 &&
+            rect.left <= (window.innerWidth || document.documentElement.clientWidth) &&
+            rect.top <= (window.innerHeight || document.documentElement.clientHeight)
+        );
+    }
+
+    // Przeszukuje wszystkie przyciski na stronie i klika w pierwszy pasujący do słów kluczowych
     findAndClickButton(keywords) {
         if (this.alreadyClicked) return false;
 
@@ -66,11 +79,12 @@ class AutoCookies {
             const textContent = (el.textContent || "").toLowerCase().trim();
             const ariaLabel = (el.getAttribute("aria-label") || "").toLowerCase().trim();
 
-            // Sprawdzamy, czy element jest wewnątrz "cookie banner"
+            // Sprawdzamy, czy element jest wewnątrz "cookie banner" (maks. 5 rodziców w górę)
             let temp = el;
             let isCookieBanner = false;
             for (let i = 0; i < 5 && temp; i++) {
-                if (this.COOKIE_BANNERS.some(banner => (temp.textContent || "").toLowerCase().includes(banner))) {
+                const combinedParentText = (temp.textContent || "").toLowerCase();
+                if (this.COOKIE_BANNERS.some(banner => combinedParentText.includes(banner))) {
                     isCookieBanner = true;
                     break;
                 }
@@ -83,8 +97,7 @@ class AutoCookies {
                 textContent.includes(keyword) || ariaLabel.includes(keyword)
             );
 
-            // Dodatkowe ograniczenie, żeby nie klikać losowych przycisków z długim tekstem
-            if (found && textContent.length < 35) {
+            if (found && this.isElementVisible(el)) {
                 console.log(`[AutoCookies] Clicking the element: "${el.textContent}"`);
                 el.click();
                 this.alreadyClicked = true;

@@ -94,5 +94,157 @@
     "action": {
       "type": "block"
     }
+  },
+  {
+      "trigger": {
+        "url-filter": ".*googletagservices\\.com.*"
+      },
+      "action": {
+        "type": "block"
+      }
+  },
+  {
+      "trigger": {
+        "url-filter": ".*zedo.com.*"
+      },
+      "action": {
+        "type": "block"
+      }
+  },
+  {
+      "trigger": {
+        "url-filter": ".*adbrite.com.*"
+      },
+      "action": {
+        "type": "block"
+      }
+  },
+  {
+      "trigger": {
+        "url-filter": ".*adbureau.net.*"
+      },
+      "action": {
+        "type": "block"
+      }
+  },
+  {
+      "trigger": {
+        "url-filter": ".*carbonads.com.*"
+      },
+      "action": {
+        "type": "block"
+      }
+  },
+  {
+      "trigger": {
+        "url-filter": ".*carbonads.net.*"
+      },
+      "action": {
+        "type": "block"
+      }
+  },
+  {
+      "trigger": {
+          "url-filter": ".*criteo\\.com.*"
+      },
+      "action": {
+          "type": "block"
+      }
+  },
+  {
+      "trigger": {
+          "url-filter": ".*scorecardresearch\\.com.*"
+      },
+      "action": {
+          "type": "block"
+      }
+  },
+  {
+      "trigger": {
+          "url-filter": ".*quantserve\\.com.*"
+      },
+      "action": {
+          "type": "block"
+      }
+  },
+  {
+      "trigger": {
+          "url-filter": ".*moatads\\.com.*"
+      },
+      "action": {
+          "type": "block"
+      }
+  },
+  {
+      "trigger": {
+          "url-filter": ".*krxd\\.net.*"
+      },
+      "action": {
+          "type": "block"
+      }
+  },
+  {
+      "trigger": {
+          "url-filter": ".*pubmatic\\.com.*"
+      },
+      "action": {
+          "type": "block"
+      }
+  },
+  {
+      "trigger": {
+          "url-filter": ".*openx\\.net.*"
+      },
+      "action": {
+          "type": "block"
+      }
+  },
+  {
+      "trigger": {
+          "url-filter": ".*casalemedia\\.com.*"
+      },
+      "action": {
+          "type": "block"
+      }
+  },
+  {
+      "trigger": {
+          "url-filter": ".*smartadserver\\.com.*"
+      },
+      "action": {
+          "type": "block"
+      }
+  },
+  {
+      "trigger": {
+          "url-filter": ".*demdex\\.net.*"
+      },
+      "action": {
+          "type": "block"
+      }
+  },
+  {
+      "trigger": {
+          "url-filter": ".*omtrdc\\.net.*"
+      },
+      "action": {
+          "type": "block"
+      }
+  },
+  {
+      "trigger": {
+          "url-filter": ".*2mdn\\.net.*"
+      },
+      "action": {
+          "type": "block"
+      }
+  },
+  {
+      "trigger": {
+          "url-filter": ".*adsafeprotected\\.com.*"
+      },
+      "action": {
+          "type": "block"
+      }
   }
 ]

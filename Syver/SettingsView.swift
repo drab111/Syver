@@ -39,7 +39,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationView {
             ScrollView {
-                VStack(alignment: .center, spacing: 30) {
+                VStack(alignment: .center, spacing: 20) {
                     
                     // Title
                     Text("Syver")
@@ -71,73 +71,100 @@ struct SettingsView: View {
                     
                     // Privacy & Security
                     groupBoxWithBackground(title: "Privacy & Security", symbol: "lock.shield") {
-                        Toggle("Ad Blocker", isOn: $isAdBlockEnabled)
-                            .onChange(of: isAdBlockEnabled) { _ in
-                                reloadContentBlocker()
-                            }
-                            .foregroundColor(.white)
+                        VStack(alignment: .leading, spacing: 8) {
+                            Toggle("Ad Blocker", isOn: $isAdBlockEnabled)
+                                .onChange(of: isAdBlockEnabled) { _ in
+                                    reloadContentBlocker()
+                                }
+                                .foregroundColor(.white)
+                            
+                            Toggle("Auto Cookie Clicker", isOn: $isAutoCookiesEnabled)
+                                .foregroundColor(.white)
+                        }
+                        .padding()
+                        .background(
+                            RoundedRectangle(cornerRadius: 12)
+                                .fill(Color.gray.opacity(0.05))
+                        )
                         
-                        Toggle("Hide Cookie Banners", isOn: $isHideCookiesEnabled)
-                            .onChange(of: isHideCookiesEnabled) { _ in
-                                reloadContentBlocker()
+                        VStack(alignment: .leading, spacing: 8) {
+                            Toggle("Hide Cookie Banners", isOn: $isHideCookiesEnabled)
+                                .onChange(of: isHideCookiesEnabled) { _ in
+                                    reloadContentBlocker()
+                                }
+                                .foregroundColor(.white)
+                            if isHideCookiesEnabled {
+                                Text("⚠ Enabling this option may break functionality on some websites by hiding important cookie-related elements.")
+                                    .font(.footnote)
+                                    .foregroundColor(.orange)
+                                    .padding(.top, 4)
                             }
-                            .foregroundColor(.white)
-                        
-                        Toggle("Auto Cookie Clicker", isOn: $isAutoCookiesEnabled)
-                            .foregroundColor(.white)
+                        }
+                        .padding()
+                        .background(
+                            RoundedRectangle(cornerRadius: 12)
+                                .fill(Color.gray.opacity(0.05))
+                        )
                     }
                     
                     // AI Summaries
                     groupBoxWithBackground(title: "AI Summaries", symbol: "text.magnifyingglass") {
-                        // Jeśli iCloud jest niedostępny, toggle jest nieaktywny i pokazujemy komunikat
-                        Toggle("Enable AI Summaries", isOn: $isAISummarizeEnabled)
-                            .foregroundColor(.white)
-                            .disabled(!iCloudAvailable)
-                        
-                        if !iCloudAvailable {
-                            Text("To use AI Summaries in this app, you must be logged in to iCloud and have iCloud Drive enabled.")
-                                .font(.footnote)
-                                .foregroundColor(.red)
-                                .padding(.top, 6)
-                        }
-                        
-                        // Jeśli AI Summaries są włączone, pokazujemy przycisk do Summaries
-                        if isAISummarizeEnabled {
-                            if isLoadingSummaries {
-                                // Gdy trwa ładowanie z iClouda – spinner
-                                ProgressView("Syncing with iCloud…")
-                                    .frame(maxWidth: .infinity, alignment: .center)
-                                    .padding(.top, 8)
-                            } else {
-                                // Gdy nie ładujemy danych
-                                Button {
-                                    isLoadingSummaries = true
-                                    summariesModel.loadFromiCloud { error in
-                                        DispatchQueue.main.async {
-                                            // Ignorujemy callback gdy mineło 10s
-                                            guard isLoadingSummaries else { return }
-                                            isLoadingSummaries = false
-                                            if error == nil {
-                                                showSummariesView = true
-                                            }
-                                        }
-                                    }
-                                    DispatchQueue.main.asyncAfter(deadline: .now() + 15) {
-                                        if isLoadingSummaries {
-                                            isLoadingSummaries = false
-                                        }
-                                    }
-                                } label: {
-                                    Text("Open Summaries")
-                                        .frame(maxWidth: .infinity)
-                                }
-                                .tint(.blue)
-                                .padding(.top, 8)
+                        VStack(alignment: .leading, spacing: 8) {
+                            // Jeśli iCloud jest niedostępny, toggle jest nieaktywny i pokazujemy komunikat
+                            Toggle("Enable AI Summaries", isOn: $isAISummarizeEnabled)
+                                .foregroundColor(.white)
+                                .disabled(!iCloudAvailable)
+                            
+                            if !iCloudAvailable {
+                                Text("To use AI Summaries in this app, you must be logged in to iCloud and have iCloud Drive enabled.")
+                                    .font(.footnote)
+                                    .foregroundColor(.red)
+                                    .padding(.top, 6)
                             }
                             
-                            NavigationLink("", destination: SummariesView(summariesModel: summariesModel), isActive: $showSummariesView)
-                            .hidden()
+                            // Jeśli AI Summaries są włączone, pokazujemy przycisk do Summaries
+                            if isAISummarizeEnabled {
+                                if isLoadingSummaries {
+                                    // Gdy trwa ładowanie z iClouda – spinner
+                                    ProgressView("Syncing with iCloud…")
+                                        .frame(maxWidth: .infinity, alignment: .center)
+                                        .padding(.top, 8)
+                                } else {
+                                    // Gdy nie ładujemy danych
+                                    Button {
+                                        isLoadingSummaries = true
+                                        summariesModel.loadFromiCloud { error in
+                                            DispatchQueue.main.async {
+                                                // Ignorujemy callback gdy mineło 10s
+                                                guard isLoadingSummaries else { return }
+                                                isLoadingSummaries = false
+                                                if error == nil {
+                                                    showSummariesView = true
+                                                }
+                                            }
+                                        }
+                                        DispatchQueue.main.asyncAfter(deadline: .now() + 15) {
+                                            if isLoadingSummaries {
+                                                isLoadingSummaries = false
+                                            }
+                                        }
+                                    } label: {
+                                        Text("Open Summaries")
+                                            .frame(maxWidth: .infinity)
+                                    }
+                                    .tint(.blue)
+                                    .padding(.top, 8)
+                                }
+                                
+                                NavigationLink("", destination: SummariesView(summariesModel: summariesModel), isActive: $showSummariesView)
+                                    .hidden()
+                            }
                         }
+                        .padding()
+                        .background(
+                            RoundedRectangle(cornerRadius: 12)
+                                .fill(Color.gray.opacity(0.05))
+                        )
                     }
                     
                     // Sign Out
@@ -209,7 +236,7 @@ struct SettingsView: View {
         .padding()
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(Color.gray.opacity(0.1))
+                .fill(Color.black.opacity(0.2))
         )
         .padding(.horizontal, 20)
     }

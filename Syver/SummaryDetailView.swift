@@ -42,7 +42,7 @@ struct SummaryDetailView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: 12)
-                    .fill(Color.gray.opacity(0.1))
+                    .fill(Color.white.opacity(0.1))
             )
             .padding(.horizontal)
             .padding(.top, 20)
