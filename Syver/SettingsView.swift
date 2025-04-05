@@ -135,7 +135,7 @@ struct SettingsView: View {
                                         isLoadingSummaries = true
                                         summariesModel.loadFromiCloud { error in
                                             DispatchQueue.main.async {
-                                                // Ignorujemy callback gdy mineło 10s
+                                                // Ignorujemy callback gdy mineło 15s
                                                 guard isLoadingSummaries else { return }
                                                 isLoadingSummaries = false
                                                 if error == nil {

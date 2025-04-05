@@ -24,8 +24,8 @@ class CloudKitManager {
         let operation = CKQueryOperation(query: query)
         var fetchedRecords: [CKRecord] = []
         
-        // 5s timeout
-        operation.configuration.timeoutIntervalForRequest = 5
+        // 10s timeout
+        operation.configuration.timeoutIntervalForRequest = 10
 
         operation.recordMatchedBlock = { recordID, recordResult in
             switch recordResult {
