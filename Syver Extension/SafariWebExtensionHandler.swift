@@ -48,12 +48,10 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         {
             let defaults = UserDefaults(suiteName: "group.com.drab.syver")
             let adBlock = defaults?.bool(forKey: "adBlockEnabled") ?? false
-            let hideCookies = defaults?.bool(forKey: "hideCookiesEnabled") ?? false
             let autoCookies = defaults?.bool(forKey: "autoCookiesEnabled") ?? false
             
             let responseMessage: [String: Any] = [
                 "adBlockEnabled": adBlock,
-                "hideCookiesEnabled": hideCookies,
                 "autoCookiesEnabled": autoCookies
             ]
             
@@ -84,23 +82,6 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
             defaults?.synchronize()
             
             // Reload Content Blocker aby Safari pobrało nowe reguły
-            SFContentBlockerManager.reloadContentBlocker(withIdentifier: "com.drab.syver.ContentBlocker") { error in
-                if let error = error {
-                    os_log(.error, "Reload Content Blocker error: %@", error.localizedDescription)
-                }
-            }
-        }
-        
-        // Sprawdzamy czy to update hideCookies
-        if let dict = message as? [String: Any],
-           let updateCookiesDict = dict["updateHideCookies"] as? [String: Any],
-           let newVal = updateCookiesDict["hideCookiesEnabled"] as? Bool
-        {
-            let defaults = UserDefaults(suiteName: "group.com.drab.syver")
-            defaults?.set(newVal, forKey: "hideCookiesEnabled")
-            defaults?.synchronize()
-            
-            // Reload content blocker
             SFContentBlockerManager.reloadContentBlocker(withIdentifier: "com.drab.syver.ContentBlocker") { error in
                 if let error = error {
                     os_log(.error, "Reload Content Blocker error: %@", error.localizedDescription)

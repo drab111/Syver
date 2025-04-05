@@ -50,7 +50,6 @@ async function checkDailyLimit() {
 document.addEventListener("DOMContentLoaded", async () => {
     // CheckBoxy w Privacy & Security
     const adblockToggle = document.getElementById("adblockToggle");
-    const hideCookiesToggle = document.getElementById("hideCookiesToggle");
     const autoCookiesToggle = document.getElementById("autoCookiesToggle");
     
     // Auto Scroll
@@ -94,7 +93,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     });
     
-    // ----- [POBIERAMY ADBLOCK, HIDECOOKIES, AUTOCOOKIES] -----
+    // ----- [POBIERAMY ADBLOCK, AUTOCOOKIES] -----
     let hostSettings;
     try {
         hostSettings = await fetchSettingsFromBackground();
@@ -104,14 +103,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         // Fallback
         hostSettings = {
             adBlockEnabled: false,
-            hideCookiesEnabled: false,
             autoCookiesEnabled: false
         };
     }
     
     // Ustawiamy przełączniki w UI (tylko pamiętane w host app)
     adblockToggle.checked = !!hostSettings.adBlockEnabled;
-    hideCookiesToggle.checked = !!hostSettings.hideCookiesEnabled;
     autoCookiesToggle.checked = !!hostSettings.autoCookiesEnabled;
     
     // --- Obsługa clicków: wysyłamy do background -> Swift
@@ -119,13 +116,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         browser.runtime.sendMessage({
             action: "UPDATE_ADBLOCK_SETTING",
             data: { adBlockEnabled: adblockToggle.checked }
-        });
-    });
-    
-    hideCookiesToggle.addEventListener("change", () => {
-        browser.runtime.sendMessage({
-            action: "UPDATE_HIDECOOKIES_SETTING",
-            data: { hideCookiesEnabled: hideCookiesToggle.checked }
         });
     });
     

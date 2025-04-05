@@ -14,29 +14,17 @@ class ContentBlockerRequestHandler: NSObject, NSExtensionRequestHandling {
         let defaults = UserDefaults(suiteName: "group.com.drab.syver")
         
         let adBlockEnabled = defaults?.bool(forKey: "adBlockEnabled") ?? false
-        let hideCookiesEnabled = defaults?.bool(forKey: "hideCookiesEnabled") ?? false
         
         let item = NSExtensionItem()
         
         // Wybór pliku JSON w zależności od konfiguracji:
         let resourceName: String
-        
-        switch (adBlockEnabled, hideCookiesEnabled) {
-        case (false, false):
-            // Ani reklamy, ani cookies
+        switch adBlockEnabled {
+        case false:
             resourceName = "blockerListNone"
             
-        case (true, false):
-            // Tylko reklamy
+        case true:
             resourceName = "blockerListAds"
-            
-        case (false, true):
-            // Tylko cookies
-            resourceName = "blockerListCookies"
-            
-        case (true, true):
-            // I reklamy, i cookies
-            resourceName = "blockerListAdsAndCookies"
         }
         
         // Ładujemy konkretny plik JSON z bundla

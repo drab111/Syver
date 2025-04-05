@@ -102,24 +102,6 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
         return true;
     }
     
-    if (message.action === "UPDATE_HIDECOOKIES_SETTING") {
-        // Wywołujemy natywną metodę (Safari macOS) przekazując wiadomość do Swift
-        browser.runtime.sendNativeMessage(
-            "com.drab.syver.Extension",
-            {
-                updateHideCookies: {
-                    hideCookiesEnabled: message.data.hideCookiesEnabled
-                }
-            },
-            (responseFromNative) => {
-                console.log("Native message (hideCookies update) response: ", responseFromNative);
-                sendResponse({ received: true });
-            }
-        );
-        
-        return true;
-    }
-    
     if (message.action === "UPDATE_AUTOCOOKIES_SETTING") {
         // Wywołujemy natywną metodę (Safari macOS) przekazując wiadomość do Swift
         browser.runtime.sendNativeMessage(
@@ -130,7 +112,7 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
                 }
             },
             (responseFromNative) => {
-                console.log("Native message (hideCookies update) response: ", responseFromNative);
+                console.log("Native message (autoCookies update) response: ", responseFromNative);
                 sendResponse({ received: true });
             }
         );

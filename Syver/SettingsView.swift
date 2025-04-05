@@ -22,9 +22,6 @@ struct SettingsView: View {
     @AppStorage("adBlockEnabled", store: UserDefaults(suiteName: "group.com.drab.syver"))
     private var isAdBlockEnabled: Bool = false
     
-    @AppStorage("hideCookiesEnabled", store: UserDefaults(suiteName: "group.com.drab.syver"))
-    private var isHideCookiesEnabled: Bool = false
-    
     @AppStorage("aiSummariesEnabled", store: UserDefaults(suiteName: "group.com.drab.syver"))
     private var isAISummarizeEnabled: Bool = false
     
@@ -77,9 +74,6 @@ struct SettingsView: View {
                                     reloadContentBlocker()
                                 }
                                 .foregroundColor(.white)
-                            
-                            Toggle("Auto Cookie Clicker", isOn: $isAutoCookiesEnabled)
-                                .foregroundColor(.white)
                         }
                         .padding()
                         .background(
@@ -88,15 +82,12 @@ struct SettingsView: View {
                         )
                         
                         VStack(alignment: .leading, spacing: 8) {
-                            Toggle("Hide Cookie Banners", isOn: $isHideCookiesEnabled)
-                                .onChange(of: isHideCookiesEnabled) { _ in
-                                    reloadContentBlocker()
-                                }
+                            Toggle("Auto Cookie Clicker", isOn: $isAutoCookiesEnabled)
                                 .foregroundColor(.white)
-                            if isHideCookiesEnabled {
-                                Text("⚠ Enabling this option may break functionality on some websites by hiding important cookie-related elements.")
+                            if isAutoCookiesEnabled {
+                                Text("⚠ This feature is experimental and may not work on all websites. Cookie banners vary widely in design, so automatic handling might be unreliable.")
                                     .font(.footnote)
-                                    .foregroundColor(.orange)
+                                    .foregroundColor(.yellow)
                                     .padding(.top, 4)
                             }
                         }
@@ -116,7 +107,7 @@ struct SettingsView: View {
                                 .disabled(!iCloudAvailable)
                             
                             if !iCloudAvailable {
-                                Text("To use AI Summaries in this app, you must be logged in to iCloud and have iCloud Drive enabled.")
+                                Text("⚠ To use AI Summaries in this app, you must be logged in to iCloud and have iCloud Drive enabled.")
                                     .font(.footnote)
                                     .foregroundColor(.red)
                                     .padding(.top, 6)

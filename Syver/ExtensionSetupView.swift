@@ -28,60 +28,64 @@ struct ExtensionSetupView: View {
                     .foregroundColor(.white)
                 
                 // Content Blocker
-                VStack(alignment: .leading, spacing: 16) {
-                    HStack(spacing: 10) {
-                        Image(systemName: "shield.lefthalf.filled")
-                            .font(.system(size: 30))
-                            .foregroundColor(.blue)
-                        Text("Enable Syver Content Blocker")
-                            .font(.headline)
-                            .foregroundColor(.white)
-                    }
-                    
-                    Text("""
-To block ads and hide cookie banners, you need to enable the “Syver” Content Blocker in Safari.
-""")
-                    .foregroundColor(.white.opacity(0.8))
-                    
-                    // Pokazujemy status
-                    HStack {
-                        Text("Status:")
-                            .fontWeight(.semibold)
-                            .foregroundColor(.white)
+                VStack(spacing: 24) {
+                    // Pierwszy box
+                    VStack(alignment: .leading, spacing: 16) {
+                        HStack(spacing: 10) {
+                            Image(systemName: "shield.lefthalf.filled")
+                                .font(.system(size: 30))
+                                .foregroundColor(.blue)
+                            Text("Enable Syver Content Blocker")
+                                .font(.headline)
+                                .foregroundColor(.white)
+                        }
                         
-                        Text(contentBlockerEnabled ? "Enabled" : "Disabled")
-                            .foregroundColor(contentBlockerEnabled ? .green : .red)
+                        Text("""
+                To block ads and prevent tracking scripts, you need to enable the “Syver” Content Blocker in Safari.
+                """)
+                        .foregroundColor(.white.opacity(0.8))
+                        
+                        HStack {
+                            Text("Status:")
+                                .fontWeight(.semibold)
+                                .foregroundColor(.white)
+                            
+                            Text(contentBlockerEnabled ? "Enabled" : "Disabled")
+                                .foregroundColor(contentBlockerEnabled ? .green : .red)
+                        }
                     }
-                }
-                .padding()
-                .background(
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(Color.black.opacity(0.2))
-                )
-                .padding(.horizontal, 20)
-                
-                // Safari Extension
-                VStack(alignment: .leading, spacing: 16) {
-                    HStack(spacing: 10) {
-                        Image(systemName: "puzzlepiece.extension")
-                            .font(.system(size: 30))
-                            .foregroundColor(.blue)
-                        Text("Enable Syver Web Extension")
-                            .font(.headline)
-                            .foregroundColor(.white)
-                    }
+                    .padding()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12)
+                            .fill(Color.black.opacity(0.2))
+                    )
+                    .padding(.horizontal, 20)
                     
-                    Text("""
-Syver also provides AI-based summarizing, auto-scrolling, and the auto cookie clicker features. To use them, make sure you enable the “Syver Extension” under Safari > Extensions.
-""")
-                    .foregroundColor(.white.opacity(0.8))
+                    // Drugi box
+                    VStack(alignment: .leading, spacing: 16) {
+                        HStack(spacing: 10) {
+                            Image(systemName: "puzzlepiece.extension")
+                                .font(.system(size: 30))
+                                .foregroundColor(.blue)
+                            Text("Enable Syver Web Extension")
+                                .font(.headline)
+                                .foregroundColor(.white)
+                        }
+                        
+                        Text("""
+                Syver also provides AI-based summarizing, auto-scrolling, and the auto cookie clicker features. To use them, make sure you enable the “Syver Extension” under Safari > Extensions.
+                """)
+                        .foregroundColor(.white.opacity(0.8))
+                    }
+                    .padding()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12)
+                            .fill(Color.black.opacity(0.2))
+                    )
+                    .padding(.horizontal, 20)
                 }
-                .padding()
-                .background(
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(Color.black.opacity(0.2))
-                )
-                .padding(.horizontal, 20)
                 
                 // Przycisk prowadzący do ustawień iOS
                 Button(action: {
