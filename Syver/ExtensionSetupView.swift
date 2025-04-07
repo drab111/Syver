@@ -7,12 +7,24 @@
 
 import SwiftUI
 import SafariServices
-import os.log
 
 struct ExtensionSetupView: View {
     
+    struct Feature: Identifiable {
+        var id = UUID()
+        var icon: String
+        var title: String
+        var description: String
+    }
+    
     private let contentBlockerBundleIdentifier = "com.drab.syver.ContentBlocker"
     @State private var contentBlockerEnabled: Bool = false
+    private let features: [Feature] = [
+        Feature(icon: "arrow.down.to.line", title: "Auto Scroll", description: "Autoscroll lets you read articles hands-free by automatically scrolling down the page for you. You can tap anywhere on the screen to pause it at any time, and adjust the scrolling speed using a simple slider. This feature needs to be enabled manually from the extension popup whenever you visit a new page."),
+        Feature(icon: "nosign", title: "Ad Blocker", description: "This feature blocks ads and tracking scripts across more than 6,000 websites. It works as a Safari content blocker, which means it operates entirely on-device and doesn’t see your browsing data. Due to Safari’s limitations, it can't block every ad or tracker, especially dynamic or inline ones — but it still helps speed up browsing and reduce distractions."),
+        Feature(icon: "bolt.shield", title: "Auto Cookie Clicker", description: "This feature attempts to automatically click through cookie banners on websites. It uses a script to identify and dismiss cookie popups by looking for common button labels and layouts. However, since cookie notices vary greatly from site to site, it may not always work reliably. A warning is displayed in the settings view to reflect this limitation."),
+        Feature(icon: "text.magnifyingglass", title: "AI Summaries", description: "AI Summaries provide a quick overview of a webpage’s content using generative AI. When triggered, the extension sends the current page’s URL to a secure backend server, which then attempts to fetch the content and summarize it. If the page isn’t publicly accessible, the AI might not be able to retrieve it. Summaries are saved to iCloud, making them available across all your devices using the same Apple ID. You can view, edit, and delete them from the host app at any time.")
+    ]
     
     var body: some View {
         ScrollView {
@@ -106,6 +118,48 @@ struct ExtensionSetupView: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 40)
                 
+                Divider()
+                    .background(Color.white.opacity(0.3))
+                    .padding(.horizontal, 40)
+                
+                VStack(alignment: .leading, spacing: 20) {
+                    Text("Your Syver Toolkit")
+                        .font(.system(size: 24, weight: .bold))
+                        .fontWeight(.bold)
+                        .foregroundColor(.white)
+                        .padding(.top, 10)
+                        .padding(.horizontal, 20)
+                        .frame(maxWidth: .infinity, alignment: .center)
+
+                    ForEach(features) { feature in
+                        VStack {
+                            HStack(alignment: .top, spacing: 12) {
+                                Image(systemName: feature.icon)
+                                    .foregroundColor(.blue)
+                                    .font(.system(size: 24))
+                                    .frame(width: 28)
+
+                                VStack(alignment: .leading, spacing: 5) {
+                                    Text(feature.title)
+                                        .font(.headline)
+                                        .foregroundColor(.white)
+
+                                    Text(feature.description)
+                                        .font(.subheadline)
+                                        .foregroundColor(.white.opacity(0.8))
+                                }
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .padding()
+                        .frame(maxWidth: .infinity)
+                        .background(
+                            RoundedRectangle(cornerRadius: 12)
+                                .fill(Color.black.opacity(0.2))
+                        )
+                        .padding(.horizontal, 20)
+                    }
+                }
             }
         }
         .withGradientBackground()

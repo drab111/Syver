@@ -54,7 +54,7 @@ struct SettingsView: View {
                     
                     // Przycisk do nowego widoku z instrukcją
                     NavigationLink(destination: ExtensionSetupView()) {
-                        Text("How to Enable Syver in Safari")
+                        Text("Using Syver in Safari")
                             .font(.headline)
                             .foregroundColor(.blue)
                             .padding()
@@ -64,7 +64,9 @@ struct SettingsView: View {
                             )
                     }
                     
-                    Divider().padding(.horizontal, 40)
+                    Divider()
+                        .background(Color.white.opacity(0.3))
+                        .padding(.horizontal, 40)
                     
                     // Privacy & Security
                     groupBoxWithBackground(title: "Privacy & Security", symbol: "lock.shield") {
@@ -102,19 +104,19 @@ struct SettingsView: View {
                     groupBoxWithBackground(title: "AI Summaries", symbol: "text.magnifyingglass") {
                         VStack(alignment: .leading, spacing: 8) {
                             // Jeśli iCloud jest niedostępny, toggle jest nieaktywny i pokazujemy komunikat
-                            Toggle("Enable AI Summaries", isOn: $isAISummarizeEnabled)
+                            Toggle("Enable Saving Summaries", isOn: $isAISummarizeEnabled)
                                 .foregroundColor(.white)
                                 .disabled(!iCloudAvailable)
                             
                             if !iCloudAvailable {
-                                Text("⚠ To use AI Summaries in this app, you must be logged in to iCloud and have iCloud Drive enabled.")
+                                Text("⚠ To enable saving summaries, you must be logged in to iCloud and have iCloud Drive enabled.")
                                     .font(.footnote)
                                     .foregroundColor(.red)
-                                    .padding(.top, 6)
+                                    .padding(.top, 3)
+                                    .padding(.bottom, 6)
                             }
                             
                             // Jeśli AI Summaries są włączone, pokazujemy przycisk do Summaries
-                            if isAISummarizeEnabled {
                                 if isLoadingSummaries {
                                     // Gdy trwa ładowanie z iClouda – spinner
                                     ProgressView("Syncing with iCloud…")
@@ -143,15 +145,20 @@ struct SettingsView: View {
                                         Text("Open Summaries")
                                             .frame(maxWidth: .infinity)
                                     }
-                                    .tint(.blue)
-                                    .padding(.top, 8)
+                                    .font(.headline)
+                                    .foregroundColor(.blue)
+                                    .padding()
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 10)
+                                            .fill(Color.white.opacity(0.1))
+                                    )
                                 }
                                 
                                 NavigationLink("", destination: SummariesView(summariesModel: summariesModel), isActive: $showSummariesView)
                                     .hidden()
-                            }
                         }
-                        .padding()
+                        .padding(.horizontal)
+                        .padding(.top, 20)
                         .background(
                             RoundedRectangle(cornerRadius: 12)
                                 .fill(Color.gray.opacity(0.05))
@@ -164,7 +171,6 @@ struct SettingsView: View {
                     }
                     .foregroundColor(.red)
                     .padding(.bottom, 20)
-                    
                 }
                 .padding(20)
             }
