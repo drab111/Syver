@@ -76,7 +76,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
     
     scrollSpeed.addEventListener("input", async (e) => {
-        await setStorage({ scrollSpeed: e.target.value });
+        await setStorage({ scrollSpeed: parseFloat(e.target.value) });
     });
     
     // Obserwujemy zmiany w storage

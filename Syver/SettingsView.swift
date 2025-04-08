@@ -54,7 +54,7 @@ struct SettingsView: View {
                     
                     // Przycisk do nowego widoku z instrukcją
                     NavigationLink(destination: ExtensionSetupView()) {
-                        Text("Using Syver in Safari")
+                        Text("Get Started with Syver")
                             .font(.headline)
                             .foregroundColor(.blue)
                             .padding()
