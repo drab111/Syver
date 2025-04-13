@@ -54,10 +54,11 @@ class CloudKitManager {
     }
 
     // MARK: - Zapis nowego streszczenia
-    func saveSummary(url: String, summary: String, completion: @escaping (Result<CKRecord, Error>) -> Void) {
+    func saveSummary(url: String, summary: String, label: String, completion: @escaping (Result<CKRecord, Error>) -> Void) {
         let record = CKRecord(recordType: "Summary")
         record["url"] = url
         record["summary"] = summary
+        record["label"] = label
         record["uuid"] = UUID().uuidString
         
         privateDB.save(record) { savedRecord, error in

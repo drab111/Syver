@@ -19,10 +19,12 @@ class AISummariesModel: ObservableObject {
                 let items = records.map { record -> AISummaryItem in
                     let url = record["url"] as? String ?? "No URL"
                     let summary = record["summary"] as? String ?? "No summary"
+                    let label = record["label"] as? String ?? "No label"
                     
                     return AISummaryItem(
                         url: url,
                         summary: summary,
+                        label: label,
                         recordID: record.recordID
                     )
                 }
@@ -74,9 +76,10 @@ class AISummariesModel: ObservableObject {
                     if let index = self?.aiSummaries.firstIndex(where: { $0.recordID == updatedRecord.recordID }) {
                         let url = updatedRecord["url"] as? String ?? "No URL"
                         let summary = updatedRecord["summary"] as? String ?? "No summary"
+                        let label = updatedRecord["label"] as? String ?? "No label"
                         
                         // Tworzymy nowy obiekt AISummaryItem z tym samym recordID
-                        let updatedItem = AISummaryItem(url: url, summary: summary, recordID: updatedRecord.recordID)
+                        let updatedItem = AISummaryItem(url: url, summary: summary, label: label, recordID: updatedRecord.recordID)
                         self?.aiSummaries[index] = updatedItem
                     }
                 }

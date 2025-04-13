@@ -5,10 +5,21 @@
 //  Created by Wiktor Drab on 10/03/2025.
 //
 
+import CoreML
 import SafariServices
 import os.log
 
 class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
+    
+    lazy var model: SyverTestModel? = {
+        do {
+            let coreMLModel = try SyverTestModel()
+            return coreMLModel
+        } catch {
+            os_log(.error, "Failed to load Core ML model: %@", error.localizedDescription)
+            return nil
+        }
+    }()
     
     func beginRequest(with context: NSExtensionContext) {
         guard let request = context.inputItems.first as? NSExtensionItem else {
@@ -99,7 +110,6 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
             defaults?.synchronize()
         }
 
-        
         // Sprawdzamy czy to STORE_SERVER_RESPONSE
         if let dict = message as? [String: Any],
            let storeResponseDict = dict["storeResponse"] as? [String: Any],
@@ -116,8 +126,19 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
                 return
             }
             
+            // Przypisanie kategorii przez model ML
+            var label = "Unknown"
+            if let loadedModel = self.model {
+                do {
+                    let prediction = try loadedModel.prediction(text: summary)
+                    label = prediction.label
+                } catch {
+                    print("Core ML prediction error: \(error)")
+                }
+            }
+            
             // Zapis do CloudKit
-            CloudKitManager.shared.saveSummary(url: url, summary: summary) { _ in }
+            CloudKitManager.shared.saveSummary(url: url, summary: summary, label: label) { _ in }
         }
         
         // Odpowiedź

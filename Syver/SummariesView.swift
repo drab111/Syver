@@ -10,32 +10,66 @@ import SwiftUI
 struct SummariesView: View {
     @ObservedObject var summariesModel: AISummariesModel
     
+    @AppStorage("selectedCategory", store: UserDefaults(suiteName: "group.com.drab.syver"))
+    private var selectedCategory: String = "All"
+    
+    var filteredSummaries: [AISummaryItem] {
+        if selectedCategory == "All" {
+            return summariesModel.aiSummaries
+        } else {
+            return summariesModel.aiSummaries.filter { $0.label == selectedCategory }
+        }
+    }
+    
+    var categories: [String] {
+        let allLabels = summariesModel.aiSummaries.map { $0.label }
+        let unique = Set(allLabels)
+        return ["All"] + unique.sorted()
+    }
+    
     var body: some View {
-        List {
-            if summariesModel.aiSummaries.isEmpty {
-                Text("You don’t have any summaries yet.")
-                    .font(.callout)
-                    .foregroundColor(.white)
-                    .fontWeight(.medium)
-                    .padding()
-                    .listRowBackground(Color.clear)
-            } else {
-                ForEach(summariesModel.aiSummaries) { item in
-                    NavigationLink(
-                        destination: SummaryDetailView(item: item, summariesModel: summariesModel)
-                    ) {
-                        Text(item.url)
-                            .lineLimit(1)
-                            .font(.headline)
-                            .foregroundColor(.white)
-                    }
-                    .listRowBackground(Color.clear)
+        VStack {
+            Picker("Category", selection: $selectedCategory) {
+                ForEach(categories, id: \.self) { category in
+                    Text(category).tag(category)
                 }
             }
+            .pickerStyle(MenuPickerStyle())
+            .padding(.horizontal)
+            .padding(.top)
+            
+            List {
+                if filteredSummaries.isEmpty {
+                    Text("You don’t have any summaries yet.")
+                        .font(.callout)
+                        .foregroundColor(.white)
+                        .fontWeight(.medium)
+                        .padding()
+                        .listRowBackground(Color.clear)
+                } else {
+                    ForEach(filteredSummaries) { item in
+                        NavigationLink(
+                            destination: SummaryDetailView(item: item, summariesModel: summariesModel)
+                        ) {
+                            Text(item.url)
+                                .lineLimit(1)
+                                .font(.headline)
+                                .foregroundColor(.white)
+                        }
+                        .listRowBackground(Color.clear)
+                    }
+                }
+            }
+            .listStyle(PlainListStyle())
         }
         .navigationTitle("Your Summaries")
-        .listStyle(PlainListStyle())
         .background(Color.clear)
         .withGradientBackground()
+        .onChange(of: summariesModel.aiSummaries) {
+            let allLabels = Set(summariesModel.aiSummaries.map { $0.label })
+            if selectedCategory != "All" && !allLabels.contains(selectedCategory) {
+                selectedCategory = "All"
+            }
+        }
     }
 }

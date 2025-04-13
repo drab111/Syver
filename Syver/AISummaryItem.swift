@@ -12,5 +12,6 @@ struct AISummaryItem: Identifiable, Hashable {
     let id = UUID()
     let url: String
     let summary: String
+    let label: String
     let recordID: CKRecord.ID?
 }

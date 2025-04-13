@@ -27,6 +27,11 @@ struct SummaryDetailView: View {
 
     var body: some View {
         VStack(spacing: 15) {
+            Text(item.label)
+                .font(.subheadline)
+                .foregroundColor(.red)
+                .padding()
+            
             HStack {
                 Image(systemName: "link")
                     .foregroundColor(.blue)

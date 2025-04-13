@@ -72,7 +72,7 @@ struct SettingsView: View {
                     groupBoxWithBackground(title: "Privacy & Security", symbol: "lock.shield") {
                         VStack(alignment: .leading, spacing: 8) {
                             Toggle("Ad Blocker", isOn: $isAdBlockEnabled)
-                                .onChange(of: isAdBlockEnabled) { _ in
+                                .onChange(of: isAdBlockEnabled) {
                                     reloadContentBlocker()
                                 }
                                 .foregroundColor(.white)
