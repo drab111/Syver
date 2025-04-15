@@ -51,10 +51,15 @@ struct SummariesView: View {
                         NavigationLink(
                             destination: SummaryDetailView(item: item, summariesModel: summariesModel)
                         ) {
-                            Text(item.url)
-                                .lineLimit(1)
-                                .font(.headline)
-                                .foregroundColor(.white)
+                            HStack {
+                                Image(systemName: "link")
+                                    .foregroundColor(.blue)
+
+                                Text(prettifyURL(item.url))
+                                    .lineLimit(1)
+                                    .font(.headline)
+                                    .foregroundColor(.white)
+                            }
                         }
                         .listRowBackground(Color.clear)
                     }
@@ -65,11 +70,25 @@ struct SummariesView: View {
         .navigationTitle("Your Summaries")
         .background(Color.clear)
         .withGradientBackground()
-        .onChange(of: summariesModel.aiSummaries) {
-            let allLabels = Set(summariesModel.aiSummaries.map { $0.label })
-            if selectedCategory != "All" && !allLabels.contains(selectedCategory) {
-                selectedCategory = "All"
-            }
+        .onAppear() {
+            validateSelectedCategory()
         }
+        .onChange(of: summariesModel.aiSummaries) {
+            validateSelectedCategory()
+        }
+    }
+    
+    private func validateSelectedCategory() {
+        let allLabels = Set(summariesModel.aiSummaries.map { $0.label })
+        if selectedCategory != "All" && !allLabels.contains(selectedCategory) {
+            selectedCategory = "All"
+        }
+    }
+    
+    func prettifyURL(_ urlString: String) -> String {
+        guard let url = URL(string: urlString) else { return urlString }
+        let host = url.host ?? ""
+        let lastPath = url.pathComponents.last ?? ""
+        return "\(host)/...\(lastPath.prefix(16))"
     }
 }

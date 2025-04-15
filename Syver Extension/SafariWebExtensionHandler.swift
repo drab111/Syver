@@ -11,9 +11,9 @@ import os.log
 
 class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
     
-    lazy var model: SyverTestModel? = {
+    lazy var model: SyverTextClassifier? = {
         do {
-            let coreMLModel = try SyverTestModel()
+            let coreMLModel = try SyverTextClassifier()
             return coreMLModel
         } catch {
             os_log(.error, "Failed to load Core ML model: %@", error.localizedDescription)

@@ -89,7 +89,7 @@ class CloudKitManager {
         }
     }
     
-    func updateSummary(recordID: CKRecord.ID, newSummary: String, completion: @escaping (Result<CKRecord, Error>) -> Void) {
+    func updateSummary(recordID: CKRecord.ID, newSummary: String, newLabel: String, completion: @escaping (Result<CKRecord, Error>) -> Void) {
         // Najpierw pobieramy rekord z iClouda, żeby mieć jego aktualną wersję
         privateDB.fetch(withRecordID: recordID) { fetchedRecord, error in
             if let error = error {
@@ -106,8 +106,9 @@ class CloudKitManager {
                 return
             }
 
-            // Nadpisujemy pole "summary" nową zawartością
+            // Nadpisujemy pole "summary" i "label" nowymi wartościami
             fetchedRecord["summary"] = newSummary
+            fetchedRecord["label"] = newLabel
 
             // Zapisujemy zmodyfikowany rekord z powrotem do CloudKit
             self.privateDB.save(fetchedRecord) { savedRecord, saveError in

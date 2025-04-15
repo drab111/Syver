@@ -181,6 +181,7 @@ struct SettingsView: View {
                     title: Text("Sign Out"),
                     message: Text("Are you sure you want to sign out?"),
                     primaryButton: .destructive(Text("Sign Out")) {
+                        isAISummarizeEnabled = false
                         userSession.signOut()
                     },
                     secondaryButton: .cancel()

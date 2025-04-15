@@ -61,14 +61,14 @@ class AISummariesModel: ObservableObject {
         }
     }
     
-    func update(item: AISummaryItem, newSummary: String, completion: @escaping (Error?) -> Void) {
+    func update(item: AISummaryItem, newSummary: String, newLabel: String, completion: @escaping (Error?) -> Void) {
         guard let recordID = item.recordID else {
             let err = NSError(domain: "AISummariesModel", code: 0, userInfo: [NSLocalizedDescriptionKey: "RecordID is nil."])
             completion(err)
             return
         }
 
-        CloudKitManager.shared.updateSummary(recordID: recordID, newSummary: newSummary) { [weak self] result in
+        CloudKitManager.shared.updateSummary(recordID: recordID, newSummary: newSummary, newLabel: newLabel) { [weak self] result in
             switch result {
             case .success(let updatedRecord):
                 DispatchQueue.main.async {

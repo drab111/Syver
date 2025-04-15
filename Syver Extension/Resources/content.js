@@ -113,25 +113,45 @@ class AutoScroller {
     constructor(initialSpeed = 0.6) {
         this.speed = initialSpeed;
         this.isScrolling = false;
-        this.scrollInterval = null;
+        this.animationFrameId = null;
     }
-    
+
     start() {
         if (this.isScrolling) return;
         this.isScrolling = true;
-        const intervalMs = 15;
-        this.scrollInterval = setInterval(() => {
-            window.scrollBy(0, this.speed);
-        }, intervalMs);
+
+        // Wyłączamy smooth scroll aby automatyczne przewijanie działało
+        document.documentElement.style.scrollBehavior = "auto";
+
+        let lastTimestamp = null;
+        const scrollStep = (timestamp) => {
+            if (!this.isScrolling) return;
+            if (lastTimestamp === null) {
+                lastTimestamp = timestamp;
+            }
+            
+            // Scroll zależy od rzeczywistego czasu
+            const delta = timestamp - lastTimestamp;
+            lastTimestamp = timestamp;
+            const pixelsToScroll = this.speed * (delta / 15); // Max 1px na klatkę
+
+            window.scrollBy(0, pixelsToScroll);
+            this.animationFrameId = requestAnimationFrame(scrollStep);
+        };
+
+        this.animationFrameId = requestAnimationFrame(scrollStep);
     }
-    
+
     stop() {
         if (!this.isScrolling) return;
         this.isScrolling = false;
-        clearInterval(this.scrollInterval);
-        this.scrollInterval = null;
+
+        if (this.animationFrameId !== null) {
+            cancelAnimationFrame(this.animationFrameId);
+            this.animationFrameId = null;
+        }
     }
-    
+
     setSpeed(newSpeed) {
         this.speed = parseFloat(newSpeed);
         if (this.isScrolling) {

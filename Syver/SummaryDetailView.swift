@@ -17,40 +17,48 @@ struct SummaryDetailView: View {
     @State private var currentSummary: String
     @State private var showOperationErrorAlert = false
     @State private var operationErrorMessage: String = ""
+    @State private var selectedLabel: String
+    let labelOptions = ["Business", "Health", "Lifestyle", "No Content", "Politics", "Science", "Sports", "Technology", "Unknown"]
 
     init(item: AISummaryItem, summariesModel: AISummariesModel) {
         self.item = item
         self.summariesModel = summariesModel
         _editedText = State(initialValue: item.summary)
         _currentSummary = State(initialValue: item.summary)
+        _selectedLabel = State(initialValue: item.label)
     }
 
     var body: some View {
         VStack(spacing: 15) {
-            Text(item.label)
-                .font(.subheadline)
-                .foregroundColor(.red)
-                .padding()
-            
-            HStack {
-                Image(systemName: "link")
-                    .foregroundColor(.blue)
-                
-                Text(item.url)
-                    .font(.subheadline)
-                    .foregroundColor(.white)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
-                    .truncationMode(.middle)
+            if isEditing {
+                Picker("Category", selection: $selectedLabel) {
+                    ForEach(labelOptions, id: \.self) { label in
+                        Text(label)
+                    }
+                }
+                .pickerStyle(.wheel)
+                .frame(height: 100)
+                .clipped()
+                .background(
+                    RoundedRectangle(cornerRadius: 10)
+                        .fill(Color.black.opacity(0.2))
+                )
+                .padding(.bottom, 1)
+                .padding([.top, .leading, .trailing], 0)
+            } else {
+                Text(selectedLabel)
+                    .font(.system(size: 21))
+                    .foregroundColor(.gray)
+                    .frame(height: 100)
+                    .frame(maxWidth: .infinity)
+                    .background(
+                        RoundedRectangle(cornerRadius: 10)
+                            .fill(Color.black.opacity(0.2))
+                    )
+                    .clipped()
+                    .padding(.bottom, 1)
+                    .padding([.top, .leading, .trailing], 0)
             }
-            .padding()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Color.white.opacity(0.1))
-            )
-            .padding(.horizontal)
-            .padding(.top, 20)
 
             // Pole tekstowe do edycji
             if isEditing {
@@ -73,7 +81,7 @@ struct SummaryDetailView: View {
             VStack(spacing: 15) {
                 if isEditing {
                     Button("Save Changes") {
-                        summariesModel.update(item: item, newSummary: editedText) { error in
+                        summariesModel.update(item: item, newSummary: editedText, newLabel: selectedLabel) { error in
                             if let error = error {
                                 operationErrorMessage = error.localizedDescription
                                 showOperationErrorAlert = true
@@ -91,6 +99,7 @@ struct SummaryDetailView: View {
                     isEditing.toggle()
                     if !isEditing {
                         editedText = item.summary
+                        selectedLabel = item.label
                     }
                 }
                 .foregroundColor(.blue)
@@ -110,20 +119,41 @@ struct SummaryDetailView: View {
 
             Divider().padding(.vertical)
 
-            Button(action: {
-                if let url = URL(string: item.url) {
-                    UIApplication.shared.open(url)
+            if !isEditing {
+                HStack {
+                    Image(systemName: "link")
+                        .foregroundColor(.blue)
+                    
+                    Text(item.url)
+                        .font(.subheadline)
+                        .foregroundColor(.white)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                        .truncationMode(.middle)
                 }
-            }) {
-                Text("Open in Safari")
-                    .font(.headline)
-                    .foregroundColor(.white)
-                    .padding()
-                    .frame(maxWidth: .infinity)
-                    .background(
-                        RoundedRectangle(cornerRadius: 10)
-                            .fill(Color.blue)
-                    )
+                .padding()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(Color.white.opacity(0.1))
+                )
+                .padding(.horizontal)
+                
+                Button(action: {
+                    if let url = URL(string: item.url) {
+                        UIApplication.shared.open(url)
+                    }
+                }) {
+                    Text("Open in Safari")
+                        .font(.headline)
+                        .foregroundColor(.white)
+                        .padding()
+                        .frame(maxWidth: .infinity)
+                        .background(
+                            RoundedRectangle(cornerRadius: 10)
+                                .fill(Color.blue)
+                        )
+                }
             }
 
             Spacer()
