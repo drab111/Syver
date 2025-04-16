@@ -20,33 +20,6 @@ async function setStorage(obj) {
     return await browser.storage.local.set(obj);
 }
 
-// Funkcje pomocnicze do ograniczania zapytań na serwer
-function getTodayKey() {
-    const now = new Date();
-    return now.toISOString().split("T")[0];
-}
-
-async function checkDailyLimit() {
-    let { dailyUsage } = await getStorage(["dailyUsage"]);
-    // Jeśli nie ma w storage nic – tworzymy nowy obiekt
-    if (!dailyUsage) {
-        dailyUsage = { date: getTodayKey(), count: 0 };
-    }
-    // Jeśli data się zmieniła w stosunku do ostatniego użycia, resetujemy liczbę
-    if (dailyUsage.date !== getTodayKey()) {
-        dailyUsage.date = getTodayKey();
-        dailyUsage.count = 0;
-    }
-    // Sprawdzamy, czy osiągnięto limit
-    if (dailyUsage.count >= 30) {
-        return false;
-    }
-    // Jeśli nie, zwiększamy i zapisujemy
-    dailyUsage.count += 1;
-    await setStorage({ dailyUsage });
-    return true;
-}
-
 document.addEventListener("DOMContentLoaded", async () => {
     // CheckBoxy w Privacy & Security
     const adblockToggle = document.getElementById("adblockToggle");
@@ -126,16 +99,53 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     });
     
+    // API Key Panel
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const saveApiKeyBtn = document.getElementById("saveApiKeyBtn");
+    const clearApiKeyBtn = document.getElementById("clearApiKeyBtn");
+    const apiKeyStatus = document.getElementById("apiKeyStatus");
+
+    async function refreshApiKeyStatus() {
+        const { apiKey } = await getStorage(["apiKey"]);
+        if (apiKey && apiKey.length > 10 && apiKey.startsWith("sk-")) {
+            apiKeyStatus.textContent = "✅ API key saved";
+            apiKeyStatus.style.color = "#28a745";
+            apiKeyInput.value = apiKey;
+        } else {
+            apiKeyStatus.textContent = "⚠️ No API key set";
+            apiKeyStatus.style.color = "#dc3545";
+            apiKeyInput.value = "";
+        }
+    }
+
+    saveApiKeyBtn.addEventListener("click", async () => {
+        const key = apiKeyInput.value.trim();
+        if (key.length > 10 && key.startsWith("sk-")) {
+            await setStorage({ apiKey: key });
+            await refreshApiKeyStatus();
+        } else {
+            apiKeyStatus.textContent = "❌ Invalid key";
+            apiKeyStatus.style.color = "#dc3545";
+        }
+    });
+
+    clearApiKeyBtn.addEventListener("click", async () => {
+        await setStorage({ apiKey: "" });
+        await refreshApiKeyStatus();
+    });
+
+    await refreshApiKeyStatus();
+    
     // Wysyłanie zapytania na serwer Vapor
     const sendUrlBtn = document.getElementById("sendUrlBtn");
     const serverResponseDiv = document.getElementById("serverResponse");
     
     sendUrlBtn.addEventListener("click", async () => {
-        // Najpierw sprawdzamy limit dzienny
-        const limitWarning = document.getElementById("limitWarning");
-        const allowed = await checkDailyLimit();
-        if (!allowed) {
-            limitWarning.style.display = "block";
+        // Pobieramy API key z localStorage
+        const { apiKey } = await getStorage(["apiKey"]);
+        // Walidujemy API key
+        if (!apiKey || !apiKey.startsWith("sk-") || apiKey.length <= 10) {
+            invalidKeyWarning.style.display = "block";
             serverResponseDiv.textContent = "";
             return;
         }
@@ -153,10 +163,17 @@ document.addEventListener("DOMContentLoaded", async () => {
             const userLang = navigator.language || navigator.userLanguage;
             
             // Wywołujemy endpoint Vapor
-            const response = await fetch(`https://backendsyver-production.up.railway.app/summarize?url=${encodeURIComponent(pageUrl)}&lang=${encodeURIComponent(userLang)}`);
+            const response = await fetch(`https://backendsyver-production.up.railway.app/summarize?url=${encodeURIComponent(pageUrl)}&lang=${encodeURIComponent(userLang)}&apiKey=${encodeURIComponent(apiKey)}`);
             
             // Odczytujemy odpowiedź jako tekst
             const summaryText = await response.text();
+            
+            // Sprawdzamy, czy odpowiedź zawiera typowy komunikat błędu związany z nieprawidłowym API key
+            if (summaryText.includes("No such key 'id'")) {
+                invalidKeyWarning.style.display = "block";
+                serverResponseDiv.textContent = "";
+                return;
+            }
             
             // Wyświetlamy w popupie
             serverResponseDiv.textContent = `${summaryText}`;

@@ -21,6 +21,7 @@ class CloudKitManager {
     // MARK: - Pobieranie wszystkich streszczeń
     func fetchSummaries(completion: @escaping (Result<[CKRecord], Error>) -> Void) {
         let query = CKQuery(recordType: "Summary", predicate: NSPredicate(format: "uuid != %@", ""))
+        query.sortDescriptors = [NSSortDescriptor(key: "url", ascending: true)]
         let operation = CKQueryOperation(query: query)
         var fetchedRecords: [CKRecord] = []
         

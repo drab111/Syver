@@ -151,7 +151,38 @@ body {
   margin-top: 0.4rem;
 }
 
-#limitWarning {
+#apiKeyPanel {
+  margin-top: 1rem;
+  text-align: center;
+}
+
+#apiKeyInput {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  margin-top: 0.3rem;
+}
+
+.api-key-buttons {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.api-key-status {
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.clear-button {
+  background-color: #888;
+}
+
+
+#invalidKeyWarning {
   display: none;
   margin-top: 0.6rem;
   padding: 0.7rem;
@@ -182,7 +213,17 @@ body {
     background-color: #333;
   }
   
-  #limitWarning {
+  #apiKeyInput {
+    background-color: #2c2c2e;
+    color: #fff;
+    border-color: #555;
+  }
+
+  .clear-button {
+    background-color: #555;
+  }
+  
+  #invalidKeyWarning {
     background-color: #3a2e14;
     color: #ffd966;
     border-color: #5a4a1f;

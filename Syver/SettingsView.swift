@@ -29,6 +29,7 @@ struct SettingsView: View {
     @State private var iCloudAvailable: Bool = false
     @State private var isLoadingSummaries = false
     @State private var showSummariesView = false
+    @State private var showSupportSheet = false
     @ObservedObject var summariesModel: AISummariesModel
     @EnvironmentObject var userSession: UserSession
     
@@ -37,7 +38,24 @@ struct SettingsView: View {
         NavigationView {
             ScrollView {
                 VStack(alignment: .center, spacing: 20) {
-                    
+                    HStack {
+                        Spacer()
+                        Button(action: {
+                            showSupportSheet.toggle()
+                        }) {
+                            Text("Support")
+                                .font(.caption2)
+                                .foregroundColor(.white)
+                                .padding(.vertical, 6)
+                                .padding(.horizontal, 12)
+                                .background(Color.blue.opacity(0.8))
+                                .clipShape(Capsule())
+                                .shadow(radius: 3)
+                        }
+                        .padding(.trailing, 15)
+                        .padding(.bottom, 1)
+                    }
+
                     // Title
                     Text("Syver")
                         .font(.system(size: 28, weight: .bold))
@@ -111,7 +129,7 @@ struct SettingsView: View {
                             if !iCloudAvailable {
                                 Text("⚠ To enable saving summaries, you must be logged in to iCloud and have iCloud Drive enabled.")
                                     .font(.footnote)
-                                    .foregroundColor(.red)
+                                    .foregroundColor(.orange)
                                     .padding(.top, 3)
                                     .padding(.bottom, 6)
                             }
@@ -179,13 +197,48 @@ struct SettingsView: View {
             .alert(isPresented: $showSignOutConfirmation) {
                 Alert(
                     title: Text("Sign Out"),
-                    message: Text("Are you sure you want to sign out?"),
+                    message: Text("Are you sure you want to sign out? This will also disable saving AI summaries."),
                     primaryButton: .destructive(Text("Sign Out")) {
                         isAISummarizeEnabled = false
                         userSession.signOut()
                     },
                     secondaryButton: .cancel()
                 )
+            }
+            .sheet(isPresented: $showSupportSheet) {
+                ZStack {
+                    Color.clear
+                    VStack(spacing: 20) {
+                        Spacer()
+                        Image("LargeIcon")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 120, height: 120)
+                            .clipShape(RoundedRectangle(cornerRadius: 24))
+                            .shadow(radius: 10)
+                        Text("Need Help?")
+                            .foregroundColor(.white)
+                            .font(.title2)
+                            .bold()
+                        Link("Contact us at support@syver.app", destination: URL(string: "mailto:support@syver.app")!)
+                            .foregroundColor(.white)
+                            .multilineTextAlignment(.center)
+                            .padding()
+                        Spacer()
+                        Spacer()
+                        Button("Close") {
+                            showSupportSheet = false
+                        }
+                        .font(.headline)
+                        .padding()
+                        .background(
+                            RoundedRectangle(cornerRadius: 10)
+                                .fill(Color.white.opacity(0.1))
+                        )
+                    }
+                    .padding()
+                }
+                .withGradientBackground()
             }
             .onAppear {
                 checkiCloudAvailability()

@@ -10,6 +10,7 @@ import AuthenticationServices
 
 struct SignInView: View {
     @EnvironmentObject var userSession: UserSession
+    @State private var showSupportSheet = false
     
     var body: some View {
         VStack(spacing: 20) {
@@ -47,8 +48,63 @@ struct SignInView: View {
             .padding(.horizontal, 40)
             
             Spacer()
+            
+            VStack(alignment: .center, spacing: 20) {
+                HStack {
+                    Spacer()
+                    Button(action: {
+                        showSupportSheet.toggle()
+                    }) {
+                        Text("Support")
+                            .font(.caption2)
+                            .foregroundColor(.white)
+                            .padding(.vertical, 6)
+                            .padding(.horizontal, 12)
+                            .background(Color.blue.opacity(0.8))
+                            .clipShape(Capsule())
+                            .shadow(radius: 3)
+                    }
+                    .padding(.trailing, 20)
+                    .padding(.bottom, 15)
+                }
+            }
         }
         .withGradientBackground()
+        .sheet(isPresented: $showSupportSheet) {
+            ZStack {
+                Color.clear
+                VStack(spacing: 20) {
+                    Spacer()
+                    Image("LargeIcon")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 120, height: 120)
+                        .clipShape(RoundedRectangle(cornerRadius: 24))
+                        .shadow(radius: 10)
+                    Text("Need Help?")
+                        .foregroundColor(.white)
+                        .font(.title2)
+                        .bold()
+                    Link("Contact us at support@syver.app", destination: URL(string: "mailto:support@syver.app")!)
+                        .foregroundColor(.white)
+                        .multilineTextAlignment(.center)
+                        .padding()
+                    Spacer()
+                    Spacer()
+                    Button("Close") {
+                        showSupportSheet = false
+                    }
+                    .font(.headline)
+                    .padding()
+                    .background(
+                        RoundedRectangle(cornerRadius: 10)
+                            .fill(Color.white.opacity(0.1))
+                    )
+                }
+                .padding()
+            }
+            .withGradientBackground()
+        }
     }
 }
 

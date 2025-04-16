@@ -62,10 +62,20 @@
       <section class="section">
         <h2>AI Summary</h2>
         <button id="sendUrlBtn" class="apple-button summarize-ai-button">Summarize Page</button>
-        <div id="limitWarning">Daily limit reached. Try again tomorrow.</div>
+        <div id="invalidKeyWarning">Invalid API key. Please provide a correct key. You can find a guide on how to do this in the hosting application.</div>
         <p class="disclaimer">This will send the page URL to our server for summarization.</p>
         <div id="serverResponse"></div>
       </section>
+      
+      <div id="apiKeyPanel" class="setting-group">
+        <div class="setting-title">OpenRouter API Key</div>
+        <input type="text" id="apiKeyInput" placeholder="sk-..." />
+        <div class="api-key-buttons">
+          <button id="saveApiKeyBtn" class="apple-button">Save</button>
+          <button id="clearApiKeyBtn" class="apple-button clear-button">Clear</button>
+        </div>
+        <div id="apiKeyStatus" class="api-key-status"></div>
+      </div>
 
     </div>
 
