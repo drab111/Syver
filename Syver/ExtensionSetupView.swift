@@ -22,8 +22,8 @@ struct ExtensionSetupView: View {
     private let features: [Feature] = [
         Feature(icon: "arrow.down.to.line", title: "Auto Scroll", description: "Autoscroll lets you read articles hands-free by automatically scrolling down the page for you. You can tap anywhere on the screen to pause it at any time, and adjust the scrolling speed using a simple slider. This feature needs to be enabled manually from the extension popup whenever you visit a new page."),
         Feature(icon: "nosign", title: "Ad Blocker", description: "This feature blocks ads and tracking scripts across more than 6,000 websites. It works as a Safari content blocker, which means it operates entirely on-device and doesn’t see your browsing data. Due to Safari’s limitations, it can't block every ad or tracker, especially dynamic or inline ones — but it still helps speed up browsing and reduce distractions."),
-        Feature(icon: "bolt.shield", title: "Auto Cookie Clicker", description: "This feature attempts to automatically dismiss cookie banners when visiting websites. It uses a script that looks for common labels and layouts to identify cookie-related popups. The script first tries to reject cookies if possible. If no 'Reject' option is found, it will then attempt to accept them instead. Due to the wide variety of banner styles across websites, this feature may not always work as expected — it's more of a helpful shortcut than a guaranteed solution."),
-        Feature(icon: "text.magnifyingglass", title: "AI Summaries", description: "AI Summaries provide a quick overview of a webpage’s content using generative AI. When triggered, the extension sends the current page’s URL to a secure backend server, which then attempts to fetch the content and summarize it. If the page isn’t publicly accessible, the AI might not be able to retrieve it. You can generate up to 30 summaries per day. All summaries are saved to iCloud, making them accessible across all your devices signed in with the same Apple ID. You can view, edit, and delete them at any time in the host app.")
+        Feature(icon: "cursorarrow.click.badge.clock", title: "Auto Cookie Clicker", description: "This feature attempts to automatically dismiss cookie banners when visiting websites. It uses a script that looks for common labels and layouts to identify cookie-related popups. The script first tries to reject cookies if possible. If no 'Reject' option is found, it will then attempt to accept them instead. Due to the wide variety of banner styles across websites, this feature may not always work as expected — it's more of a helpful shortcut than a guaranteed solution."),
+        Feature(icon: "text.magnifyingglass", title: "AI Summaries", description: "AI Summaries provide a quick overview of a webpage’s content using generative AI. When triggered, the extension sends the current page’s URL to a secure backend server, which then attempts to fetch the content and summarize it. If the page isn’t publicly accessible, the AI might not be able to retrieve it. All summaries are saved to iCloud, making them accessible across all your devices signed in with the same Apple ID. You can view, edit, and delete them at any time in the host app. To use this feature, you’ll need to add your own OpenRouter API key inside the Syver extension popup in Safari.")
     ]
     
     var body: some View {
@@ -130,7 +130,7 @@ struct ExtensionSetupView: View {
                         .padding(.top, 10)
                         .padding(.horizontal, 20)
                         .frame(maxWidth: .infinity, alignment: .center)
-
+                    
                     ForEach(features) { feature in
                         VStack {
                             HStack(alignment: .top, spacing: 12) {
@@ -138,12 +138,12 @@ struct ExtensionSetupView: View {
                                     .foregroundColor(.blue)
                                     .font(.system(size: 24))
                                     .frame(width: 28)
-
+                                
                                 VStack(alignment: .leading, spacing: 5) {
                                     Text(feature.title)
                                         .font(.headline)
                                         .foregroundColor(.white)
-
+                                    
                                     Text(feature.description)
                                         .font(.subheadline)
                                         .foregroundColor(.white.opacity(0.8))
@@ -160,6 +160,62 @@ struct ExtensionSetupView: View {
                         .padding(.horizontal, 20)
                     }
                 }
+                
+                Divider()
+                    .background(Color.white.opacity(0.3))
+                    .padding(.horizontal, 40)
+                
+                // Sekcja OpenRouter API Key
+                VStack(spacing: 24) {
+                    Image(systemName: "key.fill")
+                        .font(.system(size: 58))
+                        .foregroundColor(.blue)
+                    
+                    Text("Add Your OpenRouter API Key")
+                        .font(.system(size: 24, weight: .bold))
+                        .foregroundColor(.white)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                    
+                    Text("""
+                To enable AI-based summaries, you’ll need to provide your own OpenRouter API key. This key must be entered directly in the Syver extension popup inside Safari.
+                
+                The key is stored securely in your browser’s local storage. It is never uploaded or shared, and it is only used to generate summaries within this app.
+                
+                To get your key:
+                1. Tap the button below to open OpenRouter.
+                2. Sign in and generate a new API key.
+                3. Copy the key and paste it into the Syver popup in Safari.
+                """)
+                    .foregroundColor(.white.opacity(0.8))
+                    
+                    Button(action: {
+                        if let url = URL(string: "https://openrouter.ai") {
+                            let safariVC = SFSafariViewController(url: url)
+                            if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+                               let root = scene.windows.first?.rootViewController {
+                                root.present(safariVC, animated: true)
+                            }
+                        }
+                    }) {
+                        Text("Go to OpenRouter")
+                            .font(.headline)
+                            .foregroundColor(.white)
+                            .padding()
+                            .frame(maxWidth: .infinity)
+                            .background(
+                                RoundedRectangle(cornerRadius: 10)
+                                    .fill(Color.blue)
+                            )
+                    }
+                }
+                .padding()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(Color.black.opacity(0.2))
+                )
+                .padding(.horizontal, 20)
             }
         }
         .withGradientBackground()

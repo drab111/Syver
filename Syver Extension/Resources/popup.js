@@ -107,6 +107,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     async function refreshApiKeyStatus() {
         const { apiKey } = await getStorage(["apiKey"]);
+        apiKeyStatus.textContent = "";
+        await new Promise(resolve => setTimeout(resolve, 125));
         if (apiKey && apiKey.length > 10 && apiKey.startsWith("sk-")) {
             apiKeyStatus.textContent = "✅ API key saved";
             apiKeyStatus.style.color = "#28a745";
@@ -124,6 +126,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             await setStorage({ apiKey: key });
             await refreshApiKeyStatus();
         } else {
+            apiKeyStatus.textContent = "";
+            await new Promise(resolve => setTimeout(resolve, 125));
             apiKeyStatus.textContent = "❌ Invalid key";
             apiKeyStatus.style.color = "#dc3545";
         }
