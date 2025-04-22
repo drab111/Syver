@@ -145,6 +145,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const serverResponseDiv = document.getElementById("serverResponse");
     
     sendUrlBtn.addEventListener("click", async () => {
+        invalidKeyWarning.style.display = "none";
         // Pobieramy API key z localStorage
         const { apiKey } = await getStorage(["apiKey"]);
         // Walidujemy API key

@@ -85,7 +85,7 @@ struct SummariesView: View {
         }
     }
     
-    func prettifyURL(_ urlString: String) -> String {
+    private func prettifyURL(_ urlString: String) -> String {
         guard let url = URL(string: urlString) else { return urlString }
         let host = url.host ?? ""
         let lastPath = url.pathComponents.last ?? ""
