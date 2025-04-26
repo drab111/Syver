@@ -35,7 +35,7 @@ struct SettingsView: View {
     
     // MARK: - BODY
     var body: some View {
-        NavigationView {
+        NavigationStack {
             ScrollView {
                 VStack(alignment: .center, spacing: 20) {
                     HStack {
@@ -192,6 +192,7 @@ struct SettingsView: View {
                 }
                 .padding(20)
             }
+            .preferredColorScheme(.dark)
             .withGradientBackground()
             .navigationBarHidden(true)
             .alert(isPresented: $showSignOutConfirmation) {
