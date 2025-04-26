@@ -10,51 +10,49 @@ import SafariServices
 
 struct ExtensionSetupView: View {
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 24) {
+            Text("Get Started with Syver")
+                .font(.largeTitle.bold())
+                .foregroundColor(.white)
+                .padding(.top, 40)
+            
+            Text("Choose how you want to begin:")
+                .font(.subheadline)
+                .foregroundColor(.white.opacity(0.8))
+            
+            Spacer()
+            
             VStack(spacing: 24) {
-                Text("Get Started with Syver")
-                    .font(.largeTitle.bold())
-                    .foregroundColor(.white)
-                    .padding(.top, 40)
+                card(
+                    title: "Enable Syver in Safari",
+                    subtitle: "Activate Syver for a smarter browsing.",
+                    systemImage: "safari",
+                    imageSize: 40,
+                    destination: SafariSetupView()
+                )
                 
-                Text("Choose how you want to begin:")
-                    .font(.subheadline)
-                    .foregroundColor(.white.opacity(0.8))
+                card(
+                    title: "Your Syver Toolkit",
+                    subtitle: "Get familiar with the functions and their benefits.",
+                    systemImage: "wrench.and.screwdriver",
+                    imageSize: 30,
+                    destination: ToolkitView()
+                )
                 
-                Spacer()
-                
-                VStack(spacing: 24) {
-                    card(
-                        title: "Enable Syver in Safari",
-                        subtitle: "Setup Syver content blocker and extension.",
-                        systemImage: "safari",
-                        imageSize: 40,
-                        destination: SafariSetupView()
-                    )
-                    
-                    card(
-                        title: "Your Syver Toolkit",
-                        subtitle: "Get familiar with the functions and their benefits.",
-                        systemImage: "wrench.and.screwdriver",
-                        imageSize: 30,
-                        destination: ToolkitView()
-                    )
-                    
-                    card(
-                        title: "Add Your OpenRouter API Key",
-                        subtitle: "Enable AI-powered webpage summaries.",
-                        systemImage: "key.fill",
-                        imageSize: 34,
-                        destination: APIKeySetupView()
-                    )
-                }
-                .padding(.horizontal, 20)
-                
-                Spacer()
+                card(
+                    title: "Add Your OpenRouter API Key",
+                    subtitle: "Enable AI-powered webpage summaries.",
+                    systemImage: "key.fill",
+                    imageSize: 34,
+                    destination: APIKeySetupView()
+                )
             }
-            .padding()
-            .withGradientBackground()
+            .padding(.horizontal, 20)
+            
+            Spacer()
         }
+        .padding()
+        .withGradientBackground()
     }
     
     @ViewBuilder
