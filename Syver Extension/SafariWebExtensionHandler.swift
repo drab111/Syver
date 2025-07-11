@@ -6,19 +6,24 @@
 //
 
 import CoreML
-import SafariServices
+import NaturalLanguage
 import os.log
+import SafariServices
 
 class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
     
-    lazy var model: SyverTextClassifier? = {
+    lazy var cachedModels: [String: MLModel] = {
+        var models = [String: MLModel]()
         do {
-            let coreMLModel = try SyverTextClassifier()
-            return coreMLModel
+            models["latin"] = try TextClassifierLatin().model
+            models["cjk"] = try TextClassifierCJK().model
+            models["cyrillic"] = try TextClassifierCyrillic().model
+            models["arabic"] = try TextClassifierArabic().model
+            models["indic"] = try TextClassifierIndic().model
         } catch {
             os_log(.error, "Failed to load Core ML model: %@", error.localizedDescription)
-            return nil
         }
+        return models
     }()
     
     func beginRequest(with context: NSExtensionContext) {
@@ -126,12 +131,32 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
                 return
             }
             
+            // Sprawdzenie języka tekstu
+            let recognizer = NLLanguageRecognizer()
+            recognizer.processString(summary)
+            
+            var modelKey = "latin"
+            if let language = recognizer.dominantLanguage?.rawValue {
+                switch language {
+                case "zh-Hans", "zh-Hant", "ja", "ko":
+                    modelKey = "cjk"
+                case "ru", "uk", "bg", "kk":
+                    modelKey = "cyrillic"
+                case "ar", "ur", "fa":
+                    modelKey = "arabic"
+                case "hi", "mr", "bn", "ta", "te", "kn", "gu", "pa", "ml", "si":
+                    modelKey = "indic"
+                default:
+                    modelKey = "latin"
+                }
+            }
+            
             // Przypisanie kategorii przez model ML
             var label = "Unknown"
-            if let loadedModel = self.model {
+            if let selectedModel = cachedModels[modelKey] {
                 do {
-                    let prediction = try loadedModel.prediction(text: summary)
-                    label = prediction.label
+                    let classifier = try NLModel(mlModel: selectedModel)
+                    label = classifier.predictedLabel(for: summary) ?? "Unknown"
                 } catch {
                     print("Core ML prediction error: \(error)")
                 }
