@@ -69,6 +69,7 @@ struct SummariesView: View {
         }
         .navigationTitle("Your Summaries")
         .background(Color.clear)
+        .preferredColorScheme(.dark)
         .withGradientBackground()
         .onAppear() {
             validateSelectedCategory()

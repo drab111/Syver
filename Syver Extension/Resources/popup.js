@@ -29,28 +29,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const autoScrollToggle = document.getElementById("autoScrollToggle");
     const scrollSpeed = document.getElementById("scrollSpeed");
     const scrollSpeedGroup = document.getElementById("scrollSpeedGroup");
-    
-    const {
-        autoScrollEnabled = false,
-        scrollSpeed: storedSpeed = 0.6
-    } = await getStorage([
-        "autoScrollEnabled",
-        "scrollSpeed"
-    ]);
-    
-    // --------- AUTO SCROLL ----------
-    autoScrollToggle.checked = autoScrollEnabled;
-    scrollSpeed.value = storedSpeed;
-    scrollSpeedGroup.style.display = autoScrollToggle.checked ? "block" : "none";
-    
-    autoScrollToggle.addEventListener("change", async () => {
-        await setStorage({ autoScrollEnabled: autoScrollToggle.checked });
-        scrollSpeedGroup.style.display = autoScrollToggle.checked ? "block" : "none";
-    });
-    
-    scrollSpeed.addEventListener("input", async (e) => {
-        await setStorage({ scrollSpeed: parseFloat(e.target.value) });
-    });
+    const autoScrollDisabledInfo = document.getElementById("autoScrollDisabledInfo");
     
     // Obserwujemy zmiany w storage
     browser.storage.onChanged.addListener((changes, area) => {
@@ -66,23 +45,60 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     });
     
-    // ----- [POBIERAMY ADBLOCK, AUTOCOOKIES] -----
-    let hostSettings;
-    try {
-        hostSettings = await fetchSettingsFromBackground();
-        console.log("hostSettings:", hostSettings);
-    } catch (e) {
-        console.error("Failed to fetch settings from host app:", e);
-        // Fallback
-        hostSettings = {
-            adBlockEnabled: false,
-            autoCookiesEnabled: false
-        };
+    let currentAutoScrollHardDisabled = false;
+    const autoScrollSettingGroup = document.getElementById("autoScrollSettingGroup");
+    
+    async function refreshUI() {
+        // ----- [POBIERAMY ADBLOCK, AUTOCOOKIES, AUTOSCROLL, SCROLLSPEED] -----
+        try {
+            const hostSettings = await fetchSettingsFromBackground();
+            
+            const {
+                autoScrollEnabled = false,
+                scrollSpeed: storedSpeed = 0.6,
+                autoScrollHardDisabled = false
+            } = {
+                ...(await getStorage(["autoScrollEnabled", "scrollSpeed"])),
+                ...hostSettings
+            };
+            
+            // --------- AUTO SCROLL ----------
+            autoScrollToggle.checked = autoScrollEnabled;
+            autoScrollToggle.disabled = autoScrollHardDisabled;
+            currentAutoScrollHardDisabled = autoScrollHardDisabled;
+            scrollSpeed.value = storedSpeed;
+            
+            if (autoScrollHardDisabled) {
+                autoScrollDisabledInfo.style.display = "block";
+                autoScrollSettingGroup.style.display = "none";
+                scrollSpeedGroup.style.display = "none";
+            } else {
+                autoScrollDisabledInfo.style.display = "none";
+                autoScrollSettingGroup.style.display = "block";
+                scrollSpeedGroup.style.display = autoScrollEnabled = "block";
+            }
+            
+            // Ustawiamy przełączniki w UI
+            adblockToggle.checked = !!hostSettings.adBlockEnabled;
+            autoCookiesToggle.checked = !!hostSettings.autoCookiesEnabled;
+            
+        } catch (err) {
+            console.error("Failed to refresh UI:", err);
+        }
     }
     
-    // Ustawiamy przełączniki w UI (tylko pamiętane w host app)
-    adblockToggle.checked = !!hostSettings.adBlockEnabled;
-    autoCookiesToggle.checked = !!hostSettings.autoCookiesEnabled;
+
+    await refreshUI();
+    
+    autoScrollToggle.addEventListener("change", async () => {
+        if (currentAutoScrollHardDisabled) return;
+        await setStorage({ autoScrollEnabled: autoScrollToggle.checked });
+        scrollSpeedGroup.style.display = "block";
+    });
+
+    scrollSpeed.addEventListener("input", async (e) => {
+        await setStorage({ scrollSpeed: parseFloat(e.target.value) || 0.6 });
+    });
     
     // --- Obsługa clicków: wysyłamy do background -> Swift
     adblockToggle.addEventListener("change", () => {
@@ -96,6 +112,16 @@ document.addEventListener("DOMContentLoaded", async () => {
         browser.runtime.sendMessage({
             action: "UPDATE_AUTOCOOKIES_SETTING",
             data: { autoCookiesEnabled: autoCookiesToggle.checked }
+        });
+    });
+    
+    scrollSpeed.addEventListener("input", async (e) => {
+        const speed = parseFloat(e.target.value);
+        await setStorage({ scrollSpeed: speed });
+
+        browser.runtime.sendMessage({
+            action: "UPDATE_SCROLL_SPEED",
+            data: { scrollSpeed: speed }
         });
     });
     
@@ -200,6 +226,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         } finally {
             // Przywracamy przycisk, aby można było ponownie wywołać akcję
             sendUrlBtn.style.display = "block";
+        }
+    });
+    
+    document.addEventListener("visibilitychange", async () => {
+        if (document.visibilityState === "visible") {
+            await refreshUI();
         }
     });
 });

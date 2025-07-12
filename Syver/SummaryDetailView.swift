@@ -164,6 +164,7 @@ struct SummaryDetailView: View {
         }
         .navigationTitle("Summary Details")
         .navigationBarTitleDisplayMode(.inline)
+        .preferredColorScheme(.dark)
         .withGradientBackground()
         .alert(isPresented: $showDeleteConfirmation) {
             Alert(

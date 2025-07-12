@@ -52,6 +52,7 @@ struct ExtensionSetupView: View {
             Spacer()
         }
         .padding()
+        .preferredColorScheme(.dark)
         .withGradientBackground()
     }
     

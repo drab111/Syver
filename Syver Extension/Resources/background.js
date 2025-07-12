@@ -119,4 +119,21 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
         
         return true;
     }
+    
+    if (message.action === "UPDATE_SCROLL_SPEED") {
+        browser.runtime.sendNativeMessage(
+            "com.drab.syver.Extension",
+            {
+                updateScrollSpeed: {
+                    scrollSpeed: message.data.scrollSpeed
+                }
+            },
+            (responseFromNative) => {
+                console.log("Native message (scrollSpeed update) response: ", responseFromNative);
+                sendResponse({ received: true });
+            }
+        );
+
+        return true;
+    }
 });

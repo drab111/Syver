@@ -79,10 +79,10 @@ class AutoCookies {
             const textContent = (el.textContent || "").toLowerCase().trim();
             const ariaLabel = (el.getAttribute("aria-label") || "").toLowerCase().trim();
 
-            // Sprawdzamy, czy element jest wewnątrz "cookie banner" (maks. 5 rodziców w górę)
+            // Sprawdzamy, czy element jest wewnątrz "cookie banner" (maks. 3 rodziców w górę)
             let temp = el;
             let isCookieBanner = false;
-            for (let i = 0; i < 5 && temp; i++) {
+            for (let i = 0; i < 3 && temp; i++) {
                 const combinedParentText = (temp.textContent || "").toLowerCase();
                 if (this.COOKIE_BANNERS.some(banner => combinedParentText.includes(banner))) {
                     isCookieBanner = true;
@@ -161,7 +161,7 @@ class AutoScroller {
     }
 }
 
-// Klasa główna, odpowiedzialna za inicjalizację i zarządzanie logiką (AutoCookies, AutoScroller, nasłuchy zdarzeń i komunikaty).
+// Klasa główna, odpowiedzialna za inicjalizację i zarządzanie logiką (AutoCookies, AutoScroller, nasłuchy zdarzeń i komunikaty)
 class Content {
     constructor() {
         this.autoCookies = new AutoCookies();
@@ -199,8 +199,48 @@ class Content {
             }
         });
     }
+    
+    addGestureScrollTrigger() {
+        let touchStartY = 0;
+        let touchStartTime = 0;
 
-    // Główna inicjalizacja Content Scriptu.
+        window.addEventListener("touchstart", (e) => {
+            // Rejestrujemy start tylko jeśli dotyk zaczyna się w dolnych 20% ekranu
+            const touch = e.touches[0];
+            if (touch.clientY > window.innerHeight * 0.8) {
+                touchStartY = touch.clientY;
+                touchStartTime = Date.now();
+            } else {
+                touchStartY = 0;
+            }
+        });
+
+        window.addEventListener("touchend", async (e) => {
+            const touch = e.changedTouches[0];
+            const touchEndY = touch.clientY;
+            const touchDuration = Date.now() - touchStartTime;
+
+            // Sprawdzamy czy to był szybki gest w górę
+            const swipeDistance = touchStartY - touchEndY;
+            const swipeThreshold = 35; // minimum px
+            const maxDuration = 600; // max ms
+
+            if (
+                touchStartY > 0 &&
+                swipeDistance > swipeThreshold &&
+                touchDuration < maxDuration
+            ) {
+                if (!this.autoScroller.isScrolling) {
+                    this.autoScroller.start();
+                    await browser.storage.local.set({ autoScrollEnabled: true });
+                    console.log("[GestureTrigger] Auto-scroll triggered by swipe up");
+                }
+            }
+        });
+    }
+
+
+    // Główna inicjalizacja Content Scriptu
     async init() {
         try {
             // Pobieramy ustawienia z background -> Swift
@@ -224,6 +264,9 @@ class Content {
 
             // Inicjujemy AutoCookies
             this.autoCookies.init();
+            
+            // Gest do wyzwalania AutoScrolla
+            this.addGestureScrollTrigger();
 
         } catch (err) {
             console.error("Error initializing content script:", err);

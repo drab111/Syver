@@ -194,6 +194,13 @@ body {
   text-align: center;
 }
 
+#autoScrollDisabledInfo {
+  color: #dc3545;
+  font-size: 0.9em;
+  margin-top: 6px;
+  display: none;
+}
+
 /* Dark mode */
 @media (prefers-color-scheme: dark) {
   body {

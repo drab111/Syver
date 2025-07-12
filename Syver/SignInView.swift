@@ -69,6 +69,7 @@ struct SignInView: View {
                 }
             }
         }
+        .preferredColorScheme(.dark)
         .withGradientBackground()
         .sheet(isPresented: $showSupportSheet) {
             ZStack {

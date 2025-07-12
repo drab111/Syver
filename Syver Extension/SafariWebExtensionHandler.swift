@@ -65,10 +65,14 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
             let defaults = UserDefaults(suiteName: "group.com.drab.syver")
             let adBlock = defaults?.bool(forKey: "adBlockEnabled") ?? false
             let autoCookies = defaults?.bool(forKey: "autoCookiesEnabled") ?? false
+            let autoScroll = !(defaults?.bool(forKey: "autoScrollEnabled") ?? true)
+            let scrollSpeed = defaults?.double(forKey: "scrollSpeed") ?? 0.6
             
             let responseMessage: [String: Any] = [
                 "adBlockEnabled": adBlock,
-                "autoCookiesEnabled": autoCookies
+                "autoCookiesEnabled": autoCookies,
+                "autoScrollHardDisabled": autoScroll,
+                "scrollSpeed": scrollSpeed
             ]
             
             if #available(iOS 15.0, macOS 11.0, *) {
@@ -112,6 +116,16 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         {
             let defaults = UserDefaults(suiteName: "group.com.drab.syver")
             defaults?.set(newVal, forKey: "autoCookiesEnabled")
+            defaults?.synchronize()
+        }
+        
+        // Sprawdzamy czy to update scrollSpeed
+        if let dict = message as? [String: Any],
+           let updateScrollSpeedDict = dict["updateScrollSpeed"] as? [String: Any],
+           let newSpeed = updateScrollSpeedDict["scrollSpeed"] as? Double
+        {
+            let defaults = UserDefaults(suiteName: "group.com.drab.syver")
+            defaults?.set(newSpeed, forKey: "scrollSpeed")
             defaults?.synchronize()
         }
 

@@ -16,6 +16,9 @@ struct SettingsView: View {
     private let suiteName = "group.com.drab.syver"
     private let contentBlockerBundleIdentifier = "com.drab.syver.ContentBlocker"
     
+    @AppStorage("autoScrollEnabled", store: UserDefaults(suiteName: "group.com.drab.syver"))
+    private var isAutoScrollEnabled: Bool = false
+    
     @AppStorage("autoCookiesEnabled", store: UserDefaults(suiteName: "group.com.drab.syver"))
     private var isAutoCookiesEnabled: Bool = false
     
@@ -86,30 +89,68 @@ struct SettingsView: View {
                         .background(Color.white.opacity(0.3))
                         .padding(.horizontal, 40)
                     
-                    // Privacy & Security
-                    groupBoxWithBackground(title: "Privacy & Security", symbol: "lock.shield") {
+                    // Feature Settings
+                    groupBoxWithBackground(title: "Feature Settings", symbol: "slider.horizontal.3") {
                         VStack(alignment: .leading, spacing: 8) {
-                            Toggle("Ad Blocker", isOn: $isAdBlockEnabled)
-                                .onChange(of: isAdBlockEnabled) {
-                                    reloadContentBlocker()
+                            NavigationLink(destination: AutoScrollView()) {
+                                HStack {
+                                    Image(systemName: "arrow.down.to.line")
+                                        .foregroundColor(.blue)
+                                        .padding(.leading, 6)
+                                    Text("Auto Scroll")
+                                        .foregroundColor(isAutoScrollEnabled ? .green : .red)
+                                        .bold()
+                                    Spacer()
+                                    Image(systemName: "chevron.right")
+                                        .foregroundColor(.gray)
+                                        .padding(.trailing, 6)
                                 }
-                                .foregroundColor(.white)
-                        }
-                        .padding()
-                        .background(
-                            RoundedRectangle(cornerRadius: 12)
-                                .fill(Color.gray.opacity(0.05))
-                        )
-                        
-                        VStack(alignment: .leading, spacing: 8) {
-                            Toggle("Auto Cookie Clicker", isOn: $isAutoCookiesEnabled)
-                                .foregroundColor(.white)
-                            if isAutoCookiesEnabled {
-                                Text("⚠ This feature is experimental and may not work on all websites. Cookie banners vary widely in design, so automatic handling might be unreliable.")
-                                    .font(.footnote)
-                                    .foregroundColor(.yellow)
-                                    .padding(.top, 4)
+                                .padding(.vertical, 8)
                             }
+                            .background(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(Color.gray.opacity(0.05))
+                            )
+
+                            NavigationLink(destination: AdBlockView(reloadAction: reloadContentBlocker)) {
+                                HStack {
+                                    Image(systemName: "nosign")
+                                        .foregroundColor(.blue)
+                                        .padding(.leading, 6)
+                                    Text("Content Blocker")
+                                        .foregroundColor(isAdBlockEnabled ? .green : .red)
+                                        .bold()
+                                    Spacer()
+                                    Image(systemName: "chevron.right")
+                                        .foregroundColor(.gray)
+                                        .padding(.trailing, 6)
+                                }
+                                .padding(.vertical, 8)
+                            }
+                            .background(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(Color.gray.opacity(0.05))
+                            )
+
+                            NavigationLink(destination: AutoCookiesView()) {
+                                HStack {
+                                    Image(systemName: "cursorarrow.click.badge.clock")
+                                        .foregroundColor(.blue)
+                                        .padding(.leading, 6)
+                                    Text("Cookie Clicker")
+                                        .foregroundColor(isAutoCookiesEnabled ? .green : .red)
+                                        .bold()
+                                    Spacer()
+                                    Image(systemName: "chevron.right")
+                                        .foregroundColor(.gray)
+                                        .padding(.trailing, 6)
+                                }
+                                .padding(.vertical, 8)
+                            }
+                            .background(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(Color.gray.opacity(0.05))
+                            )
                         }
                         .padding()
                         .background(
@@ -123,7 +164,7 @@ struct SettingsView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             // Jeśli iCloud jest niedostępny, toggle jest nieaktywny i pokazujemy komunikat
                             Toggle("Enable Saving Summaries", isOn: $isAISummarizeEnabled)
-                                .foregroundColor(.white)
+                                .foregroundColor(isAISummarizeEnabled ? .green : .red)
                                 .disabled(!iCloudAvailable)
                             
                             if !iCloudAvailable {
@@ -290,7 +331,8 @@ struct SettingsView: View {
             RoundedRectangle(cornerRadius: 12)
                 .fill(Color.black.opacity(0.2))
         )
-        .padding(.horizontal, 20)
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal)
     }
     
     private func reloadContentBlocker() {
