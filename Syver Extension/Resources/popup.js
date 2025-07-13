@@ -75,7 +75,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             } else {
                 autoScrollDisabledInfo.style.display = "none";
                 autoScrollSettingGroup.style.display = "block";
-                scrollSpeedGroup.style.display = autoScrollEnabled = "block";
+                scrollSpeedGroup.style.display = "block";
             }
             
             // Ustawiamy przełączniki w UI

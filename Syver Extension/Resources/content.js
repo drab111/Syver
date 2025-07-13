@@ -31,31 +31,61 @@ class AutoCookies {
 
         this.alreadyClicked = false;
         this._autoCookiesEnabled = false;
+        this.actionsOrder = [];
+        this.autoCookiesClicks = -1;
     }
 
-    setEnabledState(isEnabled) {
+    setEnabledState(isEnabled, actionsOrder = [], autoCookiesClicks = -1) {
         this._autoCookiesEnabled = isEnabled;
+        this.actionsOrder = actionsOrder;
+        this.autoCookiesClicks = autoCookiesClicks
     }
 
     init() {
-        // Po załadowaniu okna startujemy z kilkoma próbami klikania
         window.addEventListener("load", () => {
+            // Po załadowaniu okna startujemy z kilkoma próbami klikania
             const attempts = [500, 1500, 2500, 4000];
 
             attempts.forEach((delay) => {
                 setTimeout(() => {
                     if (this._autoCookiesEnabled && !this.alreadyClicked) {
-                        // Najpierw próbujemy odrzucić cookies
-                        const rejected = this.findAndClickButton(this.REJECT_KEYWORDS);
-                        // Jeśli się nie udało, to próbujemy akceptować
-                        if (!rejected) {
-                            this.findAndClickButton(this.ACCEPT_KEYWORDS);
+                        for (const action of this.actionsOrder) {
+                            if (action === "reject") {
+                                const clicked = this.findAndClickButton(this.REJECT_KEYWORDS);
+                                if (clicked) {
+                                    if (this.autoCookiesClicks !== -1) {
+                                        this.autoCookiesClicks++;
+                                        browser.runtime.sendMessage({
+                                            action: "UPDATE_AUTO_COOKIES_CLICKS",
+                                            data: {
+                                                clickCount: this.autoCookiesClicks
+                                            }
+                                        });
+                                    }
+                                    break;
+                                }
+                            } else if (action === "accept") {
+                                const clicked = this.findAndClickButton(this.ACCEPT_KEYWORDS);
+                                if (clicked) {
+                                    if (this.autoCookiesClicks !== -1) {
+                                        this.autoCookiesClicks++;
+                                        browser.runtime.sendMessage({
+                                            action: "UPDATE_AUTO_COOKIES_CLICKS",
+                                            data: {
+                                                clickCount: this.autoCookiesClicks
+                                            }
+                                        });
+                                    }
+                                    break;
+                                }
+                            }
                         }
                     }
                 }, delay);
             });
         });
     }
+
 
     // Sprawdza czy element jest widoczny w dokumencie
     isElementVisible(el) {
@@ -248,7 +278,12 @@ class Content {
             const autoCookiesEnabledFromHost = !!hostSettings.autoCookiesEnabled;
 
             // Ustawiamy AutoCookies w zależności od aktualnych ustawień
-            this.autoCookies.setEnabledState(autoCookiesEnabledFromHost);
+            const actionsOrder = hostSettings.autoCookiesActions || [];
+            if (autoCookiesEnabledFromHost && Array.isArray(actionsOrder)) {
+                this.autoCookies.setEnabledState(true, actionsOrder, hostSettings.autoCookiesClickCount ?? -1);
+            } else {
+                this.autoCookies.setEnabledState(false);
+            }
 
             // Obsługa auto-scroll
             const response = await browser.runtime.sendMessage({ type: "SHOULD_RESET_AUTO_SCROLL" });

@@ -10,6 +10,21 @@ import NaturalLanguage
 import os.log
 import SafariServices
 
+enum CookieActionType: String, Codable, CaseIterable {
+    case accept
+    case reject
+}
+
+struct CookieAction: Identifiable, Codable, Equatable {
+    let id: UUID
+    var type: CookieActionType
+
+    init(id: UUID = UUID(), type: CookieActionType) {
+        self.id = id
+        self.type = type
+    }
+}
+
 class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
     
     lazy var cachedModels: [String: MLModel] = {
@@ -67,10 +82,18 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
             let autoCookies = defaults?.bool(forKey: "autoCookiesEnabled") ?? false
             let autoScroll = !(defaults?.bool(forKey: "autoScrollEnabled") ?? true)
             let scrollSpeed = defaults?.double(forKey: "scrollSpeed") ?? 0.6
+            let autoCookiesClickCount = defaults?.integer(forKey: "autoCookiesClickCount") ?? -1
+            let autoCookiesActionsData = defaults?.data(forKey: "autoCookiesActions") ?? Data()
+            var actions: [String] = []
+            if let decoded = try? JSONDecoder().decode([CookieAction].self, from: autoCookiesActionsData) {
+                actions = decoded.map { $0.type.rawValue } // ["reject", "accept"]
+            }
             
             let responseMessage: [String: Any] = [
                 "adBlockEnabled": adBlock,
                 "autoCookiesEnabled": autoCookies,
+                "autoCookiesActions": actions,
+                "autoCookiesClickCount": autoCookiesClickCount,
                 "autoScrollHardDisabled": autoScroll,
                 "scrollSpeed": scrollSpeed
             ]
@@ -91,7 +114,7 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
             return
         }
         
-        // Sprawdzamy czy to update Ad Blocker
+        // Sprawdzamy czy to update Content Blockera
         if let dict = message as? [String: Any],
            let updateAdBlockDict = dict["updateAdBlock"] as? [String: Any],
            let newVal = updateAdBlockDict["adBlockEnabled"] as? Bool
@@ -116,6 +139,16 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         {
             let defaults = UserDefaults(suiteName: "group.com.drab.syver")
             defaults?.set(newVal, forKey: "autoCookiesEnabled")
+            defaults?.synchronize()
+        }
+        
+        // Sprawdzamy czy to update autoCookiesClickCount
+        if let dict = message as? [String: Any],
+           let updateClicksDict = dict["updateAutoCookiesClicks"] as? [String: Any],
+           let clickCount = updateClicksDict["clickCount"] as? Int
+        {
+            let defaults = UserDefaults(suiteName: "group.com.drab.syver")
+            defaults?.set(clickCount, forKey: "autoCookiesClickCount")
             defaults?.synchronize()
         }
         

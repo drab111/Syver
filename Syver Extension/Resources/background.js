@@ -136,4 +136,22 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
         return true;
     }
+    
+    if (message.action === "UPDATE_AUTO_COOKIES_CLICKS") {
+        browser.runtime.sendNativeMessage(
+            "com.drab.syver.Extension",
+            {
+                updateAutoCookiesClicks: {
+                    clickCount: message.data.clickCount
+                }
+            },
+            (responseFromNative) => {
+                console.log("Native message (autoCookiesClicks update) response: ", responseFromNative);
+                sendResponse({ received: true });
+            }
+        );
+
+        return true;
+    }
+
 });
