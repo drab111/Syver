@@ -62,6 +62,7 @@ struct AdBlockView: View {
             
             Spacer()
         }
+        .padding()
         .preferredColorScheme(.dark)
         .withGradientBackground()
     }

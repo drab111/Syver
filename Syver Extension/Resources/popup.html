@@ -31,12 +31,33 @@
         </div>
         <div id="autoScrollDisabledInfo">Auto Scroll must be enabled in the host app</div>
       </section>
-      
-      <!-- PRIVACY & SECURITY -->
-      <section class="section">
-        <h2>Privacy & Security</h2>
 
-        <!-- Ad Blocker -->
+      <!-- VAPOR COMMUNICATION -->
+      <section class="section">
+        <h2>AI Summary</h2>
+        <button id="sendUrlBtn" class="apple-button summarize-ai-button">Summarize Page</button>
+        <div id="invalidKeyWarning">Invalid API key. Please provide a correct key. You can find a guide on how to do this in the hosting application.</div>
+        <p class="disclaimer">This will send the page URL and your API key directly to OpenRouter for summarization.</p>
+        <div id="serverResponse"></div>
+        
+        <div class="section-divider"></div>
+
+        <div id="apiKeyPanel" class="setting-group" style="margin-top: 1rem;">
+          <div class="setting-title">OpenRouter API Key</div>
+          <input type="text" id="apiKeyInput" placeholder="sk-..." />
+          <div class="api-key-buttons">
+            <button id="saveApiKeyBtn" class="apple-button">Save</button>
+            <button id="clearApiKeyBtn" class="apple-button clear-button">Clear</button>
+          </div>
+          <div id="apiKeyStatus" class="api-key-status"></div>
+        </div>
+      </section>
+      
+      <!-- EXTENSION FEATURES -->
+      <section class="section">
+        <h2>Extension Features</h2>
+
+        <!-- Content Blocker -->
         <div class="setting-group">
           <div class="setting-row">
             <label class="checkbox-container">
@@ -58,25 +79,6 @@
           </div>
         </div>
       </section>
-
-      <!-- VAPOR COMMUNICATION -->
-      <section class="section">
-        <h2>AI Summary</h2>
-        <button id="sendUrlBtn" class="apple-button summarize-ai-button">Summarize Page</button>
-        <div id="invalidKeyWarning">Invalid API key. Please provide a correct key. You can find a guide on how to do this in the hosting application.</div>
-        <p class="disclaimer">This will send the page URL to our server for summarization.</p>
-        <div id="serverResponse"></div>
-      </section>
-      
-      <div id="apiKeyPanel" class="setting-group">
-        <div class="setting-title">OpenRouter API Key</div>
-        <input type="text" id="apiKeyInput" placeholder="sk-..." />
-        <div class="api-key-buttons">
-          <button id="saveApiKeyBtn" class="apple-button">Save</button>
-          <button id="clearApiKeyBtn" class="apple-button clear-button">Clear</button>
-        </div>
-        <div id="apiKeyStatus" class="api-key-status"></div>
-      </div>
 
     </div>
 

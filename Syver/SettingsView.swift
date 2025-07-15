@@ -58,7 +58,7 @@ struct SettingsView: View {
                         .padding(.trailing, 15)
                         .padding(.bottom, 1)
                     }
-
+                    
                     // Title
                     Text("Syver")
                         .font(.system(size: 28, weight: .bold))
@@ -73,9 +73,9 @@ struct SettingsView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 24))
                         .shadow(radius: 10)
                     
-                    // Przycisk do nowego widoku z instrukcją
-                    NavigationLink(destination: ExtensionSetupView()) {
-                        Text("Get Started with Syver")
+                    // Przycisk do widoku z instrukcją włączenia rozszerzenia
+                    NavigationLink(destination: SafariSetupView()) {
+                        Text("Enable Syver in Safari")
                             .font(.headline)
                             .foregroundColor(.blue)
                             .padding()
@@ -111,7 +111,7 @@ struct SettingsView: View {
                                 RoundedRectangle(cornerRadius: 12)
                                     .fill(Color.gray.opacity(0.05))
                             )
-
+                            
                             NavigationLink(destination: AdBlockView(reloadAction: reloadContentBlocker)) {
                                 HStack {
                                     Image(systemName: "nosign")
@@ -131,7 +131,7 @@ struct SettingsView: View {
                                 RoundedRectangle(cornerRadius: 12)
                                     .fill(Color.gray.opacity(0.05))
                             )
-
+                            
                             NavigationLink(destination: AutoCookiesView()) {
                                 HStack {
                                     Image(systemName: "cursorarrow.click.badge.clock")
@@ -163,9 +163,27 @@ struct SettingsView: View {
                     groupBoxWithBackground(title: "AI Summaries", symbol: "text.magnifyingglass") {
                         VStack(alignment: .leading, spacing: 8) {
                             // Jeśli iCloud jest niedostępny, toggle jest nieaktywny i pokazujemy komunikat
-                            Toggle("Enable Saving Summaries", isOn: $isAISummarizeEnabled)
+                            /*Toggle("Enable Saving Summaries", isOn: $isAISummarizeEnabled)
                                 .foregroundColor(isAISummarizeEnabled ? .green : .red)
-                                .disabled(!iCloudAvailable)
+                                .disabled(!iCloudAvailable)*/
+                            NavigationLink(destination: AIInfoView()) {
+                                HStack {
+                                    Text("Settings")
+                                        .foregroundColor(.blue)
+                                        .bold()
+                                        .padding(.leading, 6)
+                                    Spacer()
+                                    Image(systemName: "chevron.right")
+                                        .foregroundColor(.gray)
+                                        .padding(.trailing, 6)
+                                }
+                                .padding(.vertical, 8)
+                            }
+                            .disabled(!iCloudAvailable)
+                            .background(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(Color.gray.opacity(0.05))
+                            )
                             
                             if !iCloudAvailable {
                                 Text("⚠ To enable saving summaries, you must be logged in to iCloud and have iCloud Drive enabled.")
@@ -176,45 +194,45 @@ struct SettingsView: View {
                             }
                             
                             // Jeśli AI Summaries są włączone, pokazujemy przycisk do Summaries
-                                if isLoadingSummaries {
-                                    // Gdy trwa ładowanie z iClouda – spinner
-                                    ProgressView("Syncing with iCloud…")
-                                        .frame(maxWidth: .infinity, alignment: .center)
-                                        .padding(.top, 8)
-                                } else {
-                                    // Gdy nie ładujemy danych
-                                    Button {
-                                        isLoadingSummaries = true
-                                        summariesModel.loadFromiCloud { error in
-                                            DispatchQueue.main.async {
-                                                // Ignorujemy callback gdy mineło 15s
-                                                guard isLoadingSummaries else { return }
-                                                isLoadingSummaries = false
-                                                if error == nil {
-                                                    showSummariesView = true
-                                                }
+                            if isLoadingSummaries {
+                                // Gdy trwa ładowanie z iClouda – spinner
+                                ProgressView("Syncing with iCloud…")
+                                    .frame(maxWidth: .infinity, alignment: .center)
+                                    .padding(.top, 8)
+                            } else {
+                                // Gdy nie ładujemy danych
+                                Button {
+                                    isLoadingSummaries = true
+                                    summariesModel.loadFromiCloud { error in
+                                        DispatchQueue.main.async {
+                                            // Ignorujemy callback gdy mineło 15s
+                                            guard isLoadingSummaries else { return }
+                                            isLoadingSummaries = false
+                                            if error == nil {
+                                                showSummariesView = true
                                             }
                                         }
-                                        DispatchQueue.main.asyncAfter(deadline: .now() + 15) {
-                                            if isLoadingSummaries {
-                                                isLoadingSummaries = false
-                                            }
-                                        }
-                                    } label: {
-                                        Text("Open Summaries")
-                                            .frame(maxWidth: .infinity)
                                     }
-                                    .font(.headline)
-                                    .foregroundColor(.blue)
-                                    .padding()
-                                    .background(
-                                        RoundedRectangle(cornerRadius: 10)
-                                            .fill(Color.white.opacity(0.1))
-                                    )
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 15) {
+                                        if isLoadingSummaries {
+                                            isLoadingSummaries = false
+                                        }
+                                    }
+                                } label: {
+                                    Text("Open Summaries")
+                                        .frame(maxWidth: .infinity)
                                 }
-                                
-                                NavigationLink("", destination: SummariesView(summariesModel: summariesModel), isActive: $showSummariesView)
-                                    .hidden()
+                                .font(.headline)
+                                .foregroundColor(.blue)
+                                .padding()
+                                .background(
+                                    RoundedRectangle(cornerRadius: 10)
+                                        .fill(Color.white.opacity(0.1))
+                                )
+                            }
+                            
+                            NavigationLink("", destination: SummariesView(summariesModel: summariesModel), isActive: $showSummariesView)
+                                .hidden()
                         }
                         .padding(.horizontal)
                         .padding(.top, 20)

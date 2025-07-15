@@ -201,6 +201,13 @@ body {
   display: none;
 }
 
+.section-divider {
+  height: 1px;
+  background-color: #ccc;
+  margin: 0.8rem 0;
+  opacity: 0.6;
+}
+
 /* Dark mode */
 @media (prefers-color-scheme: dark) {
   body {
@@ -228,6 +235,10 @@ body {
 
   .clear-button {
     background-color: #555;
+  }
+  
+  .section-divider {
+    background-color: #444;
   }
   
   #invalidKeyWarning {

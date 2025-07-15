@@ -6,9 +6,11 @@
 //
 
 import CoreML
+import Foundation
 import NaturalLanguage
 import os.log
 import SafariServices
+import SwiftSoup
 
 enum CookieActionType: String, Codable, CaseIterable {
     case accept
@@ -161,6 +163,142 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
             defaults?.set(newSpeed, forKey: "scrollSpeed")
             defaults?.synchronize()
         }
+        
+        // Sprawdzamy czy to PARSE_AND_SUMMARIZE
+        if let dict = message as? [String: Any],
+           let parseDict = dict["parseAndSummarize"] as? [String: Any],
+           let urlString = parseDict["url"] as? String,
+           let apiKey = parseDict["apiKey"] as? String,
+           let lang = parseDict["lang"] as? String {
+
+            // Semafor z wartością 0 zablokuje wątek, dopóki ktoś go nie "sygnalizuje"
+            let semaphore = DispatchSemaphore(value: 0)
+            
+            // odczyt modelu do streszczeń
+            let defaults = UserDefaults(suiteName: "group.com.drab.syver")
+            let selectedModel = defaults?.string(forKey: "aiSummarizationModel") ?? "deepseek/deepseek-chat-v3-0324:free"
+            
+            // 1: Walidacja URL i utworzenie obiektu URL
+            guard let pageURL = URL(string: urlString),
+                  let scheme = pageURL.scheme?.lowercased(),
+                  ["http", "https"].contains(scheme) else {
+                
+                // Przygotowujemy odpowiedź z błędem i kończymy
+                sendErrorResponse(summary: "InvalidURL", context: context)
+                semaphore.signal() // Odblokowujemy semafor przed wyjściem
+                _ = semaphore.wait(timeout: .distantFuture)
+                return
+            }
+
+            // 2: Pobieranie zawartości HTML ze strony
+            let htmlFetchTask = URLSession.shared.dataTask(with: pageURL) { htmlData, htmlResponse, htmlError in
+                
+                // Sprawdź błędy pobierania HTML
+                guard let data = htmlData, htmlError == nil else {
+                    os_log(.error, "HTML fetch error: %@", htmlError?.localizedDescription ?? "Unknown error")
+                    self.sendErrorResponse(summary: "HTMLFetchError", context: context)
+                    semaphore.signal()
+                    return
+                }
+                
+                // 3: Parsowanie HTML za pomocą SwiftSoup
+                var extractedText = ""
+                do {
+                    let htmlString = String(data: data, encoding: .utf8) ?? ""
+                    let doc = try SwiftSoup.parse(htmlString)
+                    extractedText = try doc.text()
+                } catch {
+                    os_log(.error, "SwiftSoup parse error: %@", error.localizedDescription)
+                    self.sendErrorResponse(summary: "HTMLParseError", context: context)
+                    semaphore.signal()
+                    return
+                }
+                
+                // Przygotowanie do zapytania do OpenRouter
+                let actualText = extractedText.isEmpty
+                    ? "**[Could not fetch actual article text – try to guess the content based on the URL: '\(urlString)']**"
+                    : extractedText
+
+                let prompt = "The user language code is '\(lang)'. Summarize the following article in this language in 3–5 sentences:\n\(actualText)"
+
+                guard let requestURL = URL(string: "https://openrouter.ai/api/v1/chat/completions") else {
+                    self.sendErrorResponse(summary: "APIURLError", context: context)
+                    semaphore.signal()
+                    return
+                }
+
+                var request = URLRequest(url: requestURL)
+                request.httpMethod = "POST"
+                request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
+                request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+
+                let payload: [String: Any] = [
+                    "model": selectedModel,
+                    "max_tokens": 2000,
+                    "messages": [
+                        ["role": "system", "content": "You are a helpful AI for summarizing articles in the language requested by the user"],
+                        ["role": "user", "content": prompt]
+                    ]
+                ]
+
+                do {
+                    request.httpBody = try JSONSerialization.data(withJSONObject: payload, options: [])
+                } catch {
+                    os_log(.error, "JSON encode error: %@", error.localizedDescription)
+                    self.sendErrorResponse(summary: "PayloadError", context: context)
+                    semaphore.signal()
+                    return
+                }
+
+                // 4: Wysłanie zapytania do OpenRouter
+                let openRouterTask = URLSession.shared.dataTask(with: request) { openRouterData, _, openRouterError in
+                    var summary: String? = nil
+
+                    if let error = openRouterError {
+                        os_log(.error, "OpenRouter request error: %@", error.localizedDescription)
+                        summary = "OpenRouterRequestError: \(error.localizedDescription)"
+                    } else if let data = openRouterData {
+                        if let responseStr = String(data: data, encoding: .utf8) {
+                            print("📥 OpenRouter raw response: \(responseStr)")
+
+                            // Sprawdzenie błędu "No auth credentials"
+                            if responseStr.contains("\"error\"") && responseStr.contains("No auth credentials found") {
+                                summary = "NoAuthCredentialsFound"
+                            }
+                            // Próba parsowania poprawnej odpowiedzi
+                            else if let json = try? JSONSerialization.jsonObject(with: data, options: []) as? [String: Any] {
+                                if let choices = json["choices"] as? [[String: Any]],
+                                   let message = choices.first?["message"] as? [String: Any],
+                                   let content = message["content"] as? String {
+                                    summary = content.trimmingCharacters(in: .whitespacesAndNewlines)
+                                }
+                                // Parsowanie błędu z `error.message`
+                                else if let errorObj = json["error"] as? [String: Any], let errorMsg = errorObj["message"] as? String {
+                                    summary = "OpenRouterError: \(errorMsg)"
+                                } else {
+                                    os_log(.error, "OpenRouter JSON parsing failed")
+                                    summary = "OpenRouterError: Unrecognized response format"
+                                }
+                            }
+                        }
+                    }
+
+                    // 5: Wysyłamy ostateczny wynik do rozszerzenia
+                    let responseItem = NSExtensionItem()
+                    let responseMessage: [String: Any] = ["summary": summary ?? "OpenRouterAPIError"]
+                    responseItem.userInfo = [SFExtensionMessageKey: responseMessage]
+                    context.completeRequest(returningItems: [responseItem], completionHandler: nil)
+                    
+                    // Po wykonaniu całej pracy, odblokuj wątek, który czeka
+                    semaphore.signal()
+                }
+                openRouterTask.resume()
+            }
+            htmlFetchTask.resume()
+            
+            // To zatrzyma wykonywanie funkcji beginRequest, dopóki semaphore.signal() nie zostanie wywołane
+            _ = semaphore.wait(timeout: .distantFuture)
+        }
 
         // Sprawdzamy czy to STORE_SERVER_RESPONSE
         if let dict = message as? [String: Any],
@@ -222,5 +360,13 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         }
         
         context.completeRequest(returningItems: [response], completionHandler: nil)
+    }
+    
+    // Funkcja pomocnicza do wysyłania błędów
+    private func sendErrorResponse(summary: String, context: NSExtensionContext) {
+        let responseItem = NSExtensionItem()
+        responseItem.userInfo = [SFExtensionMessageKey: ["summary": summary]]
+        print("✅✅✅✅✅✅✅✅✅✅✅✅✅✅✅✅✅✅✅✅✅✅✅✅")
+        context.completeRequest(returningItems: [responseItem], completionHandler: nil)
     }
 }

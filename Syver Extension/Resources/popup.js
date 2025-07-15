@@ -74,7 +74,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 scrollSpeedGroup.style.display = "none";
             } else {
                 autoScrollDisabledInfo.style.display = "none";
-                autoScrollSettingGroup.style.display = "block";
+                autoScrollSettingGroup.style.display = "none"; // Tymczasowo wyłączamy całkiem przycisk Start Scrolling
                 scrollSpeedGroup.style.display = "block";
             }
             
@@ -193,21 +193,39 @@ document.addEventListener("DOMContentLoaded", async () => {
             const pageUrl = currentTab.url;
             const userLang = navigator.language || navigator.userLanguage;
             
-            // Wywołujemy endpoint Vapor
-            const response = await fetch(`https://backendsyver-production.up.railway.app/summarize?url=${encodeURIComponent(pageUrl)}&lang=${encodeURIComponent(userLang)}&apiKey=${encodeURIComponent(apiKey)}`);
             
-            // Odczytujemy odpowiedź jako tekst
-            const summaryText = await response.text();
+            // Wysyłka do background.js
+            const handlerResponse = await browser.runtime.sendMessage({
+                action: "PARSE_AND_SUMMARIZE",
+                data: {
+                    url: pageUrl,
+                    apiKey: apiKey,
+                    lang: userLang
+                }
+            });
+            
+            const summaryText = handlerResponse?.summary || "OpenRouterAPIError";
             
             // Sprawdzamy, czy odpowiedź zawiera typowy komunikat błędu związany z nieprawidłowym API key
-            if (summaryText.includes("No such key 'id'")) {
+            if (summaryText.includes("NoAuthCredentialsFound")) {
+                invalidKeyWarning.style.backgroundColor = "";
+                invalidKeyWarning.textContent = "Invalid API key. Please provide a correct key. You can find a guide on how to do this in the hosting application.";
+                invalidKeyWarning.style.display = "block";
+                serverResponseDiv.textContent = "";
+                return;
+            }
+            
+            // Sprawdzamy, czy odpowiedź zawiera błąd serwera OpenRouter
+            if (summaryText.includes("OpenRouterAPIError")) {
+                invalidKeyWarning.style.backgroundColor = "red";
+                invalidKeyWarning.textContent = summaryText;
                 invalidKeyWarning.style.display = "block";
                 serverResponseDiv.textContent = "";
                 return;
             }
             
             // Wyświetlamy w popupie
-            serverResponseDiv.textContent = `${summaryText}`;
+            serverResponseDiv.textContent = summaryText;
             
             const summaryData = {
                 url: pageUrl,
