@@ -9,7 +9,6 @@
 /* Begin PBXBuildFile section */
 		1C3A6EF92D9B09F800BBC181 /* Syver Content Blocker.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1C3A6EF02D9B09F800BBC181 /* Syver Content Blocker.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		1C9073CF2D7F7412003B70F5 /* Syver Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1C9073CE2D7F7412003B70F5 /* Syver Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		1CA9DB6F2E252D52000C1504 /* SwiftSoup in Frameworks */ = {isa = PBXBuildFile; productRef = 1CA9DB6E2E252D52000C1504 /* SwiftSoup */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -132,7 +131,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				1CA9DB6F2E252D52000C1504 /* SwiftSoup in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -226,7 +224,6 @@
 			);
 			name = "Syver Extension";
 			packageProductDependencies = (
-				1CA9DB6E2E252D52000C1504 /* SwiftSoup */,
 			);
 			productName = "Syver Extension";
 			productReference = 1C9073CE2D7F7412003B70F5 /* Syver Extension.appex */;
@@ -263,7 +260,6 @@
 			mainGroup = 1C9073A82D7F7410003B70F5;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				1CA9DB6D2E252D52000C1504 /* XCRemoteSwiftPackageReference "SwiftSoup" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 1C9073B22D7F7411003B70F5 /* Products */;
@@ -686,25 +682,6 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
-
-/* Begin XCRemoteSwiftPackageReference section */
-		1CA9DB6D2E252D52000C1504 /* XCRemoteSwiftPackageReference "SwiftSoup" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/scinfu/SwiftSoup.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 2.9.5;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
-
-/* Begin XCSwiftPackageProductDependency section */
-		1CA9DB6E2E252D52000C1504 /* SwiftSoup */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 1CA9DB6D2E252D52000C1504 /* XCRemoteSwiftPackageReference "SwiftSoup" */;
-			productName = SwiftSoup;
-		};
-/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 1C9073A92D7F7410003B70F5 /* Project object */;
 }

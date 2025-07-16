@@ -1,17 +1,15 @@
 {
   "images" : [
     {
-      "filename" : "Zrzut_ekranu_2025-07-12_o_14.23.49-removebg-preview.png",
+      "filename" : "autoscrollPic.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "Zrzut_ekranu_2025-07-12_o_14.23.49-removebg-preview 1.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "Zrzut_ekranu_2025-07-12_o_14.23.49-removebg-preview 2.png",
       "idiom" : "universal",
       "scale" : "3x"
     }

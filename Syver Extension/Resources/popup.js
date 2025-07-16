@@ -166,7 +166,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     await refreshApiKeyStatus();
     
-    // Wysyłanie zapytania na serwer Vapor
+    // Streszczanie zawartości strony
     const sendUrlBtn = document.getElementById("sendUrlBtn");
     const serverResponseDiv = document.getElementById("serverResponse");
     
@@ -186,50 +186,68 @@ document.addEventListener("DOMContentLoaded", async () => {
         serverResponseDiv.textContent = "Summarizing page...";
         
         try {
-            // Pobieramy aktywną kartę
+            // Pobieramy aktywną kartę, URL oraz język użytkownika
             const [currentTab] = await browser.tabs.query({ active: true, currentWindow: true });
-            
-            // Wyciągamy URL oraz język użytkownika
             const pageUrl = currentTab.url;
             const userLang = navigator.language || navigator.userLanguage;
             
+            // Wydobywamy zawartość strony
+            const response = await browser.tabs.sendMessage(currentTab.id, { type: "EXTRACT_PAGE_TEXT" });
+            const textContent = response?.finalText;
+            if (!textContent) {
+                throw new Error("Could not extract content");
+            }
             
-            // Wysyłka do background.js
-            const handlerResponse = await browser.runtime.sendMessage({
-                action: "PARSE_AND_SUMMARIZE",
-                data: {
-                    url: pageUrl,
-                    apiKey: apiKey,
-                    lang: userLang
-                }
+            // Budujemy prompt do modelu
+            const prompt = `The user language code is '${userLang}'. Summarize the following article in this language in 3–5 sentences:\n${textContent}`;
+            
+            // Pobieramy preferowany model
+            const settings = await fetchSettingsFromBackground();
+            const selectedModel = settings.aiSummarizationModel || "deepseek/deepseek-chat-v3-0324:free";
+
+            const completion = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${apiKey}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    model: selectedModel,
+                    max_tokens: 2000,
+                    messages: [
+                        { role: "system", content: "You are a helpful AI for summarizing articles in the language requested by the user" },
+                        { role: "user", content: prompt }
+                    ]
+                })
             });
             
-            const summaryText = handlerResponse?.summary || "OpenRouterAPIError";
+            const result = await completion.json();
+            let summary;
             
-            // Sprawdzamy, czy odpowiedź zawiera typowy komunikat błędu związany z nieprawidłowym API key
-            if (summaryText.includes("NoAuthCredentialsFound")) {
+            if (result?.choices?.[0]?.message?.content) {
+                summary = result.choices[0].message.content.trim();
+            } else if (result?.error?.message) {
+                summary = `OpenRouterError: ${result.error.message}`;
                 invalidKeyWarning.style.backgroundColor = "";
-                invalidKeyWarning.textContent = "Invalid API key. Please provide a correct key. You can find a guide on how to do this in the hosting application.";
+                invalidKeyWarning.textContent = summary;
                 invalidKeyWarning.style.display = "block";
                 serverResponseDiv.textContent = "";
                 return;
-            }
-            
-            // Sprawdzamy, czy odpowiedź zawiera błąd serwera OpenRouter
-            if (summaryText.includes("OpenRouterAPIError")) {
+            } else {
+                summary = "OpenRouterError: Unrecognized response format";
                 invalidKeyWarning.style.backgroundColor = "red";
-                invalidKeyWarning.textContent = summaryText;
+                invalidKeyWarning.textContent = summary;
                 invalidKeyWarning.style.display = "block";
                 serverResponseDiv.textContent = "";
                 return;
             }
             
             // Wyświetlamy w popupie
-            serverResponseDiv.textContent = summaryText;
+            serverResponseDiv.textContent = summary;
             
             const summaryData = {
                 url: pageUrl,
-                summary: summaryText
+                summary: summary
             };
             
             // Powiadamiamy background.js, że trzeba zapisać te dane

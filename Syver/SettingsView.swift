@@ -280,7 +280,7 @@ struct SettingsView: View {
                             .foregroundColor(.white)
                             .font(.title2)
                             .bold()
-                        Link("Contact us at support@syver.app", destination: URL(string: "mailto:support@syver.app")!)
+                        Link("Contact us at syver.apps@gmail.com", destination: URL(string: "mailto:syver.apps@gmail.com")!)
                             .foregroundColor(.white)
                             .multilineTextAlignment(.center)
                             .padding()

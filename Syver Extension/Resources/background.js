@@ -153,37 +153,4 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
         return true;
     }
-    
-    if (message.action === "PARSE_AND_SUMMARIZE") {
-        // Zwróć nową Promise, aby await w popup.js poczekał na jej rozwiązanie
-        return new Promise((resolve, reject) => {
-            browser.runtime.sendNativeMessage(
-                "com.drab.syver.Extension",
-                {
-                    parseAndSummarize: {
-                        url: message.data.url,
-                        html: message.data.html,
-                        apiKey: message.data.apiKey,
-                        lang: message.data.lang
-                    }
-                },
-                (responseFromNative) => {
-                    // Sprawdzamy czy przeglądarka nie zgłosiła błędu (np. błąd komunikacji z natywną aplikacją)
-                    if (browser.runtime.lastError) {
-                        console.error("Native communication error:", browser.runtime.lastError.message);
-                        return reject(new Error(browser.runtime.lastError.message));
-                    }
-
-                    const summaryText =
-                        responseFromNative?.summary ??
-                        responseFromNative?.message?.summary ??
-                        responseFromNative?.["NSExtensionJavaScriptFinalizeArgumentKey"]?.summary ??
-                        null;
-
-                    // Rozwiąż Promise, przekazując ostateczny wynik do popup.js
-                    resolve({ summary: summaryText });
-                }
-            );
-        });
-    }
 });

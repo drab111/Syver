@@ -109,10 +109,10 @@ class AutoCookies {
             const textContent = (el.textContent || "").toLowerCase().trim();
             const ariaLabel = (el.getAttribute("aria-label") || "").toLowerCase().trim();
 
-            // Sprawdzamy, czy element jest wewnątrz "cookie banner" (maks. 3 rodziców w górę)
+            // Sprawdzamy, czy element jest wewnątrz "cookie banner" (maks. 5 rodziców w górę)
             let temp = el;
             let isCookieBanner = false;
-            for (let i = 0; i < 3 && temp; i++) {
+            for (let i = 0; i < 5 && temp; i++) {
                 const combinedParentText = (temp.textContent || "").toLowerCase();
                 if (this.COOKIE_BANNERS.some(banner => combinedParentText.includes(banner))) {
                     isCookieBanner = true;
@@ -220,11 +220,36 @@ class Content {
             }
         });
 
-        // Nasłuch na komunikat o pobranie zawartości strony - na przypadek zmiany architektury
+        // Nasłuch na komunikat o pobranie zawartości strony
         browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
             if (request.type === "GET_PAGE_CONTENT") {
                 const text = document.body.innerText || "";
                 sendResponse({ text });
+                return true;
+            }
+            
+            if (request.type === "EXTRACT_PAGE_TEXT") {
+                const selectors = ["article", "main", ".content", ".post", "#main", "body"];
+                let collectedText = [];
+
+                for (const selector of selectors) {
+                    const elements = document.querySelectorAll(selector);
+                    elements.forEach(el => {
+                        const text = el.innerText?.trim();
+                        if (text && text.length > 200) {
+                            collectedText.push(text);
+                        }
+                    });
+                }
+
+                let textContent = collectedText.join("\n\n").trim();
+
+                if (!textContent) {
+                    textContent = document.body?.innerText?.trim() || "**[No content found]**";
+                }
+
+                const finalText = textContent.slice(0, 20000);
+                sendResponse({ finalText });
                 return true;
             }
         });

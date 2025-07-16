@@ -103,7 +103,7 @@ struct APIKeySetupView: View {
                     bulletItem(number: "1", text: "Open the **Safari extension popup** and paste your API key into the input field.")
                     bulletItem(number: "2", text: "Tap **Save** to store your key for use in webpage summarization.")
                     
-                    Image("autoscrollPic")
+                    Image("popupPic")
                         .resizable()
                         .scaledToFit()
                         .cornerRadius(12)

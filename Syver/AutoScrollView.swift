@@ -100,7 +100,7 @@ struct AutoScrollView: View {
                 // Zawartość w kartowym stylu
                 VStack(alignment: .leading, spacing: 16) {
                     //bulletItem(number: "1", text: "Open the Safari extension popup and select **Start Scrolling** or")
-                    bulletItem(number: "1", text: "Swipe **from the bottom edge** of the screen in Safari. This gesture instantly activates Auto Scroll.")
+                    bulletItem(number: "", text: "Do a **quick upward swipe** on the area highlighted in blue in the image below. This gesture instantly activates Auto Scroll.")
                     
                     Image("autoscrollPic")
                         .resizable()
@@ -117,7 +117,7 @@ struct AutoScrollView: View {
     @ViewBuilder
     func bulletItem(number: String, text: String) -> some View {
         HStack(alignment: .top, spacing: 8) {
-            Text("")
+            Text(number)
                 .font(.headline.bold())
                 .frame(width: 24, alignment: .leading)
                 .foregroundColor(.white)
