@@ -7,7 +7,7 @@ class AutoCookies {
             "nie akceptuj", "odrzuć wszystko", "odrzuć wszystkie", "odmowa", "disagree", "deny", "block",
             "refuse", "not allow", "do not accept", "do not agree", "reject all", "essential cookies only",
             "odrzucam", "odrzucam wszystko", "odrzucić", "nie zezwalam", "blokuj", "nie akceptuję", "odrzucenie",
-            "odmowa", "zamknij", "essential cookies", "only essential cookies", "odrzucenie wszystkich",
+            "odmowa", "essential cookies", "only essential cookies", "odrzucenie wszystkich",
             "i decline", "i reject", "reject additional cookies", "reject cookies", "decline cookies", "no, thank you",
             "odrzuć opcjonalne pliki cookie", "odrzuć niewymagane", "odrzuć wszystkie poza niezbędnymi"
         ];
@@ -19,7 +19,7 @@ class AutoCookies {
             "zgadzam", "zaakceptuj wszystko", "akceptuj wszystkie", "zaakceptuj wszystkie", "wchodzę do serwisu",
             "accept all", "zezwól na wszystkie", "akceptuj wszystko", "zezwól na wszystko", "przejdź do serwisu",
             "i agree", "i accept", "accept additional cookies", "accept cookies", "zezwól na wszystkie lokalizacje",
-            "akceptuję i przechodzę do serwisu", "przejdź", "przechodzę do serwisu", "wchodzę", "zgoda", "zgodę",
+            "akceptuję i przechodzę do serwisu", "przechodzę do serwisu", "wchodzę", "zgoda", "zgodę",
             "potwierdzam wybrane", "potwierdzam wszystkie", "tak, zgadzam się", "continue"
         ];
 
@@ -217,6 +217,11 @@ class Content {
                 const text = document.body.innerText || "";
                 sendResponse({ text });
                 return true;
+            }
+            
+            // Zakończ działanie, jeśli jesteśmy w ramce
+            if (window.self !== window.top) {
+                return;
             }
             
             if (request.type === "EXTRACT_PAGE_TEXT") {

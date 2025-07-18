@@ -195,7 +195,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             const response = await browser.tabs.sendMessage(currentTab.id, { type: "EXTRACT_PAGE_TEXT" });
             const textContent = response?.finalText;
             if (!textContent) {
-                throw new Error("Could not extract content");
+                throw new Error("Could not connect to the page. Try reloading it.");
             }
             
             // Budujemy prompt do modelu
