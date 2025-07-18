@@ -163,9 +163,6 @@ struct SettingsView: View {
                     groupBoxWithBackground(title: "AI Summaries", symbol: "text.magnifyingglass") {
                         VStack(alignment: .leading, spacing: 8) {
                             // Jeśli iCloud jest niedostępny, toggle jest nieaktywny i pokazujemy komunikat
-                            /*Toggle("Enable Saving Summaries", isOn: $isAISummarizeEnabled)
-                                .foregroundColor(isAISummarizeEnabled ? .green : .red)
-                                .disabled(!iCloudAvailable)*/
                             NavigationLink(destination: AIInfoView()) {
                                 HStack {
                                     Text("Settings")

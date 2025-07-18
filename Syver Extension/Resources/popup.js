@@ -199,7 +199,10 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
             
             // Budujemy prompt do modelu
-            const prompt = `The user language code is '${userLang}'. Summarize the following article in this language in 3–5 sentences:\n${textContent}`;
+            const prompt = `The user language code is '${userLang}'.
+            The following is a raw text extracted from a web page, and it may contain unrelated items such as menus, footers, legal notes, or code snippets.
+            Ignore everything that is not part of the main article or core written content.
+            Summarize only the actual article in this language in 3–5 sentences:\n\n${textContent}`;
             
             // Pobieramy preferowany model
             const settings = await fetchSettingsFromBackground();

@@ -100,7 +100,7 @@ struct AutoScrollView: View {
                 // Zawartość w kartowym stylu
                 VStack(alignment: .leading, spacing: 16) {
                     //bulletItem(number: "1", text: "Open the Safari extension popup and select **Start Scrolling** or")
-                    bulletItem(number: "", text: "Do a **quick upward swipe** on the area highlighted in blue in the image below. This gesture instantly activates Auto Scroll.")
+                    bulletItem(number: "", text: "In Safari, **slowly swipe up a short distance** on the blue-highlighted area shown below. This will instantly activate Auto Scroll.")
                     
                     Image("autoscrollPic")
                         .resizable()

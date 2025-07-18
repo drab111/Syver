@@ -46,7 +46,7 @@ struct AIInfoView: View {
                     Text("""
                     AI Summaries give you quick overviews of webpages in your preferred language using AI models from OpenRouter.
 
-                    To use this feature, create your own API key and enter it in the Syver popup in Safari (see the button below for help). When a page is summarized, Syver sends the page URL and your key to OpenRouter, which returns a summary.
+                    To use this feature, create your own API key and enter it in the Syver popup in Safari (see the button below for help). When a page is summarized, Syver sends the content of the page along with your key to OpenRouter, which returns a summary.
 
                     If **“Saving Summaries”** is on, summaries are also saved in this app — stored securely in your iCloud, linked to your Apple ID.
                     """)

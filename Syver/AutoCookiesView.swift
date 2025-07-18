@@ -101,7 +101,7 @@ struct AutoCookiesView: View {
                         }
                     }
                 }
-                .navigationTitle("Auto Cookies")
+                .navigationTitle(" ")
             }
             
             SectionCard {

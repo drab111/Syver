@@ -109,10 +109,10 @@ class AutoCookies {
             const textContent = (el.textContent || "").toLowerCase().trim();
             const ariaLabel = (el.getAttribute("aria-label") || "").toLowerCase().trim();
 
-            // Sprawdzamy, czy element jest wewnątrz "cookie banner" (maks. 5 rodziców w górę)
+            // Sprawdzamy, czy element jest wewnątrz "cookie banner" (maks. 3 rodziców w górę)
             let temp = el;
             let isCookieBanner = false;
-            for (let i = 0; i < 5 && temp; i++) {
+            for (let i = 0; i < 3 && temp; i++) {
                 const combinedParentText = (temp.textContent || "").toLowerCase();
                 if (this.COOKIE_BANNERS.some(banner => combinedParentText.includes(banner))) {
                     isCookieBanner = true;
@@ -201,15 +201,6 @@ class Content {
         // Nasłuch komunikatów (zmiana włącz/wyłącz, zmiana prędkości) od background/popup
         browser.runtime.onMessage.addListener((message) => {
             switch (message.type) {
-                case "AUTO_SCROLL_ENABLED_CHANGED": {
-                    const isEnabled = message.payload;
-                    if (isEnabled) {
-                        this.autoScroller.start();
-                    } else {
-                        this.autoScroller.stop();
-                    }
-                    break;
-                }
                 case "SCROLL_SPEED_CHANGED": {
                     const newSpeed = message.payload;
                     this.autoScroller.setSpeed(newSpeed);
@@ -286,6 +277,10 @@ class Content {
                 touchDuration < maxDuration
             ) {
                 if (!this.autoScroller.isScrolling) {
+                    const hostSettings = await this.fetchCurrentSettingsFromHost();
+                    if (hostSettings?.scrollSpeed !== undefined) {
+                        this.autoScroller.setSpeed(hostSettings.scrollSpeed);
+                    }
                     this.autoScroller.start();
                     await browser.storage.local.set({ autoScrollEnabled: true });
                     console.log("[GestureTrigger] Auto-scroll triggered by swipe up");
