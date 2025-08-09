@@ -340,7 +340,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = "Syver Content Blocker/Syver Content Blocker.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 5;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Syver Content Blocker/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Syver Content Blocker";
@@ -366,7 +366,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = "Syver Content Blocker/Syver Content Blocker.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 5;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Syver Content Blocker/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Syver Content Blocker";
@@ -393,7 +393,7 @@
 				CODE_SIGN_ENTITLEMENTS = "Syver Extension/Syver Extension.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				COREML_CODEGEN_LANGUAGE = Swift;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 5;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Syver Extension/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Syver Extension";
@@ -424,7 +424,7 @@
 				CODE_SIGN_ENTITLEMENTS = "Syver Extension/Syver Extension.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				COREML_CODEGEN_LANGUAGE = Swift;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 5;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Syver Extension/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Syver Extension";
@@ -456,7 +456,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Syver/Syver.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 5;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Syver/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Syver;
@@ -493,7 +493,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Syver/Syver.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 5;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Syver/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Syver;

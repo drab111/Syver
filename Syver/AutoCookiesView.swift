@@ -5,13 +5,6 @@
 //  Created by Wiktor Drab on 12/07/2025.
 //
 
-//
-//  AutoCookiesView.swift
-//  Syver
-//
-//  Created by Wiktor Drab on 12/07/2025.
-//
-
 import SwiftUI
 
 enum CookieActionType: String, Codable, CaseIterable {
@@ -101,7 +94,6 @@ struct AutoCookiesView: View {
                         }
                     }
                 }
-                .navigationTitle(" ")
             }
             
             SectionCard {

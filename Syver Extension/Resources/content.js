@@ -213,15 +213,15 @@ class Content {
 
         // Nasłuch na komunikat o pobranie zawartości strony
         browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
+            // Zakończ działanie, jeśli jesteśmy w ramce
+            if (window.self !== window.top) {
+                return false;
+            }
+            
             if (request.type === "GET_PAGE_CONTENT") {
                 const text = document.body.innerText || "";
                 sendResponse({ text });
                 return true;
-            }
-            
-            // Zakończ działanie, jeśli jesteśmy w ramce
-            if (window.self !== window.top) {
-                return;
             }
             
             if (request.type === "EXTRACT_PAGE_TEXT") {
