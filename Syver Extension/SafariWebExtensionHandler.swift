@@ -41,6 +41,7 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         return models
     }()
     
+    // funkcja jest wywoływana automatycznie przez system, gdy rozszerzenie otrzymuje żądanie
     func beginRequest(with context: NSExtensionContext) {
         guard let request = context.inputItems.first as? NSExtensionItem else {
             context.completeRequest(returningItems: nil, completionHandler: nil)
@@ -78,7 +79,7 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
            action == "GET_CURRENT_SETTINGS"
         {
             let defaults = UserDefaults(suiteName: "group.com.drab.syver")
-            let selectedModel = defaults?.string(forKey: "aiSummarizationModel") ?? "deepseek/deepseek-chat-v3-0324:free"
+            let selectedModel = defaults?.string(forKey: "aiSummarizationModel") ?? "deepseek/deepseek-chat-v3.1:free"
             let adBlock = defaults?.bool(forKey: "adBlockEnabled") ?? false
             let autoCookies = defaults?.bool(forKey: "autoCookiesEnabled") ?? false
             let autoScroll = !(defaults?.bool(forKey: "autoScrollEnabled") ?? true)
@@ -100,18 +101,21 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
                 "aiSummarizationModel": selectedModel
             ]
             
+            // sprawdza czy system obsługuje nowsze API
             if #available(iOS 15.0, macOS 11.0, *) {
                 response.userInfo = [ SFExtensionMessageKey: responseMessage ]
             } else {
                 response.userInfo = [ "message": responseMessage ]
             }
             
+            // wywołujemy przeładowanie blokera treści Safari o podanym identyfikatorze
             SFContentBlockerManager.reloadContentBlocker(withIdentifier: "com.drab.syver.ContentBlocker") { error in
                 if let error = error {
                     os_log(.error, "Reload Content Blocker error: %@", error.localizedDescription)
                 }
             }
             
+            // informujemy system, że rozszerzenie zakończyło pracę i zwracamy odpowiedź
             context.completeRequest(returningItems: [response], completionHandler: nil)
             return
         }
@@ -216,7 +220,7 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
             CloudKitManager.shared.saveSummary(url: url, summary: summary, label: label) { _ in }
         }
         
-        // Odpowiedź
+        // Odpowiedź gdy nierozpoznano polecenia
         let responseMessage = [ "echo": "OK" ]
         if #available(iOS 15.0, macOS 11.0, *) {
             response.userInfo = [ SFExtensionMessageKey: responseMessage ]

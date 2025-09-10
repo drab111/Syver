@@ -312,7 +312,6 @@ struct SettingsView: View {
         CKContainer(identifier: "iCloud.com.drab.syver").accountStatus { status, error in
             DispatchQueue.main.async {
                 if let error = error {
-                    os_log(.error, "iCloud check error: %@", error.localizedDescription)
                     self.iCloudAvailable = false
                     return
                 }
@@ -353,7 +352,7 @@ struct SettingsView: View {
     private func reloadContentBlocker() {
         SFContentBlockerManager.reloadContentBlocker(withIdentifier: contentBlockerBundleIdentifier) { error in
             if let error = error {
-                os_log("Error reloading content blocker: %@", error.localizedDescription)
+                print("Error reloading content blocker: %@", error.localizedDescription)
             }
         }
     }

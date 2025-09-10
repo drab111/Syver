@@ -9,43 +9,20 @@ import SwiftUI
 import UIKit
 import AuthenticationServices
 
-class SceneDelegate: UIResponder, UIWindowSceneDelegate {
-
-    var window: UIWindow?
-    let summariesModel = AISummariesModel()
-    let userSession = UserSession()
+@main
+struct FlowtApp: App {
+    @StateObject private var userSession = UserSession()
+    @StateObject private var summariesModel = AISummariesModel()
     
-    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
-        // rootView decyduje, czy pokazać SignInView czy SettingsView
-        let rootView = RootView()
-            .environmentObject(userSession)
-            .environmentObject(summariesModel)
-        
-        guard let windowScene = (scene as? UIWindowScene) else { return }
-        self.window = UIWindow(windowScene: windowScene)
-        self.window?.rootViewController = UIHostingController(rootView: rootView)
-        self.window?.makeKeyAndVisible()
-    }
-    
-    func sceneDidBecomeActive(_ scene: UIScene) {
-        // Po aktywacji sprawdzamy, czy user wciąż jest autoryzowany
-        if let userID = userSession.userID {
-               ASAuthorizationAppleIDProvider().getCredentialState(forUserID: userID) { [weak self] (state, error) in
-                   DispatchQueue.main.async {
-                       switch state {
-                       case .authorized:
-                           break
-                       case .revoked, .notFound, .transferred:
-                           self?.userSession.signOut()
-                       default:
-                           break
-                       }
-                   }
-               }
-           }
-        
-        // Ładujemy ponownie listę streszczeń
-        summariesModel.loadFromiCloud()
+    var body: some Scene {
+        WindowGroup {
+            RootView()
+                .environmentObject(userSession)
+                .environmentObject(summariesModel)
+                .onAppear {
+                    summariesModel.loadFromiCloud()
+                }
+        }
     }
 }
 

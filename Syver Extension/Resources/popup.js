@@ -206,7 +206,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             
             // Pobieramy preferowany model
             const settings = await fetchSettingsFromBackground();
-            const selectedModel = settings.aiSummarizationModel || "deepseek/deepseek-chat-v3-0324:free";
+            const selectedModel = settings.aiSummarizationModel || "deepseek/deepseek-chat-v3.1:free";
 
             const completion = await fetch("https://openrouter.ai/api/v1/chat/completions", {
                 method: "POST",

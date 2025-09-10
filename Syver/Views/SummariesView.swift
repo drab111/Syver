@@ -48,9 +48,7 @@ struct SummariesView: View {
                         .listRowBackground(Color.clear)
                 } else {
                     ForEach(filteredSummaries) { item in
-                        NavigationLink(
-                            destination: SummaryDetailView(item: item, summariesModel: summariesModel)
-                        ) {
+                        NavigationLink(destination: SummaryDetailView(item: item, summariesModel: summariesModel)) {
                             HStack {
                                 Image(systemName: "link")
                                     .foregroundColor(.blue)

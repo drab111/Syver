@@ -11,7 +11,7 @@ struct AIAdvancedSettingsView: View {
     @AppStorage("aiSummarizationModel", store: UserDefaults(suiteName: "group.com.drab.syver"))
     private var modelName: String = ""
 
-    private let defaultModel = "deepseek/deepseek-chat-v3-0324:free"
+    private let defaultModel = "deepseek/deepseek-chat-v3.1:free"
     
     @FocusState private var isTextFieldFocused: Bool
     @State private var tempModelName: String = ""
