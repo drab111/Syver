@@ -21,12 +21,7 @@ class AISummariesModel: ObservableObject {
                     let summary = record["summary"] as? String ?? "No summary"
                     let label = record["label"] as? String ?? "No label"
                     
-                    return AISummaryItem(
-                        url: url,
-                        summary: summary,
-                        label: label,
-                        recordID: record.recordID
-                    )
+                    return AISummaryItem(url: url, summary: summary, label: label, recordID: record.recordID)
                 }
                 self?.aiSummaries = items
                 completion(nil)
@@ -63,8 +58,7 @@ class AISummariesModel: ObservableObject {
     
     func update(item: AISummaryItem, newSummary: String, newLabel: String, completion: @escaping (Error?) -> Void) {
         guard let recordID = item.recordID else {
-            let err = NSError(domain: "AISummariesModel", code: 0, userInfo: [NSLocalizedDescriptionKey: "RecordID is nil."])
-            completion(err)
+            completion(nil)
             return
         }
 

@@ -48,14 +48,6 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
             return
         }
         
-        // Odczytujemy profil (nie zawsze potrzebne)
-        let profile: UUID?
-        if #available(iOS 17.0, macOS 14.0, *) {
-            profile = request.userInfo?[SFExtensionProfileKey] as? UUID
-        } else {
-            profile = request.userInfo?["profile"] as? UUID
-        }
-        
         // Odczytujemy główny "message" wysłany przez background.js
         let message: Any?
         if #available(iOS 15.0, macOS 11.0, *) {
@@ -63,13 +55,6 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         } else {
             message = request.userInfo?["message"]
         }
-        
-        os_log(
-            .default,
-            "Received message from browser.runtime.sendNativeMessage: %@ (profile: %@)",
-            String(describing: message),
-            profile?.uuidString ?? "none"
-        )
         
         let response = NSExtensionItem()
         
