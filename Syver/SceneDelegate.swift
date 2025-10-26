@@ -9,6 +9,7 @@ import SwiftUI
 import UIKit
 import AuthenticationServices
 
+
 @main
 struct FlowtApp: App {
     @StateObject private var userSession = UserSession()
@@ -25,6 +26,7 @@ struct FlowtApp: App {
         }
     }
 }
+
 
 struct RootView: View {
     @EnvironmentObject var userSession: UserSession
