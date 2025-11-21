@@ -8,10 +8,10 @@
 import SwiftUI
 import UIKit
 import AuthenticationServices
-
+/*
 
 @main
-struct FlowtApp: App {
+struct SyverApp: App {
     @StateObject private var userSession = UserSession()
     @StateObject private var summariesModel = AISummariesModel()
     
@@ -41,4 +41,4 @@ struct RootView: View {
             }
         }
     }
-}
+}*/
