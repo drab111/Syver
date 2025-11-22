@@ -5,6 +5,7 @@
 //  Created by Wiktor Drab on 20/11/2025.
 //
 
+import SwiftData
 import SwiftUI
 
 @main
@@ -14,6 +15,7 @@ struct SyverApp: App {
     var body: some Scene {
         WindowGroup {
             RootView(coordinator: coordinator)
+                .modelContainer(for: [AIModel.self, AIModelCache.self, Summary.self])
                 //.environmentObject(coordinator) // ewentualnie na potem aby mieć coordinator globalnie
         }
     }

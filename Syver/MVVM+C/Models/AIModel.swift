@@ -10,14 +10,14 @@ import SwiftData
 
 @Model
 class AIModel {
-    @Attribute(.unique) var id: String
-    var slug: String?
-    var name: String
-    var details: String?         // description
-    var contextLength: Int?
-    var pricingJSON: String?     // pricing serialized as JSON string
+    var id: String = UUID().uuidString
+    var slug: String? = nil
+    var name: String = ""
+    var details: String? = nil       // description
+    var contextLength: Int? = nil
+    var pricingJSON: String? = nil     // pricing serialized as JSON string
 
-    init(id: String, slug: String? = nil, name: String, details: String? = nil, contextLength: Int? = nil, pricing: [String: String]? = nil) {
+    init(id: String = UUID().uuidString, slug: String? = nil, name: String = "", details: String? = nil, contextLength: Int? = nil, pricing: [String: String]? = nil) {
         self.id = id
         self.slug = slug
         self.name = name

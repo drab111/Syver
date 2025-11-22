@@ -10,7 +10,7 @@ import SwiftData
 
 @Model
 class AIModelCache {
-    var lastFetchedAt: Date?
+    var lastFetchedAt: Date? = nil
     var ttlHours: Int = 24
 
     init(lastFetchedAt: Date? = nil, ttlHours: Int = 24) {
