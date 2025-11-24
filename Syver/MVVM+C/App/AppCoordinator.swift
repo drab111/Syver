@@ -85,7 +85,7 @@ final class AppCoordinator: ObservableObject, AppCoordinating {
     }
     
     func makeHomeView() -> some View {
-        return HomeView(viewModel: homeVM)
+        return HomeView(viewModel: self.homeVM) // dlaczego self?
     }
     
     func makeSetupView() -> some View {
