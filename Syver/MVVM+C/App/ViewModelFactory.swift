@@ -16,7 +16,7 @@ final class ViewModelFactory {
     
     @MainActor
     func makeHomeViewModel(coordinator: AppCoordinating) -> HomeViewModel {
-        HomeViewModel(coordinator: coordinator/*, summariesService: services.summariesService*/)
+        HomeViewModel(coordinator: coordinator/*, summariesService: services.summariesService*/, modelsFetcher: { return 0 })
     }
     
     @MainActor
