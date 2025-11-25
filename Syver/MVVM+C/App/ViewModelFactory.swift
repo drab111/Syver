@@ -6,21 +6,26 @@
 //
 
 import Foundation
+import SwiftData
 
+@MainActor
 final class ViewModelFactory {
-    /*let service: ServiceProtocol
-
-    init(service: ServiceProtocol) {
-        self.service = service
-    }*/
+    private let modelContext: ModelContext
+    private let dataStoreService: DataStoreServiceProtocol
+    private let aiModelService: AIModelServiceProtocol
     
-    @MainActor
-    func makeHomeViewModel(coordinator: AppCoordinating) -> HomeViewModel {
-        HomeViewModel(coordinator: coordinator/*, summariesService: services.summariesService*/, modelsFetcher: { return 0 })
+    init(modelContext: ModelContext) {
+        self.modelContext = modelContext
+        self.dataStoreService = DataStoreService(context: modelContext)
+        let apiClient = APIClient()
+        self.aiModelService = AIModelService(apiClient: apiClient)
     }
     
-    @MainActor
+    func makeHomeViewModel(coordinator: AppCoordinating) -> HomeViewModel {
+        HomeViewModel(coordinator: coordinator, dataStoreService: dataStoreService, aiModelService: aiModelService)
+    }
+    
     func makeSetupViewModel(coordinator: AppCoordinating) -> SetupViewModel {
-        SetupViewModel(coordinator: coordinator/*, summariesService: services.summariesService*/)
+        SetupViewModel(coordinator: coordinator)
     }
 }

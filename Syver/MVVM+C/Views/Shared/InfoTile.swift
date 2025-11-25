@@ -10,7 +10,6 @@ import SwiftUI
 struct InfoTile: View {
     let title: String
     let subtitle: String?
-    let height: CGFloat
     let isDark: Bool
     var action: (() -> Void)? = nil
     
@@ -36,7 +35,7 @@ struct InfoTile: View {
                 
                 Spacer()
             }
-            .frame(height: height)
+            .frame(height: 60)
             .padding(12)
             .background(backgroundStyle)
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))

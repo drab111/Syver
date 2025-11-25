@@ -20,7 +20,7 @@ struct DetailCard: View {
                 Image(systemName: system)
                     .font(.title2)
                     .frame(width: 44, height: 44)
-                    .background(RoundedRectangle(cornerRadius: 10).fill(Color.white.opacity(0.03)))
+                    .background(RoundedRectangle(cornerRadius: 10).fill(isDark ? Color.white.opacity(0.03) : Color.white.opacity(0.15)))
                     .foregroundColor(isDark ? Color(white: 0.7) : Color(white: 0.35))
                 VStack(alignment: .leading, spacing: 6) {
                     Text(title)
