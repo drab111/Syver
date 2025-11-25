@@ -29,20 +29,16 @@ final class AppCoordinator: ObservableObject, AppCoordinating {
     private var childCoordinators: [Weak] = []
     
     // MARK: - ViewModels
-    private let vmFactory: ViewModelFactory
+    private var homeVM: HomeViewModel?
+    private var setupVM: SetupViewModel?
+    private var vmFactory: ViewModelFactory?
     
-    private lazy var homeVM: HomeViewModel = {
-        ViewModelFactory().makeHomeViewModel(coordinator: self)
-    }()
-    
-    private lazy var setupVM: SetupViewModel = {
-        ViewModelFactory().makeSetupViewModel(coordinator: self)
-    }()
-    
-    // MARK: - Init
-    
-    init(vmFactory: ViewModelFactory = ViewModelFactory()) {
+    // MARK: - Init (RootView convey factory with context)
+    func configure(vmFactory: ViewModelFactory) {
+        guard self.vmFactory == nil else { return }
         self.vmFactory = vmFactory
+        self.homeVM = vmFactory.makeHomeViewModel(coordinator: self)
+        self.setupVM = vmFactory.makeSetupViewModel(coordinator: self)
         start()
     }
     
@@ -57,7 +53,7 @@ final class AppCoordinator: ObservableObject, AppCoordinating {
         childCoordinators.removeAll { $0.value == nil }
     }
     
-    // MARK: - AppCoordinating
+    // MARK: - Coordinating
     
     func start() {
         path = NavigationPath()
@@ -84,12 +80,18 @@ final class AppCoordinator: ObservableObject, AppCoordinating {
         activeSheet = nil
     }
     
+    @ViewBuilder
     func makeHomeView() -> some View {
-        return HomeView(viewModel: self.homeVM) // dlaczego self?
+        if let homeVM = homeVM {
+            HomeView(homeVM: homeVM)
+        } else { ProgressView() }
     }
     
+    @ViewBuilder
     func makeSetupView() -> some View {
-        return SetupView(viewModel: setupVM)
+        if let setupVM = setupVM {
+            SetupView(viewModel: setupVM)
+        } else { ProgressView() }
     }
     
     /*

@@ -19,7 +19,7 @@ protocol DataStoreServiceProtocol {
 
     // AIModel caching
     func fetchAllModels() async throws -> [AIModel]
-    func replaceAllModels(_ dtos: [AIModelDTO]) async throws
+    func replaceAllModels(_ dtos: [AIModelDTO]) async throws -> [AIModel]
     func updateModelCacheFetchedAt(_ date: Date) async throws
     func getModelCache() async throws -> AIModelCache?
 }
@@ -75,7 +75,7 @@ final class DataStoreService: DataStoreServiceProtocol {
         return try context.fetch(req)
     }
     
-    func replaceAllModels(_ dtos: [AIModelDTO]) async throws {
+    func replaceAllModels(_ dtos: [AIModelDTO]) async throws -> [AIModel] {
         // Strategy: delete all current AIModel objects and insert fresh ones
         let existing = try await fetchAllModels()
         for e in existing { context.delete(e) }
@@ -87,6 +87,8 @@ final class DataStoreService: DataStoreServiceProtocol {
         
         // update cache metadata
         try await updateModelCacheFetchedAt(Date())
+        
+        return try await fetchAllModels()
     }
     
     func updateModelCacheFetchedAt(_ date: Date) async throws {

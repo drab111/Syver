@@ -6,17 +6,18 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct HomeView: View {
-    @StateObject var viewModel: HomeViewModel
+    @ObservedObject var homeVM: HomeViewModel
     @Environment(\.colorScheme) private var colorScheme
     private var isDark: Bool { colorScheme == .dark }
-
+    
     var body: some View {
         ZStack {
             BackgroundView()
                 .ignoresSafeArea()
-
+            
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 20) {
                     header
@@ -30,22 +31,15 @@ struct HomeView: View {
                 .padding(.bottom, 40)
             }
         }
-        .onAppear { viewModel.start() }
-        .sheet(item: $viewModel.presentedSheet) { sheet in
-            // placeholder dla przyszłych sheetów - być może będzie niepotrzebne
-            switch sheet {
-            default: EmptyView()
-            }
-        }
+        .alert("Error", isPresented: Binding<Bool>(
+            get: { homeVM.toastError != nil },
+            set: { newValue in if !newValue { homeVM.toastError = nil } }
+        ), actions: { Button("OK", role: .cancel) { homeVM.toastError = nil }
+        }, message: { Text(homeVM.toastError ?? "An unknown error occurred.") }
+        )
+        .task { await homeVM.loadModels() }
     }
-
-    // Reusable background used in header action buttons
-    @ViewBuilder
-    private var materialBackground: some View {
-        RoundedRectangle(cornerRadius: 10)
-            .fill(isDark ? .ultraThinMaterial : .ultraThickMaterial)
-    }
-
+    
     // MARK: - Header
     private var header: some View {
         HStack(alignment: .center) {
@@ -58,9 +52,9 @@ struct HomeView: View {
                     .font(.subheadline)
                     .foregroundColor(isDark ? .gray : Color(white: 0.35))
             }
-
+            
             Spacer()
-
+            
             HStack(spacing: 12) {
                 // quick actions
                 ShareLink(
@@ -70,37 +64,35 @@ struct HomeView: View {
                     preview: { (_: URL) in
                         SharePreview("Syver", image: Image("SyverLogoBlack"))
                     }
-                ) {
-                    Image(systemName: "square.and.arrow.up")
-                        .font(.title2)
-                        .foregroundColor(isDark ? Color(white: 0.75) : .black)
-                        .frame(width: 54, height: 54)
-                        .background { materialBackground }
-                }
-
+                ) { headerIcon("square.and.arrow.up") }
+                
                 Button {
-                    viewModel.openAISettings()
-                } label: {
-                    Image(systemName: "info")
-                        .font(.title2)
-                        .foregroundColor(isDark ? Color(white: 0.75) : .black)
-                        .frame(width: 54, height: 54)
-                        .background { materialBackground }
-                }
-
+                    homeVM.openAISettings()
+                } label: { headerIcon("info") }
+                
                 Button {
-                    viewModel.openSetup()
-                } label: {
-                    Image(systemName: "gearshape")
-                        .font(.title2)
-                        .foregroundColor(isDark ? Color(white: 0.75) : .black)
-                        .frame(width: 54, height: 54)
-                        .background { materialBackground }
-                }
+                    homeVM.openSetup()
+                } label: { headerIcon("gearshape") }
             }
         }
     }
-
+    
+    // Header action buttons helper
+    private func headerIcon(_ name: String) -> some View {
+        Image(systemName: name)
+            .font(.title2)
+            .foregroundColor(isDark ? Color(white: 0.75) : .black)
+            .frame(width: 54, height: 54)
+            .background { materialBackground }
+    }
+    
+    // Reusable background used in header action buttons
+    @ViewBuilder
+    private var materialBackground: some View {
+        RoundedRectangle(cornerRadius: 10)
+            .fill(isDark ? .ultraThinMaterial : .ultraThickMaterial)
+    }
+    
     // MARK: - Quick info panel
     private var quickInfoPanel: some View {
         HStack(spacing: 12) {
@@ -119,7 +111,7 @@ struct HomeView: View {
         }
         .padding(.vertical, 6)
     }
-
+    
     // MARK: - Features horizontal cards
     private var featuresSection: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -142,44 +134,40 @@ struct HomeView: View {
         }
         .padding(.top, 8)
     }
-
+    
     // MARK: - OpenRouter section
     private var openRouterSection: some View {
-        VStack(spacing: 6) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Text("OpenRouter")
-                        .font(.title2.bold())
-                        .foregroundColor(isDark ? .white : .black)
-                    Spacer()
-                }
-                
-                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-                    InfoTile(title: "About", subtitle: "How it works", height: 60, isDark: isDark) {
-                        // action
-                    }
-                    InfoTile(title: "Visit Site", subtitle: "Open in browser", height: 60, isDark: isDark) {
-                        // open openrouter website
-                    }
-                    InfoTile(title: "Your Key", subtitle: "Manage API key", height: 60, isDark: isDark) {
-                        // action
-                    }
-                    InfoTile(title: "Your Model", subtitle: viewModel.selectedModelDisplay, height: 60, isDark: isDark) {
-                        // open model picker
-                        viewModel.openModelPicker()
-                    }
-                }
-                .padding(.vertical, 6)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("OpenRouter")
+                    .font(.title2.bold())
+                    .foregroundColor(isDark ? .white : .black)
+                Spacer()
             }
-            .padding(.top, 8)
             
-            Divider()
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+                InfoTile(title: "About", subtitle: "How it works", isDark: isDark) {
+                    // action
+                }
+                InfoTile(title: "Visit Site", subtitle: "Open in browser", isDark: isDark) {
+                    // open openrouter website
+                }
+                InfoTile(title: "Your Key", subtitle: "Manage API key", isDark: isDark) {
+                    // action
+                }
+                InfoTile(title: "Your Model", subtitle: homeVM.selectedModelDisplay, isDark: isDark) {
+                    // open model picker
+                    //homeVM.openModelPicker()
+                }
+            }
             
-            // Summaries CTA
-            FeatureCard(title: "AI Summaries", subtitle: "Save & sync to iCloud", icon: "text.magnifyingglass", isDark: isDark)
+            DetailCard(title: "AI Summaries", subtitle: "Open saved content", system: "text.magnifyingglass", isDark: isDark) {
+                // placeholder
+            }
         }
+        .padding(.top, 8)
     }
-
+    
     // MARK: - Models lazy horizontal strip with refresh button
     private var modelsStrip: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -188,56 +176,140 @@ struct HomeView: View {
                     .font(.headline)
                     .foregroundColor(isDark ? .white : .black)
                 Spacer()
-                // discreet refresh button
+                // refresh button
                 Button {
-                    viewModel.refreshModels(force: true)
-                } label: { Image(systemName: "arrow.clockwise") }
+                    Task { await homeVM.refreshModels() }
+                } label: {
+                    Image(systemName: "arrow.clockwise")
+                        .rotationEffect(.degrees(homeVM.isLoading ? 360 : 0))
+                        .animation(homeVM.isLoading ? .linear(duration: 1).repeatForever(autoreverses: false) : .default, value: homeVM.isLoading)
+                }
                 .buttonStyle(.borderless)
                 .foregroundColor(isDark ? .gray : .black)
+                .disabled(homeVM.isLoading) // prevent spamming
             }
             
-            if viewModel.isLoading {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(isDark ? Color.black.opacity(0.2) : Color.black.opacity(0.06))
-                    .frame(height: 65)
-                    .overlay(
-                        ProgressView()
-                            .progressViewStyle(CircularProgressViewStyle(tint: isDark ? .white : .black))
-                    )
-                    .padding(.vertical, 6)
-                    .frame(maxWidth: .infinity, alignment: .center)
-            } else {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 10) {
-                        ForEach(viewModel.modelsPreview, id: \.id) { model in
-                            ModelChip(modelName: model.name, isDark: isDark) {
-                                // select model
-                                viewModel.selectModel(id: model.id)
-                            }
+            // state content
+            contentForModelsState
+                .frame(minHeight: 65)
+                .animation(.easeInOut, value: homeVM.modelsState)
+        }
+    }
+    
+    @ViewBuilder
+    private var contentForModelsState: some View {
+        if !homeVM.models.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(homeVM.models, id: \.id) { model in
+                        ModelChip(modelName: model.name, isDark: isDark) {
+                            // homeVM.selectModel(id: model.id)
                         }
                     }
-                    .padding(.vertical, 6)
                 }
+                .padding(.vertical, 6)
+                .opacity(homeVM.isLoading ? 0.6 : 1.0)
+            }
+        } else {
+            switch homeVM.modelsState {
+            case .idle:
+                loadingView
+            case .empty:
+                emptyStatePlaceholder()
+            case .error(let msg):
+                errorPlaceholder(msg: msg)
+            case .loaded:
+                EmptyView() // should be caught by !isEmpty check above
             }
         }
+    }
+    
+    // Subviews for states
+    private var loadingView: some View {
+        RoundedRectangle(cornerRadius: 18)
+            .fill(isDark ? Color.black.opacity(0.2) : Color.black.opacity(0.06))
+            .overlay(
+                ProgressView()
+                    .progressViewStyle(CircularProgressViewStyle(tint: isDark ? .white : .black))
+            )
+            .padding(.vertical, 6)
+            .cornerRadius(18)
+    }
+    
+    private func emptyStatePlaceholder() -> some View {
+        HStack {
+            Image(systemName: "tray")
+            Text("No models found")
+        }
+        .font(.subheadline)
+        .foregroundColor(.white)
+        .frame(maxWidth: .infinity, alignment: .center)
+        .padding()
+        .background(isDark ? Color.black.opacity(0.2) : Color.black.opacity(0.06))
+        .cornerRadius(18)
+    }
+    
+    private func errorPlaceholder(msg: String) -> some View {
+        HStack {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundColor(.orange)
+            Text("Failed to load")
+        }
+        .font(.subheadline)
+        .frame(maxWidth: .infinity)
+        .padding()
+        .background(isDark ? Color.black.opacity(0.2) : Color.black.opacity(0.06))
+        .cornerRadius(18)
     }
 }
 
 // MARK: - Preview
+
+class MockAIModelService: AIModelServiceProtocol {
+    var baseURL: URL = URL(string: "https://mock.com")!
+    
+    func fetchModels(forceRefresh: Bool) async throws -> [AIModelDTO] {
+        // Simulate network delay
+        try? await Task.sleep(nanoseconds: 500_000_000)
+        return [
+            AIModelDTO(id: "m1", slug: nil, name: "GPT-5.1 Preview", description: "", context_length: nil, pricing: nil),
+            AIModelDTO(id: "m2", slug: nil, name: "Gemini 2.0 Flash", description: "", context_length: nil, pricing: nil),
+            AIModelDTO(id: "m3", slug: nil, name: "Claude 4 Opus", description: "", context_length: nil, pricing: nil)
+        ]
+    }
+}
+
+private struct HomeViewPreviewHost: View {
+    @StateObject private var coordinator = AppCoordinator()
+    private let vm: HomeViewModel
+
+    init() {
+        // 1. Setup DB
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        let container = try! ModelContainer(for: AIModel.self, AIModelCache.self, Summary.self, configurations: configuration)
+        let context = ModelContext(container)
+        let dsService = DataStoreService(context: context)
+        
+        // 2. Setup Mock Service
+        let mockService = MockAIModelService()
+        
+        // 3. Init VM
+        let vm = HomeViewModel(coordinator: AppCoordinator(), dataStoreService: dsService, aiModelService: mockService)
+        
+        // 4. Preload some dummy data into VM via logic (since we can't set properties directly)
+        // Note: In a real preview, we let .task load it, but for static preview we rely on MockService responding quickly.
+        
+        self.vm = vm
+    }
+
+    var body: some View {
+        HomeView(homeVM: vm)
+    }
+}
+
 struct HomeView_Previews: PreviewProvider {
     static var previews: some View {
-        let factory = ViewModelFactory()
-        let coordinator = AppCoordinator(vmFactory: factory)
-        var vm = factory.makeHomeViewModel(coordinator: coordinator)
-        vm.isLoading = false
-        // Inject sample data for preview
-        vm.modelsPreview = [
-            ModelPreview(id: "m1", name: "GPT-5.1", slug: "openai/gpt-5.1"),
-            ModelPreview(id: "m2", name: "Gemini 3 Pro", slug: "google/gemini-3-pro-preview"),
-            ModelPreview(id: "m3", name: "DeepSeek v1", slug: "deepseek-ai/ds-v1")
-        ]
-        vm.selectedModelDisplay = "GPT-5.1"
-        return HomeView(viewModel: vm)
+        HomeViewPreviewHost()
             .preferredColorScheme(.light)
     }
 }
