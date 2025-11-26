@@ -4,7 +4,7 @@
 //
 //  Created by Wiktor Drab on 15/07/2025.
 //
-
+/*
 import SwiftUI
 
 struct AIInfoView: View {
@@ -97,3 +97,4 @@ struct AIInfoView: View {
 #Preview {
     AIInfoView()
 }
+*/

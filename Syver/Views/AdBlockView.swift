@@ -4,7 +4,7 @@
 //
 //  Created by Wiktor Drab on 12/07/2025.
 //
-
+/*
 import SwiftUI
 import SafariServices
 
@@ -67,3 +67,4 @@ struct AdBlockView: View {
         .withGradientBackground()
     }
 }
+*/

@@ -1,0 +1,19 @@
+//
+//  ORAPIKeyView.swift
+//  Syver
+//
+//  Created by Wiktor Drab on 26/11/2025.
+//
+
+import SwiftUI
+
+struct ORAPIKeyView: View {
+    @ObservedObject var apiVM: ORAPIKeyViewModel
+    var body: some View {
+        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+    }
+}
+
+#Preview {
+    ORAPIKeyView(apiVM: ORAPIKeyViewModel(coordinator: AppCoordinator()))
+}

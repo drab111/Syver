@@ -4,7 +4,7 @@
 //
 //  Created by Wiktor Drab on 15/07/2025.
 //
-
+/*
 import SwiftUI
 
 struct AIAdvancedSettingsView: View {
@@ -115,3 +115,4 @@ If you enter a paid model, make sure your API key has access to it and sufficien
 #Preview {
     AIAdvancedSettingsView()
 }
+*/

@@ -5,12 +5,14 @@
 //  Created by Wiktor Drab on 20/11/2025.
 //
 
+import Foundation
+
 enum Sheet: Identifiable, Equatable {
-    case main
+    case safari(URL)
     
     var id: String {
         switch self {
-        case .main: return "main"
+        case .safari(let url): return url.absoluteString
         }
     }
 }

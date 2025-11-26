@@ -12,7 +12,6 @@ protocol AppCoordinating: AnyObject { /// AnyObject aby wymusić typ referencyjn
     func start()
     func push(_ route: Route)
     func presentSheet(_ sheet: Sheet)
-    func dismissSheet()
     func pop()
     func popToRoot()
 }
@@ -30,15 +29,40 @@ final class AppCoordinator: ObservableObject, AppCoordinating {
     
     // MARK: - ViewModels
     private var homeVM: HomeViewModel?
+    private var infoVM: InfoViewModel?
+    private var settingsVM: SettingsViewModel?
+    private var overviewVM: OverviewViewModel?
     private var setupVM: SetupViewModel?
+    private var autoscrollVM: AutoScrollViewModel?
+    private var blockerVM: ContentBlockerViewModel?
+    private var clickerVM: CookieClickerViewModel?
+    private var summariesVM: SummariesViewModel?
+    private var summaryVM: SummaryDetailViewModel?
+    private var aboutVM: ORAboutViewModel?
+    private var apiVM: ORAPIKeyViewModel?
+    private var modelVM: ORModelViewModel?
+    
     private var vmFactory: ViewModelFactory?
     
     // MARK: - Init (RootView convey factory with context)
     func configure(vmFactory: ViewModelFactory) {
         guard self.vmFactory == nil else { return }
+        
         self.vmFactory = vmFactory
         self.homeVM = vmFactory.makeHomeViewModel(coordinator: self)
+        self.infoVM = vmFactory.makeInfoViewModel(coordinator: self)
+        self.settingsVM = vmFactory.makeSettingsViewModel(coordinator: self)
+        self.overviewVM = vmFactory.makeOverviewViewModel(coordinator: self)
         self.setupVM = vmFactory.makeSetupViewModel(coordinator: self)
+        self.autoscrollVM = vmFactory.makeAutoScrollViewModel(coordinator: self)
+        self.blockerVM = vmFactory.makeContentBlockerViewModel(coordinator: self)
+        self.clickerVM = vmFactory.makeCookieClickerViewModel(coordinator: self)
+        self.summariesVM = vmFactory.makeSummariesViewModel(coordinator: self)
+        self.summaryVM = vmFactory.makeSummaryDetailViewModel(coordinator: self)
+        self.aboutVM = vmFactory.makeORAboutViewModel(coordinator: self)
+        self.apiVM = vmFactory.makeORAPIKeyViewModel(coordinator: self)
+        self.modelVM = vmFactory.makeORModelViewModel(coordinator: self)
+        
         start()
     }
     
@@ -55,43 +79,87 @@ final class AppCoordinator: ObservableObject, AppCoordinating {
     
     // MARK: - Coordinating
     
-    func start() {
-        path = NavigationPath()
-    }
+    func start() { path = NavigationPath() }
     
     // nawigacja deklaratywnie przez path
-    func push(_ route: Route) {
-        path.append(route)
-    }
+    func push(_ route: Route) { path.append(route) }
     
     func pop() {
         if !path.isEmpty { path.removeLast() }
     }
     
-    func popToRoot() {
-        path = NavigationPath()
-    }
+    func popToRoot() { path = NavigationPath() }
     
-    // prosty modal mechanizm (możesz użyć .sheet(isPresented:) w widoku)
-    func presentSheet(_ sheet: Sheet) {
-        activeSheet = sheet
-    }
-    func dismissSheet() {
-        activeSheet = nil
-    }
+    func presentSheet(_ sheet: Sheet) { activeSheet = sheet }
     
     @ViewBuilder
-    func makeHomeView() -> some View {
-        if let homeVM = homeVM {
-            HomeView(homeVM: homeVM)
-        } else { ProgressView() }
-    }
-    
-    @ViewBuilder
-    func makeSetupView() -> some View {
-        if let setupVM = setupVM {
-            SetupView(viewModel: setupVM)
-        } else { ProgressView() }
+    func makeView(_ route: Route) -> some View {
+        switch route {
+        case .home:
+            if let homeVM = homeVM {
+                HomeView(homeVM: homeVM)
+            } else { ProgressView() }
+            
+        case .info:
+            if let infoVM = infoVM {
+                InfoView(infoVM: infoVM)
+            } else { ProgressView() }
+            
+        case .settings:
+            if let settingsVM = settingsVM {
+                SettingsView(settingsVM: settingsVM)
+            } else { ProgressView() }
+            
+        case .overview:
+            if let overviewVM = overviewVM {
+                OverviewView(overviewVM: overviewVM)
+            } else { ProgressView() }
+            
+        case .setup:
+            if let setupVM = setupVM {
+                SetupView(setupVM: setupVM)
+            } else { ProgressView() }
+            
+        case .autoscroll:
+            if let autoscrollVM = autoscrollVM {
+                AutoScrollView(autoscrollVM: autoscrollVM)
+            } else { ProgressView() }
+            
+        case .blocker:
+            if let blockerVM = blockerVM {
+                ContentBlockerView(blockerVM: blockerVM)
+            } else { ProgressView() }
+            
+        case .clicker:
+            if let clickerVM = clickerVM {
+                CookieClickerView(clickerVM: clickerVM)
+            } else { ProgressView() }
+            
+        case .summaries:
+            if let summariesVM = summariesVM {
+                SummariesView(summariesVM: summariesVM)
+            } else { ProgressView() }
+            
+        case .summary:
+            if let summaryVM = summaryVM {
+                SummaryDetailView(summaryVM: summaryVM)
+            } else { ProgressView() }
+            
+        case .orabout:
+            if let aboutVM = aboutVM {
+                ORAboutView(aboutVM: aboutVM)
+            } else { ProgressView() }
+            
+        case .orapi:
+            if let apiVM = apiVM {
+                ORAPIKeyView(apiVM: apiVM)
+            } else { ProgressView() }
+            
+        case .ormodel:
+            if let modelVM = modelVM {
+                ORModelView(modelVM: modelVM)
+            } else { ProgressView() }
+        }
     }
     
     /*

@@ -10,6 +10,7 @@ import SwiftData
 
 struct HomeView: View {
     @ObservedObject var homeVM: HomeViewModel
+    @State private var rotation: Double = 0
     @Environment(\.colorScheme) private var colorScheme
     private var isDark: Bool { colorScheme == .dark }
     
@@ -32,10 +33,10 @@ struct HomeView: View {
             }
         }
         .alert("Error", isPresented: Binding<Bool>(
-            get: { homeVM.toastError != nil },
-            set: { newValue in if !newValue { homeVM.toastError = nil } }
-        ), actions: { Button("OK", role: .cancel) { homeVM.toastError = nil }
-        }, message: { Text(homeVM.toastError ?? "An unknown error occurred.") }
+            get: { homeVM.alertError != nil },
+            set: { newValue in if !newValue { homeVM.alertError = nil } }
+        ), actions: { Button("OK", role: .cancel) { homeVM.alertError = nil }
+        }, message: { Text(homeVM.alertError ?? "An unknown error occurred.") }
         )
         .task { await homeVM.loadModels() }
     }
@@ -62,16 +63,16 @@ struct HomeView: View {
                     subject: Text("Syver"),
                     message: Text("Syver — Safari extension that makes your browsing faster, cleaner, and smarter."),
                     preview: { (_: URL) in
-                        SharePreview("Syver", image: Image("SyverLogoBlack"))
+                        SharePreview("Syver", image: Image("LargeIcon"))
                     }
                 ) { headerIcon("square.and.arrow.up") }
                 
                 Button {
-                    homeVM.openAISettings()
+                    homeVM.openInfo()
                 } label: { headerIcon("info") }
                 
                 Button {
-                    homeVM.openSetup()
+                    homeVM.openSettings()
                 } label: { headerIcon("gearshape") }
             }
         }
@@ -97,15 +98,13 @@ struct HomeView: View {
     private var quickInfoPanel: some View {
         HStack(spacing: 12) {
             VStack(spacing: 12) {
-                DetailCard(title: "About Syver", subtitle: "What Syver does and why it helps you", system: "questionmark.circle.fill", isDark: isDark) {
+                DetailCard(title: "About Syver", subtitle: "What Syver does and why it helps you", system: "questionmark.circle.fill", isDark: isDark, destination: nil) {
                     // placeholder
                 }
-                DetailCard(title: "Enable in Safari", subtitle: "Open Safari settings & enable extension", system: "safari.fill", isDark: isDark) {
+                DetailCard(title: "Enable in Safari", subtitle: "Open Safari settings & enable extension", system: "safari.fill", isDark: isDark, destination: nil) {
                     // placeholder: open settings
                 }
-                DetailCard(title: "Support", subtitle: "Contact / Feedback", system: "envelope.circle.fill", isDark: isDark) {
-                    // placeholder: open mail or support sheet
-                }
+                DetailCard(title: "Support", subtitle: "Contact / Feedback", system: "envelope.circle.fill", isDark: isDark, destination: URL(string: "mailto:syver.apps@gmail.com")!, action: nil)
             }
             .frame(maxWidth: .infinity)
         }
@@ -150,7 +149,7 @@ struct HomeView: View {
                     // action
                 }
                 InfoTile(title: "Visit Site", subtitle: "Open in browser", isDark: isDark) {
-                    // open openrouter website
+                    homeVM.openOpenRouterPage()
                 }
                 InfoTile(title: "Your Key", subtitle: "Manage API key", isDark: isDark) {
                     // action
@@ -161,7 +160,7 @@ struct HomeView: View {
                 }
             }
             
-            DetailCard(title: "AI Summaries", subtitle: "Open saved content", system: "text.magnifyingglass", isDark: isDark) {
+            DetailCard(title: "AI Summaries", subtitle: "Open saved content", system: "text.magnifyingglass", isDark: isDark, destination: nil) {
                 // placeholder
             }
         }
@@ -178,11 +177,13 @@ struct HomeView: View {
                 Spacer()
                 // refresh button
                 Button {
-                    Task { await homeVM.refreshModels() }
+                    Task {
+                        withAnimation(.easeInOut(duration: 0.8)) { rotation += 360 }
+                        await homeVM.refreshModels()
+                    }
                 } label: {
                     Image(systemName: "arrow.clockwise")
-                        .rotationEffect(.degrees(homeVM.isLoading ? 360 : 0))
-                        .animation(homeVM.isLoading ? .linear(duration: 1).repeatForever(autoreverses: false) : .default, value: homeVM.isLoading)
+                        .rotationEffect(.degrees(rotation))
                 }
                 .buttonStyle(.borderless)
                 .foregroundColor(isDark ? .gray : .black)
