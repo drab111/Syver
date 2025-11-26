@@ -4,7 +4,7 @@
 //
 //  Created by Wiktor Drab on 31/03/2025.
 //
-
+/*
 import SwiftUI
 
 struct SummariesView: View {
@@ -91,3 +91,4 @@ struct SummariesView: View {
         return "\(host)/...\(lastPath.prefix(16))"
     }
 }
+*/

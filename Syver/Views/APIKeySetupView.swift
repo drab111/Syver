@@ -4,7 +4,7 @@
 //
 //  Created by Wiktor Drab on 15/07/2025.
 //
-
+/*
 import SwiftUI
 import SafariServices
 
@@ -131,3 +131,4 @@ struct APIKeySetupView: View {
 #Preview {
     APIKeySetupView()
 }
+*/

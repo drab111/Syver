@@ -95,7 +95,7 @@ final class DataStoreService: DataStoreServiceProtocol {
         if let cache = try await getModelCache() {
             cache.lastFetchedAt = date
         } else {
-            let newCache = AIModelCache(lastFetchedAt: date, ttlHours: 1)
+            let newCache = AIModelCache(lastFetchedAt: date, ttlHours: 6)
             newCache.lastFetchedAt = date
             context.insert(newCache)
         }

@@ -17,7 +17,6 @@ struct SyverApp: App {
         WindowGroup {
             RootView(coordinator: coordinator)
                 .modelContainer(for: [AIModel.self, AIModelCache.self, Summary.self])
-                //.environmentObject(coordinator) // ewentualnie na potem aby mieć coordinator globalnie
                 .preferredColorScheme(themeService.selectedScheme)
         }
     }

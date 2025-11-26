@@ -13,24 +13,20 @@ struct RootView: View {
 
     var body: some View {
         NavigationStack(path: $coordinator.path) {
-            coordinator.makeHomeView()
+            coordinator.makeView(.home)
                 .navigationDestination(for: Route.self) { route in
-                    switch route {
-                    case .setup:
-                        coordinator.makeSetupView()
-                    default: EmptyView()
-                    }
+                    coordinator.makeView(route)
                 }
         }
+        .sheet(item: $coordinator.activeSheet, content: { sheet in
+            switch sheet {
+            case .safari(let url):
+                SafariSheet(url: url)
+            }
+        })
         .task {
             let factory = ViewModelFactory(modelContext: modelContext)
             coordinator.configure(vmFactory: factory)
         }
-        // sheets (to na przyszlosc)
-        .sheet(item: $coordinator.activeSheet, content: { sheet in
-            switch sheet {
-                default: EmptyView()
-            }
-        })
     }
 }

@@ -4,7 +4,7 @@
 //
 //  Created by Wiktor Drab on 31/03/2025.
 //
-
+/*
 import SwiftUI
 
 struct SummaryDetailView: View {
@@ -191,3 +191,4 @@ struct SummaryDetailView: View {
         }
     }
 }
+*/

@@ -5,7 +5,7 @@
 //  Created by Wiktor Drab on 12/07/2025.
 //
 
-import SwiftUI
+/*import SwiftUI
 
 struct AutoScrollView: View {
     @AppStorage("autoScrollEnabled", store: UserDefaults(suiteName: "group.com.drab.syver"))
@@ -144,3 +144,4 @@ struct SectionCard<Content: View>: View {
 #Preview {
     AutoScrollView()
 }
+*/

@@ -12,8 +12,10 @@ final class HomeViewModel: ObservableObject {
     enum ModelsState: Equatable { case idle, loaded([AIModel]), empty, error(String) }
     @Published private(set) var modelsState: ModelsState = .idle
     @Published var isLoading: Bool = false
-    @Published var toastError: String? = nil
-    @Published var selectedModelDisplay: String = "—"
+    @Published var alertError: String? = nil
+    @AppStorage("selectedModel", store: UserDefaults(suiteName: "group.com.drab.syver")) // niewiadomo czy UI śledzi
+    var selectedModelDisplay: String = "—"
+    
     var models: [AIModel] { // computed property
         switch modelsState {
         case .loaded(let models): return models
@@ -31,6 +33,8 @@ final class HomeViewModel: ObservableObject {
         self.aiModelService = aiModelService
     }
     
+    // MARK: - AI Models
+    
     func loadModels() async {
         guard !isLoading else { return }
         isLoading = true
@@ -40,6 +44,9 @@ final class HomeViewModel: ObservableObject {
         if let localModels = try? await dataStoreService.fetchAllModels(), !localModels.isEmpty {
             let sorted = localModels.sorted(by: { $0.name < $1.name })
             modelsState = .loaded(sorted)
+            
+            // background fetching when data is outdated
+            await checkCacheTTL()
             return
         }
         
@@ -55,7 +62,7 @@ final class HomeViewModel: ObservableObject {
         await performRemoteFetch(force: true)
     }
     
-    private func performRemoteFetch(force: Bool) async {
+    private func performRemoteFetch(force: Bool, silently: Bool = false) async {
         do {
             let dtos = try await aiModelService.fetchModels(forceRefresh: force)
             let newModels = try await dataStoreService.replaceAllModels(dtos)
@@ -64,18 +71,37 @@ final class HomeViewModel: ObservableObject {
                 modelsState = .empty
             } else { modelsState = .loaded(sorted) }
         } catch {
+            guard !silently else { return }
             // keep existing data if available, show error as a toast
             // if no data exists, show error state
             if !models.isEmpty {
-                toastError = error.localizedDescription
+                alertError = error.localizedDescription
                 modelsState = .loaded(models)
             } else { modelsState = .error(error.localizedDescription) }
         }
     }
     
+    private func checkCacheTTL() async {
+        let cache = try? await dataStoreService.getModelCache()
+        let shouldRefresh = cache?.isExpired ?? true
+
+        if shouldRefresh {
+            await performRemoteFetch(force: true, silently: true)
+        }
+    }
     
     
     // MARK: - Navigation actions that forward to coordinator
+    func openInfo() { coordinator?.push(.info) }
+    func openSettings() { coordinator?.push(.settings) }
+    
+    
+    func openOpenRouterPage() {
+        guard let url = URL(string: "https://openrouter.ai") else { return }
+        coordinator?.presentSheet(.safari(url))
+    }
+    
+    
     func openSetup() { coordinator?.push(.setup) }
     func openSummaries() { coordinator?.push(.home) /* replace with proper route */ }
     func openAISettings() { /* coordinator?.push(.aiSettings) once implemented */ }
@@ -85,3 +111,4 @@ final class HomeViewModel: ObservableObject {
     
     func selectModel(id: String) {}
 }
+

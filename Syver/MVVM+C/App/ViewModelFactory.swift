@@ -25,7 +25,51 @@ final class ViewModelFactory {
         HomeViewModel(coordinator: coordinator, dataStoreService: dataStoreService, aiModelService: aiModelService)
     }
     
+    func makeInfoViewModel(coordinator: AppCoordinating) -> InfoViewModel {
+        InfoViewModel(coordinator: coordinator)
+    }
+    
+    func makeSettingsViewModel(coordinator: AppCoordinating) -> SettingsViewModel {
+        SettingsViewModel(coordinator: coordinator)
+    }
+    
+    func makeOverviewViewModel(coordinator: AppCoordinating) -> OverviewViewModel {
+        OverviewViewModel(coordinator: coordinator)
+    }
+    
     func makeSetupViewModel(coordinator: AppCoordinating) -> SetupViewModel {
         SetupViewModel(coordinator: coordinator)
+    }
+    
+    func makeAutoScrollViewModel(coordinator: AppCoordinating) -> AutoScrollViewModel {
+        AutoScrollViewModel(coordinator: coordinator)
+    }
+    
+    func makeContentBlockerViewModel(coordinator: AppCoordinating) -> ContentBlockerViewModel {
+        ContentBlockerViewModel(coordinator: coordinator)
+    }
+    
+    func makeCookieClickerViewModel(coordinator: AppCoordinating) -> CookieClickerViewModel {
+        CookieClickerViewModel(coordinator: coordinator)
+    }
+    
+    func makeSummariesViewModel(coordinator: AppCoordinating) -> SummariesViewModel {
+        SummariesViewModel(coordinator: coordinator)
+    }
+    
+    func makeSummaryDetailViewModel(coordinator: AppCoordinating) -> SummaryDetailViewModel {
+        SummaryDetailViewModel(coordinator: coordinator)
+    }
+    
+    func makeORAboutViewModel(coordinator: AppCoordinating) -> ORAboutViewModel {
+        ORAboutViewModel(coordinator: coordinator)
+    }
+    
+    func makeORAPIKeyViewModel(coordinator: AppCoordinating) -> ORAPIKeyViewModel {
+        ORAPIKeyViewModel(coordinator: coordinator)
+    }
+    
+    func makeORModelViewModel(coordinator: AppCoordinating) -> ORModelViewModel {
+        ORModelViewModel(coordinator: coordinator)
     }
 }

@@ -4,7 +4,7 @@
 //
 //  Created by Wiktor Drab on 11/03/2025.
 //
-
+/*
 import SwiftUI
 import SafariServices
 import os.log
@@ -363,3 +363,4 @@ struct SettingsView: View {
     SettingsView(summariesModel: summariesModel)
         .environmentObject(UserSession())
 }
+*/

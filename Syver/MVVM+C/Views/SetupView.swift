@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct SetupView: View {
-    @ObservedObject var viewModel: SetupViewModel
+    @ObservedObject var setupVM: SetupViewModel
     
     var body: some View {
         Text("SetupView")
@@ -16,5 +16,5 @@ struct SetupView: View {
 }
 
 #Preview {
-    SetupView(viewModel: SetupViewModel(coordinator: AppCoordinator()))
+    SetupView(setupVM: SetupViewModel(coordinator: AppCoordinator()))
 }
