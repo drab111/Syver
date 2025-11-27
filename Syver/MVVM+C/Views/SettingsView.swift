@@ -9,9 +9,108 @@ import SwiftUI
 
 struct SettingsView: View {
     @ObservedObject var settingsVM: SettingsViewModel
+    @Environment(\.colorScheme) private var colorScheme
+    private var isDark: Bool { colorScheme == .dark }
     
     var body: some View {
-        Text("Settings")
+        ZStack {
+            BackgroundView()
+                .ignoresSafeArea()
+            
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 24) {
+                    header
+                    appearanceSection
+                    featuresSection
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 20)
+                .padding(.bottom, 40)
+            }
+        }
+        .navigationBarHidden(true)
+    }
+    
+    // MARK: - Header
+    private var header: some View {
+        HStack {
+            BackButton(isDark: isDark, action: settingsVM.goBack)
+            
+            Text("Settings")
+                .font(.largeTitle)
+                .bold()
+                .foregroundColor(isDark ? .white : .black)
+                .padding(.leading, 8)
+            
+            Spacer()
+        }
+    }
+    
+    // MARK: - Appearance Section
+    private var appearanceSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            sectionTitle("Appearance")
+            
+            HStack(spacing: 12) {
+                OptionButton(title: "System", icon: "iphone", isSelected: settingsVM.selectedTheme == "system", isDark: isDark) { settingsVM.updateTheme("system")
+                }
+                
+                OptionButton(title: "Light", icon: "sun.max.fill", isSelected: settingsVM.selectedTheme == "light", isDark: isDark) { settingsVM.updateTheme("light")
+                }
+                
+                OptionButton(title: "Dark", icon: "moon.fill", isSelected: settingsVM.selectedTheme == "dark", isDark: isDark) { settingsVM.updateTheme("dark")
+                }
+            }
+        }
+    }
+    
+    // MARK: - Features Section
+    private var featuresSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            sectionTitle("Extension Features")
+            
+            VStack(spacing: 12) {
+                // Binding directly to VM properties which are @AppStorage
+                ToggleRow(
+                    title: "Auto Scroll",
+                    subtitle: "Enable hands-free scrolling",
+                    icon: "arrow.down.to.line.compact",
+                    isOn: $settingsVM.autoScrollEnabled,
+                    isDark: isDark
+                )
+                
+                ToggleRow(
+                    title: "Content Blocker",
+                    subtitle: "Block generic ads & trackers",
+                    icon: "nosign.app",
+                    isOn: $settingsVM.contentBlockerEnabled,
+                    isDark: isDark
+                )
+                
+                ToggleRow(
+                    title: "Cookie Clicker",
+                    subtitle: "Auto-accept or reject cookies",
+                    icon: "cursorarrow.click",
+                    isOn: $settingsVM.cookieClickerEnabled,
+                    isDark: isDark
+                )
+            }
+        }
+    }
+    
+    // MARK: - Helpers
+    
+    private func sectionTitle(_ text: String) -> some View {
+        Text(text)
+            .font(.headline)
+            .foregroundColor(isDark ? .white : .black)
+            .padding(.leading, 4)
+    }
+    
+    @ViewBuilder
+    private var materialBackground: some View {
+        RoundedRectangle(cornerRadius: 12)
+            .fill(isDark ? .ultraThinMaterial : .ultraThickMaterial)
     }
 }
 

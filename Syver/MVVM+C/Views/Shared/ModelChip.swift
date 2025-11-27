@@ -13,7 +13,7 @@ struct ModelChip: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        Button(action: { UIImpactFeedbackGenerator(style: .soft).impactOccurred(); action() }) {
             HStack(spacing: 8) {
                 Image(systemName: "atom")
                 Text(modelName)
