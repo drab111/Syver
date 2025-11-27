@@ -20,7 +20,7 @@ struct DetailCard: View {
             if let destination {
                 Link(destination: destination) { cardContent }
             } else if let action {
-                Button(action: action) { cardContent }
+                Button(action: { UIImpactFeedbackGenerator(style: .soft).impactOccurred(); action() }) { cardContent }
             }
         }
         .buttonStyle(.plain)

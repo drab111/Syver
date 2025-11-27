@@ -33,7 +33,7 @@ final class HomeViewModel: ObservableObject {
         self.aiModelService = aiModelService
     }
     
-    // MARK: - AI Models
+    // MARK: - AI models actions
     
     func loadModels() async {
         guard !isLoading else { return }
@@ -92,23 +92,21 @@ final class HomeViewModel: ObservableObject {
     
     
     // MARK: - Navigation actions that forward to coordinator
+    
     func openInfo() { coordinator?.push(.info) }
     func openSettings() { coordinator?.push(.settings) }
-    
+    func openOverview() { coordinator?.push(.overview) }
+    func openSetup() { coordinator?.push(.setup) }
+    func openAutoScroll() { coordinator?.push(.autoscroll) }
+    func openContentBlocker() { coordinator?.push(.blocker) }
+    func openCookieClicker() { coordinator?.push(.clicker) }
+    func openAISummaries() { coordinator?.push(.summaries) }
+    func openORAbout() { coordinator?.push(.orabout) }
+    func openORAPIKey() { coordinator?.push(.orapi) }
+    func openORModel() { coordinator?.push(.ormodel) }
     
     func openOpenRouterPage() {
         guard let url = URL(string: "https://openrouter.ai") else { return }
         coordinator?.presentSheet(.safari(url))
     }
-    
-    
-    func openSetup() { coordinator?.push(.setup) }
-    func openSummaries() { coordinator?.push(.home) /* replace with proper route */ }
-    func openAISettings() { /* coordinator?.push(.aiSettings) once implemented */ }
-    func startNewSummary() { /* show UI to start new summary */ }
-    func openSummaryDetail(_ id: UUID) { /* route to detail: coordinator?.push(.summaryDetail(id: id)) */ }
-    
-    
-    func selectModel(id: String) {}
 }
-

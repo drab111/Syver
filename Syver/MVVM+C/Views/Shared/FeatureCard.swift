@@ -15,7 +15,7 @@ struct FeatureCard: View {
     var action: (() -> Void)? = nil
     
     var body: some View {
-        Button(action: { action?() }) {
+        Button(action: { UIImpactFeedbackGenerator(style: .soft).impactOccurred(); action?() }) {
             HStack(spacing: 12) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)

@@ -35,7 +35,9 @@ struct HomeView: View {
         .alert("Error", isPresented: Binding<Bool>(
             get: { homeVM.alertError != nil },
             set: { newValue in if !newValue { homeVM.alertError = nil } }
-        ), actions: { Button("OK", role: .cancel) { homeVM.alertError = nil }
+        ), actions: { Button("OK", role: .cancel) {
+            UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+            homeVM.alertError = nil }
         }, message: { Text(homeVM.alertError ?? "An unknown error occurred.") }
         )
         .task { await homeVM.loadModels() }
@@ -68,30 +70,16 @@ struct HomeView: View {
                 ) { headerIcon("square.and.arrow.up") }
                 
                 Button {
+                    UIImpactFeedbackGenerator(style: .soft).impactOccurred()
                     homeVM.openInfo()
                 } label: { headerIcon("info") }
                 
                 Button {
+                    UIImpactFeedbackGenerator(style: .soft).impactOccurred()
                     homeVM.openSettings()
                 } label: { headerIcon("gearshape") }
             }
         }
-    }
-    
-    // Header action buttons helper
-    private func headerIcon(_ name: String) -> some View {
-        Image(systemName: name)
-            .font(.title2)
-            .foregroundColor(isDark ? Color(white: 0.75) : .black)
-            .frame(width: 54, height: 54)
-            .background { materialBackground }
-    }
-    
-    // Reusable background used in header action buttons
-    @ViewBuilder
-    private var materialBackground: some View {
-        RoundedRectangle(cornerRadius: 10)
-            .fill(isDark ? .ultraThinMaterial : .ultraThickMaterial)
     }
     
     // MARK: - Quick info panel
@@ -99,10 +87,10 @@ struct HomeView: View {
         HStack(spacing: 12) {
             VStack(spacing: 12) {
                 DetailCard(title: "About Syver", subtitle: "What Syver does and why it helps you", system: "questionmark.circle.fill", isDark: isDark, destination: nil) {
-                    // placeholder
+                    homeVM.openOverview()
                 }
                 DetailCard(title: "Enable in Safari", subtitle: "Open Safari settings & enable extension", system: "safari.fill", isDark: isDark, destination: nil) {
-                    // placeholder: open settings
+                    homeVM.openSetup()
                 }
                 DetailCard(title: "Support", subtitle: "Contact / Feedback", system: "envelope.circle.fill", isDark: isDark, destination: URL(string: "mailto:syver.apps@gmail.com")!, action: nil)
             }
@@ -123,10 +111,18 @@ struct HomeView: View {
             
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 14) {
-                    FeatureCard(title: "Auto Scroll", subtitle: "Hands-free reading", icon: "arrow.down.to.line.compact", isDark: isDark)
-                    FeatureCard(title: "Content Blocker", subtitle: "Block ads & trackers", icon: "nosign.app", isDark: isDark)
-                    FeatureCard(title: "Cookie Clicker", subtitle: "Skip cookie pop-ups", icon: "cursorarrow.click", isDark: isDark)
-                    FeatureCard(title: "AI Summaries", subtitle: "Save & sync to iCloud", icon: "text.magnifyingglass", isDark: isDark)
+                    FeatureCard(title: "Auto Scroll", subtitle: "Hands-free reading", icon: "arrow.down.to.line.compact", isDark: isDark) {
+                        homeVM.openAutoScroll()
+                    }
+                    FeatureCard(title: "Content Blocker", subtitle: "Block ads & trackers", icon: "nosign.app", isDark: isDark){
+                        homeVM.openContentBlocker()
+                    }
+                    FeatureCard(title: "Cookie Clicker", subtitle: "Skip cookie pop-ups", icon: "cursorarrow.click", isDark: isDark){
+                        homeVM.openCookieClicker()
+                    }
+                    FeatureCard(title: "AI Summaries", subtitle: "Save & sync to iCloud", icon: "text.magnifyingglass", isDark: isDark){
+                        homeVM.openAISummaries()
+                    }
                 }
                 .padding(.vertical, 6)
             }
@@ -146,22 +142,21 @@ struct HomeView: View {
             
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
                 InfoTile(title: "About", subtitle: "How it works", isDark: isDark) {
-                    // action
+                    homeVM.openORAbout()
                 }
                 InfoTile(title: "Visit Site", subtitle: "Open in browser", isDark: isDark) {
                     homeVM.openOpenRouterPage()
                 }
                 InfoTile(title: "Your Key", subtitle: "Manage API key", isDark: isDark) {
-                    // action
+                    homeVM.openORAPIKey()
                 }
                 InfoTile(title: "Your Model", subtitle: homeVM.selectedModelDisplay, isDark: isDark) {
-                    // open model picker
-                    //homeVM.openModelPicker()
+                    homeVM.openORModel()
                 }
             }
             
             DetailCard(title: "AI Summaries", subtitle: "Open saved content", system: "text.magnifyingglass", isDark: isDark, destination: nil) {
-                // placeholder
+                homeVM.openAISummaries()
             }
         }
         .padding(.top, 8)
@@ -178,6 +173,7 @@ struct HomeView: View {
                 // refresh button
                 Button {
                     Task {
+                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                         withAnimation(.easeInOut(duration: 0.8)) { rotation += 360 }
                         await homeVM.refreshModels()
                     }
@@ -197,6 +193,8 @@ struct HomeView: View {
         }
     }
     
+    // MARK: - Helpers
+    
     @ViewBuilder
     private var contentForModelsState: some View {
         if !homeVM.models.isEmpty {
@@ -204,7 +202,7 @@ struct HomeView: View {
                 HStack(spacing: 10) {
                     ForEach(homeVM.models, id: \.id) { model in
                         ModelChip(modelName: model.name, isDark: isDark) {
-                            // homeVM.selectModel(id: model.id)
+                            homeVM.openORModel()
                         }
                     }
                 }
@@ -261,6 +259,22 @@ struct HomeView: View {
         .padding()
         .background(isDark ? Color.black.opacity(0.2) : Color.black.opacity(0.06))
         .cornerRadius(18)
+    }
+    
+    // Header action buttons helper
+    private func headerIcon(_ name: String) -> some View {
+        Image(systemName: name)
+            .font(.title2)
+            .foregroundColor(isDark ? Color(white: 0.75) : .black)
+            .frame(width: 54, height: 54)
+            .background { materialBackground }
+    }
+    
+    // Reusable background used in header action buttons
+    @ViewBuilder
+    private var materialBackground: some View {
+        RoundedRectangle(cornerRadius: 12)
+            .fill(isDark ? .ultraThinMaterial : .ultraThickMaterial)
     }
 }
 
