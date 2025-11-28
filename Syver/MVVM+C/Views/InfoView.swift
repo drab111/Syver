@@ -21,7 +21,7 @@ struct InfoView: View {
                 VStack(spacing: 24) {
                     header
                     generalSection
-                    resourcesAndLegalSection
+                    legalSection
                     footerSection
                 }
                 .padding(.horizontal, 16)
@@ -54,44 +54,37 @@ struct InfoView: View {
             
             VStack(spacing: 12) {
                 DetailCard(
-                    title: "About Syver", subtitle: "Discover how Syver enhances your browsing", system: "questionmark.circle.fill", isDark: isDark, destination: nil) {
+                    title: "About Syver", subtitle: "How Syver works", system: "questionmark.circle.fill", isDark: isDark, destination: nil) {
                         infoVM.openOverview()
                     }
                 
                 DetailCard(
-                    title: "Support", subtitle: "Contact us & Send Feedback", system: "envelope.circle.fill", isDark: isDark, destination: URL(string: "mailto:syver.apps@gmail.com"), action: nil)
+                    title: "Support", subtitle: "Contact / Feedback", system: "envelope.circle.fill", isDark: isDark, destination: URL(string: "mailto:syver.apps@gmail.com"), action: nil)
             }
         }
     }
     
     // MARK: - Resources & Legal Section
-    private var resourcesAndLegalSection: some View {
-            VStack(alignment: .leading, spacing: 12) {
-                sectionTitle("Resources & Legal")
+    private var legalSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            sectionTitle("Legal")
+            
+            VStack(spacing: 12) {
+                SupportHubBanner(isDark: isDark) {
+                    infoVM.openSupportHub()
+                }
                 
-                VStack(spacing: 12) {
-                    // 1. Duży baner Support Hub
-                    SupportHubBanner(isDark: isDark) {
-                        infoVM.openSupportHub()
+                HStack(spacing: 12) {
+                    InfoTile(title: "Terms of Service", subtitle: nil, isDark: isDark) {
+                        infoVM.openTermsOfService()
                     }
-                    
-                    // 2. Dwa kafelki obok siebie (Privacy & Terms)
-                    HStack(spacing: 12) {
-                        LegalTile(
-                            title: "Terms of Service",
-                            icon: "document.circle.fill",
-                            isDark: isDark
-                        ) { infoVM.openTermsOfService() }
-                        
-                        LegalTile(
-                            title: "Privacy Policy",
-                            icon: "lock.circle.fill",
-                            isDark: isDark
-                        ) { infoVM.openPrivacyPolicy() }
+                    InfoTile(title: "Privacy Policy", subtitle: nil, isDark: isDark) {
+                        infoVM.openPrivacyPolicy()
                     }
                 }
             }
         }
+    }
     
     // MARK: - Footer Section
     private var footerSection: some View {
@@ -125,115 +118,42 @@ struct InfoView: View {
 struct SupportHubBanner: View {
     let isDark: Bool
     let action: () -> Void
-
+    
     var body: some View {
         Button(action: { UIImpactFeedbackGenerator(style: .soft).impactOccurred(); action() }) {
             HStack(spacing: 16) {
                 Image(isDark ? "SyverLogoWhite" : "SyverLogoBlack")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 56, height: 56)
+                    .frame(width: 52, height: 52)
                     .padding(6)
-
-                // Tekst z większą przestrzenią
+                
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Help Center")
                         .font(.headline)
                         .bold()
                         .foregroundColor(isDark ? .white : .black)
-
+                    
                     Text("FAQ, Documentation & More")
                         .font(.caption)
                         .foregroundColor(isDark ? .gray : Color(white: 0.3))
                 }
-
+                
                 Spacer(minLength: 8)
-
-                // Chevron — wizualnie dopasowane do DetailCard
+                
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 16, weight: .semibold))
                     .foregroundColor(isDark ? .gray : Color(white: 0.3))
             }
             .padding(.vertical, 12)
             .padding(.horizontal, 14)
-            .frame(minHeight: 74) // więcej "oddechu"
+            .frame(minHeight: 65)
             .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .fill(isDark ? Color.black.opacity(0.20) : Color.black.opacity(0.06))
             )
-            .overlay(
-                // subtelne obramowanie — możesz usunąć jeśli nie chcesz stroke
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .stroke(Color.white.opacity(isDark ? 0.04 : 0.08), lineWidth: 1)
-            )
             .shadow(color: Color.black.opacity(isDark ? 0.28 : 0.04), radius: 8, x: 0, y: 4)
-            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous)) // większy area dotyku
         }
         .buttonStyle(.plain)
-    }
-}
-
-/// Mniejszy, kwadratowy kafelek dla Privacy/Terms
-struct LegalTile: View {
-    let title: String
-    let icon: String
-    let isDark: Bool
-    let action: () -> Void
-    
-    var body: some View {
-        Button(action: { UIImpactFeedbackGenerator(style: .light).impactOccurred(); action() }) {
-            VStack(alignment: .leading, spacing: 12) {
-                // Ikona
-                Image(systemName: icon)
-                    .font(.title2)
-                    .foregroundColor(isDark ? .white.opacity(0.9) : .black.opacity(0.8))
-                    .frame(width: 40, height: 40)
-                    .background(
-                        RoundedRectangle(cornerRadius: 10)
-                            .fill(isDark ? Color.white.opacity(0.05) : Color.black.opacity(0.05))
-                    )
-                
-                Spacer()
-                
-                // Tekst
-                Text(title)
-                    .font(.subheadline)
-                    .fontWeight(.semibold)
-                    .foregroundColor(isDark ? .white : .black)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(14)
-            .frame(height: 110) // Stała wysokość żeby były równe
-            .background(backgroundStyle)
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .stroke(Color.white.opacity(isDark ? 0.05 : 0.2), lineWidth: 1)
-            )
-        }
-        .buttonStyle(.plain)
-    }
-    
-    private var backgroundStyle: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        gradient: Gradient(colors: [(isDark ? Color.white.opacity(0.03) : Color.white.opacity(0.4)), Color.clear]),
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-                .blendMode(.overlay)
-            
-            if isDark {
-                Color.black.opacity(0.1)
-            } else {
-                Color.white.opacity(0.1)
-            }
-        }
     }
 }
 

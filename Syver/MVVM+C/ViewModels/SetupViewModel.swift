@@ -14,4 +14,8 @@ final class SetupViewModel: ObservableObject {
     init(coordinator: AppCoordinating) {
         self.coordinator = coordinator
     }
+    
+    // MARK: - Actions
+    
+    func goBack() { coordinator?.pop() }
 }
