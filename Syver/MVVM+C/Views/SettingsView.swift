@@ -76,6 +76,7 @@ struct SettingsView: View {
                     subtitle: "Enable hands-free scrolling",
                     icon: "arrow.down.to.line.compact",
                     isOn: $settingsVM.autoScrollEnabled,
+                    sliderValue: $settingsVM.scrollSpeed,
                     isDark: isDark
                 )
                 
@@ -84,6 +85,7 @@ struct SettingsView: View {
                     subtitle: "Block generic ads & trackers",
                     icon: "nosign.app",
                     isOn: $settingsVM.contentBlockerEnabled,
+                    sliderValue: nil,
                     isDark: isDark
                 )
                 
@@ -92,6 +94,7 @@ struct SettingsView: View {
                     subtitle: "Auto-accept or reject cookies",
                     icon: "cursorarrow.click",
                     isOn: $settingsVM.cookieClickerEnabled,
+                    sliderValue: nil,
                     isDark: isDark
                 )
             }

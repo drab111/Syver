@@ -92,7 +92,7 @@ struct HomeView: View {
                 DetailCard(title: "Enable in Safari", subtitle: "Open Safari settings & enable extension", system: "safari.fill", isDark: isDark, destination: nil) {
                     homeVM.openSetup()
                 }
-                DetailCard(title: "Support", subtitle: "Contact / Feedback", system: "envelope.circle.fill", isDark: isDark, destination: URL(string: "mailto:syver.apps@gmail.com")!, action: nil)
+                DetailCard(title: "Support", subtitle: "Contact us & send feedback", system: "envelope.circle.fill", isDark: isDark, destination: URL(string: "mailto:syver.apps@gmail.com")!, action: nil)
             }
             .frame(maxWidth: .infinity)
         }

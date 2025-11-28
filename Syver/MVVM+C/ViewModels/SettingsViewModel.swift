@@ -15,11 +15,14 @@ final class SettingsViewModel: ObservableObject {
     @AppStorage("autoScrollEnabled", store: UserDefaults(suiteName: "group.com.drab.syver"))
     var autoScrollEnabled: Bool = false
     
+    @AppStorage("scrollSpeed", store: UserDefaults(suiteName: "group.com.drab.syver"))
+    var scrollSpeed: Double = 0.6
+    
     @AppStorage("cookieClickerEnabled", store: UserDefaults(suiteName: "group.com.drab.syver"))
     var cookieClickerEnabled: Bool = false
     
     @AppStorage("contentBlockerEnabled", store: UserDefaults(suiteName: "group.com.drab.syver"))
-    var contentBlockerEnabled: Bool = true
+    var contentBlockerEnabled: Bool = false
     
     // MARK: - Theme Service Integration
     
