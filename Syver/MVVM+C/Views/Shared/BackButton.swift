@@ -21,7 +21,6 @@ struct BackButton: View {
         }
     }
     
-    @ViewBuilder
     private var materialBackground: some View {
         RoundedRectangle(cornerRadius: 12)
             .fill(isDark ? .ultraThinMaterial : .ultraThickMaterial)

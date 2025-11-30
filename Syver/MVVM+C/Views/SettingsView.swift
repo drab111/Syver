@@ -70,7 +70,6 @@ struct SettingsView: View {
             sectionTitle("Extension Features")
             
             VStack(spacing: 12) {
-                // Binding directly to VM properties which are @AppStorage
                 ToggleRow(
                     title: "Auto Scroll",
                     subtitle: "Enable hands-free scrolling",
@@ -109,14 +108,8 @@ struct SettingsView: View {
             .foregroundColor(isDark ? .white : .black)
             .padding(.leading, 4)
     }
-    
-    @ViewBuilder
-    private var materialBackground: some View {
-        RoundedRectangle(cornerRadius: 12)
-            .fill(isDark ? .ultraThinMaterial : .ultraThickMaterial)
-    }
 }
 
 #Preview {
-    SettingsView(settingsVM: SettingsViewModel(coordinator: AppCoordinator()))
+    SettingsView(settingsVM: SettingsViewModel(coordinator: AppCoordinator(), preferencesService: PreferencesService()))
 }

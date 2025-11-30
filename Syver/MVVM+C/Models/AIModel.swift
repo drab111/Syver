@@ -13,9 +13,9 @@ class AIModel {
     var id: String = UUID().uuidString
     var slug: String? = nil
     var name: String = ""
-    var details: String? = nil       // description
+    var details: String? = nil // description
     var contextLength: Int? = nil
-    var pricingJSON: String? = nil     // pricing serialized as JSON string
+    var pricingJSON: String? = nil // pricing serialized as JSON string
 
     init(id: String = UUID().uuidString, slug: String? = nil, name: String = "", details: String? = nil, contextLength: Int? = nil, pricing: [String: String]? = nil) {
         self.id = id

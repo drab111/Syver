@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import SwiftData
 
 struct HomeView: View {
     @ObservedObject var homeVM: HomeViewModel
@@ -20,12 +19,18 @@ struct HomeView: View {
                 .ignoresSafeArea()
             
             ScrollView(showsIndicators: false) {
-                VStack(spacing: 20) {
-                    header
-                    quickInfoPanel
-                    featuresSection
-                    openRouterSection
-                    modelsStrip
+                Group {
+                    if homeVM.hasAcceptedTerms == false {
+                        TermsAgreementView(homeVM: homeVM, hasAccepted: $homeVM.hasAcceptedTerms)
+                    } else {
+                        VStack(spacing: 20) {
+                            header
+                            quickInfoPanel
+                            featuresSection
+                            openRouterSection
+                            modelsStrip
+                        }
+                    }
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 20)
@@ -114,10 +119,10 @@ struct HomeView: View {
                     FeatureCard(title: "Auto Scroll", subtitle: "Hands-free reading", icon: "arrow.down.to.line.compact", isDark: isDark) {
                         homeVM.openAutoScroll()
                     }
-                    FeatureCard(title: "Content Blocker", subtitle: "Block ads & trackers", icon: "nosign.app", isDark: isDark){
+                    FeatureCard(title: "Content Blocker", subtitle: "Reduce ads & trackers", icon: "nosign.app", isDark: isDark){
                         homeVM.openContentBlocker()
                     }
-                    FeatureCard(title: "Cookie Clicker", subtitle: "Skip cookie pop-ups", icon: "cursorarrow.click", isDark: isDark){
+                    FeatureCard(title: "Cookie Clicker", subtitle: "Auto-handle many cookie pop-ups", icon: "cursorarrow.click", isDark: isDark){
                         homeVM.openCookieClicker()
                     }
                     FeatureCard(title: "AI Summaries", subtitle: "Save & sync to iCloud", icon: "text.magnifyingglass", isDark: isDark){
@@ -202,7 +207,7 @@ struct HomeView: View {
                 HStack(spacing: 10) {
                     ForEach(homeVM.models, id: \.id) { model in
                         ModelChip(modelName: model.name, isDark: isDark) {
-                            homeVM.openORModel()
+                            homeVM.openOpenRouterModelSheet(model: model)
                         }
                     }
                 }
@@ -271,7 +276,6 @@ struct HomeView: View {
     }
     
     // Reusable background used in header action buttons
-    @ViewBuilder
     private var materialBackground: some View {
         RoundedRectangle(cornerRadius: 12)
             .fill(isDark ? .ultraThinMaterial : .ultraThickMaterial)
@@ -294,6 +298,7 @@ class MockAIModelService: AIModelServiceProtocol {
     }
 }
 
+/*
 private struct HomeViewPreviewHost: View {
     @StateObject private var coordinator = AppCoordinator()
     private let vm: HomeViewModel
@@ -328,3 +333,4 @@ struct HomeView_Previews: PreviewProvider {
             .preferredColorScheme(.light)
     }
 }
+*/

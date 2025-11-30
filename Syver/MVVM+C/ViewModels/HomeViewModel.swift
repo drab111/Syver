@@ -13,8 +13,8 @@ final class HomeViewModel: ObservableObject {
     @Published private(set) var modelsState: ModelsState = .idle
     @Published var isLoading: Bool = false
     @Published var alertError: String? = nil
-    @AppStorage("selectedModel", store: UserDefaults(suiteName: "group.com.drab.syver")) // niewiadomo czy UI śledzi
-    var selectedModelDisplay: String = "—"
+    @Published var selectedModelDisplay: String = "—" { didSet { preferencesService.selectedModel = selectedModelDisplay } }
+    @Published var hasAcceptedTerms: Bool = false { didSet { preferencesService.hasAcceptedTerms = hasAcceptedTerms } }
     
     var models: [AIModel] { // computed property
         switch modelsState {
@@ -25,12 +25,16 @@ final class HomeViewModel: ObservableObject {
     
     private let dataStoreService: DataStoreServiceProtocol
     private let aiModelService: AIModelServiceProtocol
+    private let preferencesService: PreferencesServiceProtocol
     private weak var coordinator: AppCoordinating? // weak to avoid retain cycle
     
-    init(coordinator: AppCoordinating, dataStoreService: DataStoreServiceProtocol, aiModelService: AIModelServiceProtocol) {
+    init(coordinator: AppCoordinating, dataStoreService: DataStoreServiceProtocol, aiModelService: AIModelServiceProtocol, preferencesService: PreferencesServiceProtocol) {
         self.coordinator = coordinator
         self.dataStoreService = dataStoreService
         self.aiModelService = aiModelService
+        self.preferencesService = preferencesService
+        self.selectedModelDisplay = preferencesService.selectedModel
+        self.hasAcceptedTerms = preferencesService.hasAcceptedTerms
     }
     
     // MARK: - AI models actions
@@ -108,5 +112,19 @@ final class HomeViewModel: ObservableObject {
     func openOpenRouterPage() {
         guard let url = URL(string: "https://openrouter.ai") else { return }
         coordinator?.presentSheet(.safari(url))
+    }
+    
+    func openPrivacyPolicy() {
+        guard let url = URL(string: "https://flowt-support.notion.site/Flowt-27e268ff3eaa80ccbdffe9b63c1041ca") else { return }
+        coordinator?.presentSheet(.safari(url))
+    }
+    
+    func openTermsOfService() {
+        guard let url = URL(string: "https://flowt-support.notion.site/Flowt-27e268ff3eaa8019bc63deeb543e4f91") else { return }
+        coordinator?.presentSheet(.safari(url))
+    }
+    
+    func openOpenRouterModelSheet(model: AIModel) {
+        coordinator?.presentSheet(.ormodel(model))
     }
 }

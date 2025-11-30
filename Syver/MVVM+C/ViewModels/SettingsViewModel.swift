@@ -12,28 +12,27 @@ final class SettingsViewModel: ObservableObject {
     
     // MARK: - App Storage (Features)
     
-    @AppStorage("autoScrollEnabled", store: UserDefaults(suiteName: "group.com.drab.syver"))
-    var autoScrollEnabled: Bool = false
-    
-    @AppStorage("scrollSpeed", store: UserDefaults(suiteName: "group.com.drab.syver"))
-    var scrollSpeed: Double = 0.6
-    
-    @AppStorage("cookieClickerEnabled", store: UserDefaults(suiteName: "group.com.drab.syver"))
-    var cookieClickerEnabled: Bool = false
-    
-    @AppStorage("contentBlockerEnabled", store: UserDefaults(suiteName: "group.com.drab.syver"))
-    var contentBlockerEnabled: Bool = false
+    @Published var autoScrollEnabled: Bool = false { didSet { preferencesService.autoScrollEnabled = autoScrollEnabled } }
+    @Published var scrollSpeed: Double = 0.6 { didSet { preferencesService.scrollSpeed = scrollSpeed } }
+    @Published var cookieClickerEnabled: Bool = false { didSet { preferencesService.cookieClickerEnabled = cookieClickerEnabled } }
+    @Published var contentBlockerEnabled: Bool = false { didSet { preferencesService.contentBlockerEnabled = contentBlockerEnabled } }
     
     // MARK: - Theme Service Integration
     
     @Published var selectedTheme: String = "system"
     
     private let themeService = ThemeService.shared
+    private let preferencesService: PreferencesServiceProtocol
     private weak var coordinator: AppCoordinating?
     
-    init(coordinator: AppCoordinating) {
+    init(coordinator: AppCoordinating, preferencesService: PreferencesServiceProtocol) {
         self.coordinator = coordinator
         self.selectedTheme = themeService.storedScheme
+        self.preferencesService = preferencesService
+        self.autoScrollEnabled = preferencesService.autoScrollEnabled
+        self.scrollSpeed = preferencesService.scrollSpeed
+        self.cookieClickerEnabled = preferencesService.cookieClickerEnabled
+        self.contentBlockerEnabled = preferencesService.contentBlockerEnabled
     }
     
     // MARK: - Actions
