@@ -48,9 +48,7 @@ struct SetupView: View {
         }
     }
     
-    private var actionSection: some View {
-        DetailCard(title: "Open iOS Settings", subtitle: "", system: "gear", isDark: isDark, destination: URL(string: UIApplication.openSettingsURLString), action: nil)
-    }
+    // MARK: - Path visualization section
     
     private var pathVisualization: some View {
         VStack(spacing: 12) {
@@ -103,102 +101,26 @@ struct SetupView: View {
                 .foregroundColor(isDark ? .white : .black)
             
             VStack(spacing: 16) {
-                SetupInstructionCard(
+                InstructionCard(
                     title: "Syver",
-                    description: "Enables the content blocker which removes many ads and trackers while you browse.",
+                    description: "Activates the Content Blocker to reduce intrusive ads and hidden trackers on supported sites",
                     isDark: isDark
                 )
                 
-                SetupInstructionCard(
+                InstructionCard(
                     title: "Syver Extension",
-                    description: "Enables Auto-Scroll, the Cookie Clicker, and AI-powered summaries.",
+                    description: "Unlocks Auto Scroll, Cookie Clicker, and AI-powered page summaries",
                     isDark: isDark
                 )
             }
         }
+        .frame(maxWidth: .infinity)
         .padding(.top, 10)
     }
-}
-
-// MARK: - Helper Components
-
-struct SetupInstructionCard: View {
-    let title: String
-    let description: String
-    let isDark: Bool
     
-    var body: some View {
-        VStack(alignment: .center, spacing: 10) {
-            Text(title)
-                .font(.headline)
-                .fontWeight(.semibold)
-                .foregroundColor(isDark ? .white : .black)
-                .multilineTextAlignment(.center)
-            
-            Text(description)
-                .font(.subheadline)
-                .foregroundColor(isDark ? Color(white: 0.7) : Color(white: 0.35))
-                .multilineTextAlignment(.center)
-                .lineSpacing(2)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(16)
-        .frame(height: 120)
-        .frame(maxWidth: .infinity)
-        .background(backgroundStyle)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+    private var actionSection: some View {
+        DetailCard(title: "Open iOS Settings", subtitle: "Complete setup", system: "gear", isDark: isDark, destination: URL(string: UIApplication.openSettingsURLString), action: nil)
     }
-    
-    private var backgroundStyle: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        gradient: Gradient(colors: [(isDark ? Color.white.opacity(0.035) : Color.white.opacity(0.2)), Color.clear]),
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-                .blendMode(.overlay)
-            
-            // faint color accent strip (diagonal)
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(
-                    LinearGradient(gradient: Gradient(stops: [
-                        .init(color: accentColor.opacity(0.12), location: 0.0),
-                        .init(color: accentColor.opacity(0.04), location: 0.3),
-                        .init(color: Color.clear, location: 0.85)
-                    ]), startPoint: .topTrailing, endPoint: .bottomLeading)
-                )
-                .mask(RoundedRectangle(cornerRadius: 18))
-                .allowsHitTesting(false)
-            
-            // subtle glossy highlight
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(
-                    LinearGradient(colors: [Color.white.opacity(isDark ? 0.02 : 0.06), Color.clear], startPoint: .top, endPoint: .center)
-                )
-                .blendMode(.overlay)
-                .allowsHitTesting(false)
-        }
-    }
-    
-    private var accentColor: Color {
-        isDark ? Color(red: 0.40, green: 0.65, blue: 0.95) : Color(red: 0.08, green: 0.56, blue: 0.95)
-    }
-}
-
-// Prosty ButtonStyle dla efektu wciskania
-struct ScaleButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(.easeInOut(duration: 0.2), value: configuration.isPressed)
-    }
-}
-
-extension ButtonStyle where Self == ScaleButtonStyle {
-    static var scale: ScaleButtonStyle { ScaleButtonStyle() }
 }
 
 #Preview {

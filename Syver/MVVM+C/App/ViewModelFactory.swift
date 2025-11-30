@@ -13,16 +13,18 @@ final class ViewModelFactory {
     private let modelContext: ModelContext
     private let dataStoreService: DataStoreServiceProtocol
     private let aiModelService: AIModelServiceProtocol
+    private let preferencesService: PreferencesServiceProtocol
     
     init(modelContext: ModelContext) {
         self.modelContext = modelContext
         self.dataStoreService = DataStoreService(context: modelContext)
         let apiClient = APIClient()
         self.aiModelService = AIModelService(apiClient: apiClient)
+        self.preferencesService = PreferencesService()
     }
     
     func makeHomeViewModel(coordinator: AppCoordinating) -> HomeViewModel {
-        HomeViewModel(coordinator: coordinator, dataStoreService: dataStoreService, aiModelService: aiModelService)
+        HomeViewModel(coordinator: coordinator, dataStoreService: dataStoreService, aiModelService: aiModelService, preferencesService: preferencesService)
     }
     
     func makeInfoViewModel(coordinator: AppCoordinating) -> InfoViewModel {
@@ -30,7 +32,7 @@ final class ViewModelFactory {
     }
     
     func makeSettingsViewModel(coordinator: AppCoordinating) -> SettingsViewModel {
-        SettingsViewModel(coordinator: coordinator)
+        SettingsViewModel(coordinator: coordinator, preferencesService: preferencesService)
     }
     
     func makeOverviewViewModel(coordinator: AppCoordinating) -> OverviewViewModel {

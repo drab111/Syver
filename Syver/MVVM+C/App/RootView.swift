@@ -22,6 +22,10 @@ struct RootView: View {
             switch sheet {
             case .safari(let url):
                 SafariSheet(url: url)
+            case .ormodel(let model):
+                ORModelSheet(model: model)
+                    .presentationDetents([.height(180), .medium, .large])
+                    .presentationDragIndicator(.visible)
             }
         })
         .task {

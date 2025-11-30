@@ -8,11 +8,12 @@
 import Foundation
 
 enum Sheet: Identifiable, Equatable {
-    case safari(URL)
+    case safari(URL), ormodel(AIModel)
     
     var id: String {
         switch self {
         case .safari(let url): return url.absoluteString
+        case .ormodel(let model): return model.id
         }
     }
 }
