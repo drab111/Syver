@@ -44,15 +44,15 @@ final class ViewModelFactory {
     }
     
     func makeAutoScrollViewModel(coordinator: AppCoordinating) -> AutoScrollViewModel {
-        AutoScrollViewModel(coordinator: coordinator)
+        AutoScrollViewModel(coordinator: coordinator, preferencesService: preferencesService)
     }
     
     func makeContentBlockerViewModel(coordinator: AppCoordinating) -> ContentBlockerViewModel {
-        ContentBlockerViewModel(coordinator: coordinator)
+        ContentBlockerViewModel(coordinator: coordinator, preferencesService: preferencesService)
     }
     
     func makeCookieClickerViewModel(coordinator: AppCoordinating) -> CookieClickerViewModel {
-        CookieClickerViewModel(coordinator: coordinator)
+        CookieClickerViewModel(coordinator: coordinator, preferencesService: preferencesService)
     }
     
     func makeSummariesViewModel(coordinator: AppCoordinating) -> SummariesViewModel {

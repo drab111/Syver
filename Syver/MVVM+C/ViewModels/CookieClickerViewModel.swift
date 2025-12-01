@@ -9,9 +9,53 @@ import SwiftUI
 
 @MainActor
 final class CookieClickerViewModel: ObservableObject {
-    private weak var coordinator: AppCoordinating?
-    
-    init(coordinator: AppCoordinating) {
-        self.coordinator = coordinator
+    @Published var cookieClickerEnabled: Bool = false {
+        didSet {
+            if preferencesService.cookieClickerEnabled != cookieClickerEnabled {
+                preferencesService.cookieClickerEnabled = cookieClickerEnabled
+            }
+        }
     }
+    
+    @Published var selectedPriority: CookieAction = .priorityReject {
+        didSet {
+            if preferencesService.cookieClickerAction != selectedPriority {
+                preferencesService.cookieClickerAction = selectedPriority
+            }
+        }
+    }
+    
+    @Published var cookieClickerCounter: Int = 0 {
+        didSet {
+            if preferencesService.cookieClickerCounter != cookieClickerCounter {
+                preferencesService.cookieClickerCounter = cookieClickerCounter
+            }
+        }
+    }
+    
+    // convenient list for displaying options in a view
+    let availablePriorities = CookieAction.allCases
+    
+    private weak var coordinator: AppCoordinating?
+    private let preferencesService: PreferencesServiceProtocol
+    
+    init(coordinator: AppCoordinating, preferencesService: PreferencesServiceProtocol) {
+        self.coordinator = coordinator
+        self.preferencesService = preferencesService
+        refreshData()
+    }
+    
+    // MARK: - Actions
+    
+    func refreshData() {
+        self.cookieClickerEnabled = preferencesService.cookieClickerEnabled
+        self.selectedPriority = preferencesService.cookieClickerAction
+        self.cookieClickerCounter = preferencesService.cookieClickerCounter
+    }
+
+    func resetCounter() {
+        cookieClickerCounter = 0
+    }
+    
+    func goBack() { coordinator?.pop() }
 }

@@ -11,6 +11,7 @@ struct InstructionCard: View {
     let title: String
     let description: String
     let isDark: Bool
+    let height: CGFloat
     
     var body: some View {
         VStack(alignment: .center, spacing: 10) {
@@ -29,7 +30,7 @@ struct InstructionCard: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 12)
         }
-        .frame(height: 120)
+        .frame(height: height)
         .frame(maxWidth: .infinity)
         .background(backgroundStyle)
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))

@@ -5,15 +5,18 @@
 //  Created by Wiktor Drab on 29/11/2025.
 //
 
+import SafariServices
 import SwiftUI
 
 protocol PreferencesServiceProtocol: AnyObject { // protocol will always be implemented by class
+    var hasAcceptedTerms: Bool { get set }
     var selectedModel: String { get set }
     var autoScrollEnabled: Bool { get set }
     var scrollSpeed: Double { get set }
-    var cookieClickerEnabled: Bool { get set }
     var contentBlockerEnabled: Bool { get set }
-    var hasAcceptedTerms: Bool { get set }
+    var cookieClickerEnabled: Bool { get set }
+    var cookieClickerAction: CookieAction { get set }
+    var cookieClickerCounter: Int { get set }
 }
 
 final class PreferencesService: ObservableObject, PreferencesServiceProtocol {
@@ -25,6 +28,9 @@ final class PreferencesService: ObservableObject, PreferencesServiceProtocol {
     
     // MARK: - App Storage Properties
     
+    @AppStorage("hasAcceptedTerms", store: store)
+    var hasAcceptedTerms: Bool = false
+    
     @AppStorage("selectedModel", store: store)
     var selectedModel: String = "—"
     
@@ -34,12 +40,24 @@ final class PreferencesService: ObservableObject, PreferencesServiceProtocol {
     @AppStorage("scrollSpeed", store: store)
     var scrollSpeed: Double = 0.6
     
+    @AppStorage("contentBlockerEnabled", store: store)
+    var contentBlockerEnabled: Bool = false {
+        didSet { SFContentBlockerManager.reloadContentBlocker(withIdentifier: "com.drab.syver.ContentBlocker") }
+    }
+    
     @AppStorage("cookieClickerEnabled", store: store)
     var cookieClickerEnabled: Bool = false
     
-    @AppStorage("contentBlockerEnabled", store: store)
-    var contentBlockerEnabled: Bool = false
+    // private variable for storing the Enum RawValue (String)
+    @AppStorage("cookieClickerActionRaw", store: store)
+    private var cookieClickerActionRaw: String = CookieAction.priorityReject.rawValue
     
-    @AppStorage("hasAcceptedTerms", store: store)
-    var hasAcceptedTerms: Bool = false
+    // public variable for handling the Enum type
+    var cookieClickerAction: CookieAction {
+        get { return CookieAction(rawValue: cookieClickerActionRaw) ?? .priorityReject }
+        set { cookieClickerActionRaw = newValue.rawValue }
+    }
+    
+    @AppStorage("cookieClickerCounter", store: store)
+    var cookieClickerCounter: Int = 0
 }

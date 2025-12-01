@@ -45,7 +45,10 @@ struct HomeView: View {
             homeVM.alertError = nil }
         }, message: { Text(homeVM.alertError ?? "An unknown error occurred.") }
         )
-        .task { await homeVM.loadModels() }
+        .task {
+            homeVM.refreshData()
+            await homeVM.loadModels()
+        }
     }
     
     // MARK: - Header

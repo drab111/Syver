@@ -29,6 +29,7 @@ struct SettingsView: View {
             }
         }
         .navigationBarHidden(true)
+        .task { settingsVM.refreshData() }
     }
     
     // MARK: - Header
