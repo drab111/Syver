@@ -9,9 +9,39 @@ import SwiftUI
 
 @MainActor
 final class AutoScrollViewModel: ObservableObject {
-    private weak var coordinator: AppCoordinating?
     
-    init(coordinator: AppCoordinating) {
-        self.coordinator = coordinator
+    // MARK: - App Storage (Features)
+    
+    @Published var autoScrollEnabled: Bool = false {
+        didSet {
+            if preferencesService.autoScrollEnabled != autoScrollEnabled {
+                preferencesService.autoScrollEnabled = autoScrollEnabled
+            }
+        }
     }
+    
+    @Published var scrollSpeed: Double = 0.6 {
+        didSet {
+            if preferencesService.scrollSpeed != scrollSpeed {
+                preferencesService.scrollSpeed = scrollSpeed
+            }
+        }
+    }
+    
+    private weak var coordinator: AppCoordinating?
+    private let preferencesService: PreferencesServiceProtocol
+    
+    init(coordinator: AppCoordinating, preferencesService: PreferencesServiceProtocol) {
+        self.coordinator = coordinator
+        self.preferencesService = preferencesService
+    }
+    
+    // MARK: - Actions
+    
+    func refreshData() {
+        self.autoScrollEnabled = preferencesService.autoScrollEnabled
+        self.scrollSpeed = preferencesService.scrollSpeed
+    }
+    
+    func goBack() { coordinator?.pop() }
 }

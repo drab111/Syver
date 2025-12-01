@@ -13,8 +13,14 @@ final class HomeViewModel: ObservableObject {
     @Published private(set) var modelsState: ModelsState = .idle
     @Published var isLoading: Bool = false
     @Published var alertError: String? = nil
-    @Published var selectedModelDisplay: String = "—" { didSet { preferencesService.selectedModel = selectedModelDisplay } }
     @Published var hasAcceptedTerms: Bool = false { didSet { preferencesService.hasAcceptedTerms = hasAcceptedTerms } }
+    @Published var selectedModelDisplay: String = "—" {
+        didSet {
+            if preferencesService.selectedModel != selectedModelDisplay {
+                preferencesService.selectedModel = selectedModelDisplay
+            }
+        }
+    }
     
     var models: [AIModel] { // computed property
         switch modelsState {
@@ -23,19 +29,22 @@ final class HomeViewModel: ObservableObject {
         }
     }
     
+    private weak var coordinator: AppCoordinating? // weak to avoid retain cycle
     private let dataStoreService: DataStoreServiceProtocol
     private let aiModelService: AIModelServiceProtocol
     private let preferencesService: PreferencesServiceProtocol
-    private weak var coordinator: AppCoordinating? // weak to avoid retain cycle
     
     init(coordinator: AppCoordinating, dataStoreService: DataStoreServiceProtocol, aiModelService: AIModelServiceProtocol, preferencesService: PreferencesServiceProtocol) {
         self.coordinator = coordinator
         self.dataStoreService = dataStoreService
         self.aiModelService = aiModelService
         self.preferencesService = preferencesService
-        self.selectedModelDisplay = preferencesService.selectedModel
         self.hasAcceptedTerms = preferencesService.hasAcceptedTerms
+        refreshData()
     }
+    
+    // MARK: - View helper on appear
+    func refreshData() { self.selectedModelDisplay = preferencesService.selectedModel }
     
     // MARK: - AI models actions
     

@@ -104,13 +104,15 @@ struct SetupView: View {
                 InstructionCard(
                     title: "Syver",
                     description: "Activates the Content Blocker to reduce intrusive ads and hidden trackers on supported sites",
-                    isDark: isDark
+                    isDark: isDark,
+                    height: 120
                 )
                 
                 InstructionCard(
                     title: "Syver Extension",
                     description: "Unlocks Auto Scroll, Cookie Clicker, and AI-powered page summaries",
-                    isDark: isDark
+                    isDark: isDark,
+                    height: 120
                 )
             }
         }

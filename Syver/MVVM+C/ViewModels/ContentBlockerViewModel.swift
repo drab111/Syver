@@ -9,9 +9,28 @@ import SwiftUI
 
 @MainActor
 final class ContentBlockerViewModel: ObservableObject {
-    private weak var coordinator: AppCoordinating?
-    
-    init(coordinator: AppCoordinating) {
-        self.coordinator = coordinator
+    @Published var contentBlockerEnabled: Bool = false {
+        didSet {
+            if preferencesService.contentBlockerEnabled != contentBlockerEnabled {
+                preferencesService.contentBlockerEnabled = contentBlockerEnabled
+            }
+        }
     }
+    
+    private weak var coordinator: AppCoordinating?
+    private let preferencesService: PreferencesServiceProtocol
+    
+    init(coordinator: AppCoordinating, preferencesService: PreferencesServiceProtocol) {
+        self.coordinator = coordinator
+        self.preferencesService = preferencesService
+        refreshData()
+    }
+    
+    // MARK: - Actions
+    
+    func refreshData() {
+        self.contentBlockerEnabled = preferencesService.contentBlockerEnabled
+    }
+    
+    func goBack() { coordinator?.pop() }
 }
