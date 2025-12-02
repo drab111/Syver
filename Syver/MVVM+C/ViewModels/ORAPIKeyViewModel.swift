@@ -9,9 +9,45 @@ import SwiftUI
 
 @MainActor
 final class ORAPIKeyViewModel: ObservableObject {
-    private weak var coordinator: AppCoordinating?
-    
-    init(coordinator: AppCoordinating) {
-        self.coordinator = coordinator
+    // MARK: - Properties
+    @Published var isSecured: Bool = true
+    @Published var apiKey: String = "" {
+        didSet {
+            if preferencesService.openRouterAPIKey != apiKey {
+                preferencesService.openRouterAPIKey = apiKey
+            }
+        }
     }
+    
+    private weak var coordinator: AppCoordinating?
+    private let preferencesService: PreferencesServiceProtocol
+    
+    init(coordinator: AppCoordinating, preferencesService: PreferencesServiceProtocol) {
+        self.coordinator = coordinator
+        self.preferencesService = preferencesService
+        refreshData()
+    }
+    
+    // MARK: - Actions
+    
+    func refreshData() { self.apiKey = preferencesService.openRouterAPIKey }
+    
+    func toggleSecurity() {
+        withAnimation { isSecured.toggle() }
+    }
+    
+    func clearKey() { apiKey = "" }
+    
+    func pasteFromClipboard() {
+        if let string = UIPasteboard.general.string {
+            apiKey = string
+        }
+    }
+    
+    func openOpenRouterKeys() {
+        guard let url = URL(string: "https://openrouter.ai/keys") else { return }
+        coordinator?.presentSheet(.safari(url))
+    }
+    
+    func goBack() { coordinator?.pop() }
 }

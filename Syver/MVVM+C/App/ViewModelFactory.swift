@@ -24,7 +24,12 @@ final class ViewModelFactory {
     }
     
     func makeHomeViewModel(coordinator: AppCoordinating) -> HomeViewModel {
-        HomeViewModel(coordinator: coordinator, dataStoreService: dataStoreService, aiModelService: aiModelService, preferencesService: preferencesService)
+        HomeViewModel(
+            coordinator: coordinator,
+            dataStoreService: dataStoreService,
+            aiModelService: aiModelService,
+            preferencesService: preferencesService
+        )
     }
     
     func makeInfoViewModel(coordinator: AppCoordinating) -> InfoViewModel {
@@ -68,10 +73,15 @@ final class ViewModelFactory {
     }
     
     func makeORAPIKeyViewModel(coordinator: AppCoordinating) -> ORAPIKeyViewModel {
-        ORAPIKeyViewModel(coordinator: coordinator)
+        ORAPIKeyViewModel(coordinator: coordinator, preferencesService: preferencesService)
     }
     
-    func makeORModelViewModel(coordinator: AppCoordinating) -> ORModelViewModel {
-        ORModelViewModel(coordinator: coordinator)
+    func makeORModelSelectionViewModel(coordinator: AppCoordinating) -> ORModelSelectionViewModel {
+        ORModelSelectionViewModel(
+            coordinator: coordinator,
+            dataStoreService: dataStoreService,
+            aiModelService: aiModelService,
+            preferencesService: preferencesService
+        )
     }
 }
