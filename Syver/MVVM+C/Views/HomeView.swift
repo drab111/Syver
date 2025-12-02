@@ -43,8 +43,7 @@ struct HomeView: View {
         ), actions: { Button("OK", role: .cancel) {
             UIImpactFeedbackGenerator(style: .soft).impactOccurred()
             homeVM.alertError = nil }
-        }, message: { Text(homeVM.alertError ?? "An unknown error occurred.") }
-        )
+        }, message: { Text(homeVM.alertError ?? "An unknown error occurred") } )
         .task {
             homeVM.refreshData()
             await homeVM.loadModels()
@@ -125,7 +124,7 @@ struct HomeView: View {
                     FeatureCard(title: "Content Blocker", subtitle: "Reduce ads & trackers", icon: "nosign.app", isDark: isDark){
                         homeVM.openContentBlocker()
                     }
-                    FeatureCard(title: "Cookie Clicker", subtitle: "Auto-handle many cookie pop-ups", icon: "cursorarrow.click", isDark: isDark){
+                    FeatureCard(title: "Cookie Clicker", subtitle: "Auto-handle cookie banners", icon: "cursorarrow.click", isDark: isDark){
                         homeVM.openCookieClicker()
                     }
                     FeatureCard(title: "AI Summaries", subtitle: "Save & sync to iCloud", icon: "text.magnifyingglass", isDark: isDark){
@@ -158,7 +157,7 @@ struct HomeView: View {
                 InfoTile(title: "Your Key", subtitle: "Manage API key", isDark: isDark) {
                     homeVM.openORAPIKey()
                 }
-                InfoTile(title: "Your Model", subtitle: homeVM.selectedModelDisplay, isDark: isDark) {
+                InfoTile(title: "Your Model", subtitle: homeVM.selectedModelName, isDark: isDark) {
                     homeVM.openORModel()
                 }
             }
@@ -209,7 +208,7 @@ struct HomeView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 10) {
                     ForEach(homeVM.models, id: \.id) { model in
-                        ModelChip(modelName: model.name, isDark: isDark) {
+                        ModelChip(model: model, isFree: homeVM.isModelFree(model), isDark: isDark) {
                             homeVM.openOpenRouterModelSheet(model: model)
                         }
                     }
@@ -286,7 +285,7 @@ struct HomeView: View {
 }
 
 // MARK: - Preview
-
+/*
 class MockAIModelService: AIModelServiceProtocol {
     var baseURL: URL = URL(string: "https://mock.com")!
     
@@ -301,7 +300,6 @@ class MockAIModelService: AIModelServiceProtocol {
     }
 }
 
-/*
 private struct HomeViewPreviewHost: View {
     @StateObject private var coordinator = AppCoordinator()
     private let vm: HomeViewModel

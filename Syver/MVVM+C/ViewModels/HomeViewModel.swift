@@ -14,10 +14,10 @@ final class HomeViewModel: ObservableObject {
     @Published var isLoading: Bool = false
     @Published var alertError: String? = nil
     @Published var hasAcceptedTerms: Bool = false { didSet { preferencesService.hasAcceptedTerms = hasAcceptedTerms } }
-    @Published var selectedModelDisplay: String = "—" {
+    @Published var selectedModelName: String = "—" {
         didSet {
-            if preferencesService.selectedModel != selectedModelDisplay {
-                preferencesService.selectedModel = selectedModelDisplay
+            if preferencesService.selectedModel != selectedModelName {
+                preferencesService.selectedModel = selectedModelName
             }
         }
     }
@@ -43,10 +43,9 @@ final class HomeViewModel: ObservableObject {
         refreshData()
     }
     
-    // MARK: - View helper on appear
-    func refreshData() { self.selectedModelDisplay = preferencesService.selectedModel }
-    
     // MARK: - AI models actions
+    
+    func refreshData() { self.selectedModelName = preferencesService.selectedModel }
     
     func loadModels() async {
         guard !isLoading else { return }
@@ -103,6 +102,18 @@ final class HomeViewModel: ObservableObject {
         }
     }
     
+    func isModelFree(_ model: AIModel) -> Bool {
+        guard let pricing = model.pricing else { return false } // assume not free if unknown
+        
+        for (_, valueRaw) in pricing {
+            let value = valueRaw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            if value == "free" || value.isEmpty { continue }
+            let cost = Double(value) ?? Double.infinity
+            if cost != 0 { return false }
+        }
+        
+        return true
+    }
     
     // MARK: - Navigation actions that forward to coordinator
     

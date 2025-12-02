@@ -17,6 +17,7 @@ protocol PreferencesServiceProtocol: AnyObject { // protocol will always be impl
     var cookieClickerEnabled: Bool { get set }
     var cookieClickerAction: CookieAction { get set }
     var cookieClickerCounter: Int { get set }
+    var openRouterAPIKey: String { get set }
 }
 
 final class PreferencesService: ObservableObject, PreferencesServiceProtocol {
@@ -60,4 +61,7 @@ final class PreferencesService: ObservableObject, PreferencesServiceProtocol {
     
     @AppStorage("cookieClickerCounter", store: store)
     var cookieClickerCounter: Int = 0
+    
+    @AppStorage("openRouterAPIKey", store: store)
+    var openRouterAPIKey: String = ""
 }

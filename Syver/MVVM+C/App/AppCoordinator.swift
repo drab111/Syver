@@ -40,7 +40,7 @@ final class AppCoordinator: ObservableObject, AppCoordinating {
     private var summaryVM: SummaryDetailViewModel?
     private var aboutVM: ORAboutViewModel?
     private var apiVM: ORAPIKeyViewModel?
-    private var modelVM: ORModelViewModel?
+    private var modelVM: ORModelSelectionViewModel?
     
     private var vmFactory: ViewModelFactory?
     
@@ -61,7 +61,7 @@ final class AppCoordinator: ObservableObject, AppCoordinating {
         self.summaryVM = vmFactory.makeSummaryDetailViewModel(coordinator: self)
         self.aboutVM = vmFactory.makeORAboutViewModel(coordinator: self)
         self.apiVM = vmFactory.makeORAPIKeyViewModel(coordinator: self)
-        self.modelVM = vmFactory.makeORModelViewModel(coordinator: self)
+        self.modelVM = vmFactory.makeORModelSelectionViewModel(coordinator: self)
         
         start()
     }
@@ -157,7 +157,7 @@ final class AppCoordinator: ObservableObject, AppCoordinating {
             
         case .ormodel:
             if let modelVM = modelVM {
-                ORModelView(modelVM: modelVM)
+                ORModelSelectionView(modelVM: modelVM)
             } else { ProgressView() }
         }
     }
