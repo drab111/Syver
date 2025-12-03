@@ -14,4 +14,23 @@ final class ORAboutViewModel: ObservableObject {
     init(coordinator: AppCoordinating) {
         self.coordinator = coordinator
     }
+    
+    // MARK: - Navigation Actions
+    
+    func openOpenRouterPage() {
+        guard let url = URL(string: "https://openrouter.ai") else { return }
+        coordinator?.presentSheet(.safari(url))
+    }
+    
+    func openAPIKeySettings() {
+        coordinator?.push(.orapi)
+    }
+    
+    func openModelSelection() {
+        coordinator?.push(.ormodel)
+    }
+    
+    func goBack() {
+        coordinator?.pop()
+    }
 }

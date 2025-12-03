@@ -100,7 +100,7 @@ struct ORAPIKeyView: View {
                                 .foregroundColor(.gray)
                                 .padding(.vertical, 4)
                                 .padding(.horizontal, 8)
-                                .background(isDark ? Color.white.opacity(0.1) : Color.black.opacity(0.1))
+                                .background(isDark ? Color.white.opacity(0.03) : Color.black.opacity(0.03))
                                 .cornerRadius(6)
                         }
                     } else {
@@ -118,9 +118,11 @@ struct ORAPIKeyView: View {
                     }
                 }
             }
-            .padding(16)
-            .background(glassBackground)
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .padding(12)
+            .background(
+                RoundedRectangle(cornerRadius: 18)
+                    .fill(isDark ? Color.black.opacity(0.2) : Color.white.opacity(0.5))
+            )
             .overlay(
                 RoundedRectangle(cornerRadius: 18)
                     .stroke(isFocused ? Color.blue.opacity(0.35) : Color.white.opacity(isDark ? 0.05 : 0.4), lineWidth: isFocused ? 2 : 1)

@@ -9,7 +9,6 @@ import SwiftUI
 
 @MainActor
 final class ORModelSelectionViewModel: ObservableObject {
-    
     // MARK: - State
     enum ViewState: Equatable { case idle, loaded([AIModel]), empty, error(String) }
     
@@ -20,7 +19,7 @@ final class ORModelSelectionViewModel: ObservableObject {
     // Filters
     @Published var searchText: String = ""
     @Published var showFreeOnly: Bool = false
-    @Published var minContextLength: Double = 0 // slider value (0 to 300k)
+    @Published var minContextLength: Double = 0 // slider value (0 to 400k)
     
     // Selection
     @Published var selectedModelName: String = "—" {

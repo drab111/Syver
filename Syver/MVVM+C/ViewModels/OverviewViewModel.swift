@@ -14,4 +14,30 @@ final class OverviewViewModel: ObservableObject {
     init(coordinator: AppCoordinating) {
         self.coordinator = coordinator
     }
+    
+    // MARK: - Navigation Actions
+    
+    func goBack() {
+        coordinator?.pop()
+    }
+    
+    func openSetupGuide() {
+        coordinator?.push(.setup)
+    }
+    
+    func openAutoScroll() {
+        coordinator?.push(.autoscroll)
+    }
+    
+    func openContentBlocker() {
+        coordinator?.push(.blocker)
+    }
+    
+    func openCookieClicker() {
+        coordinator?.push(.clicker)
+    }
+    
+    func openAISummaries() {
+        coordinator?.push(.summaries)
+    }
 }
