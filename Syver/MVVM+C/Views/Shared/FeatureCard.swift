@@ -12,6 +12,7 @@ struct FeatureCard: View {
     let subtitle: String
     let icon: String
     let isDark: Bool
+    var fullWidth: Bool = false
     var action: (() -> Void)? = nil
     
     var body: some View {
@@ -45,6 +46,8 @@ struct FeatureCard: View {
                         .lineLimit(20)
                 }
                 
+                if fullWidth { Spacer() }
+                
                 VStack {
                     Image(systemName: "chevron.right")
                         .font(.callout)
@@ -63,7 +66,7 @@ struct FeatureCard: View {
             .shadow(color: Color.black.opacity(isDark ? 0.5 : 0.1), radius: 18, x: 0, y: 10)
         }
         .buttonStyle(.plain)
-        .frame(minWidth: 240, maxWidth: .infinity, minHeight: 110)
+        .frame(minWidth: fullWidth ? 0 : 240, maxWidth: .infinity, minHeight: 110)
     }
     
     // Moved out of the view builder: computed background style

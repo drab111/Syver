@@ -134,7 +134,7 @@ struct ORModelSelectionView: View {
                             .foregroundColor(.gray)
                     }
                     
-                    Slider(value: $modelVM.minContextLength, in: 0...300000, step: 1000)
+                    Slider(value: $modelVM.minContextLength, in: 0...400000, step: 1000)
                         .tint(.gray)
                 }
                 .padding(.horizontal, 12)
