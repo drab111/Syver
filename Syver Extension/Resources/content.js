@@ -30,13 +30,13 @@ class AutoCookies {
         ];
 
         this.alreadyClicked = false;
-        this._autoCookiesEnabled = false;
+        this._cookieClickerEnabled = false;
         this.actionsOrder = [];
         this.autoCookiesClicks = -1;
     }
 
     setEnabledState(isEnabled, actionsOrder = [], autoCookiesClicks = -1) {
-        this._autoCookiesEnabled = isEnabled;
+        this._cookieClickerEnabled = isEnabled;
         this.actionsOrder = actionsOrder;
         this.autoCookiesClicks = autoCookiesClicks
     }
@@ -48,7 +48,7 @@ class AutoCookies {
 
             attempts.forEach((delay) => {
                 setTimeout(() => {
-                    if (this._autoCookiesEnabled && !this.alreadyClicked) {
+                    if (this._cookieClickerEnabled && !this.alreadyClicked) {
                         for (const action of this.actionsOrder) {
                             if (action === "reject") {
                                 const clicked = this.findAndClickButton(this.REJECT_KEYWORDS);
@@ -56,7 +56,7 @@ class AutoCookies {
                                     if (this.autoCookiesClicks !== -1) {
                                         this.autoCookiesClicks++;
                                         browser.runtime.sendMessage({
-                                            action: "UPDATE_AUTO_COOKIES_CLICKS",
+                                            action: "UPDATE_CLICK_COUNTER",
                                             data: {
                                                 clickCount: this.autoCookiesClicks
                                             }
@@ -70,7 +70,7 @@ class AutoCookies {
                                     if (this.autoCookiesClicks !== -1) {
                                         this.autoCookiesClicks++;
                                         browser.runtime.sendMessage({
-                                            action: "UPDATE_AUTO_COOKIES_CLICKS",
+                                            action: "UPDATE_CLICK_COUNTER",
                                             data: {
                                                 clickCount: this.autoCookiesClicks
                                             }
@@ -300,12 +300,12 @@ class Content {
         try {
             // Pobieramy ustawienia z background -> Swift
             const hostSettings = await this.fetchCurrentSettingsFromHost();
-            const autoCookiesEnabledFromHost = !!hostSettings.autoCookiesEnabled;
+            const cookieClickerEnabledFromHost = !!hostSettings.cookieClickerEnabled;
 
             // Ustawiamy AutoCookies w zależności od aktualnych ustawień
             const actionsOrder = hostSettings.autoCookiesActions || [];
-            if (autoCookiesEnabledFromHost && Array.isArray(actionsOrder)) {
-                this.autoCookies.setEnabledState(true, actionsOrder, hostSettings.autoCookiesClickCount ?? -1);
+            if (cookieClickerEnabledFromHost && Array.isArray(actionsOrder)) {
+                this.autoCookies.setEnabledState(true, actionsOrder, hostSettings.cookieClickerCounter ?? -1);
             } else {
                 this.autoCookies.setEnabledState(false);
             }
@@ -336,13 +336,13 @@ class Content {
     // Helper do pobrania bieżących ustawień
     fetchCurrentSettingsFromHost() {
         return new Promise((resolve, reject) => {
-            browser.runtime.sendMessage({ action: "GET_CURRENT_SETTINGS" }, (response) => {
+            browser.runtime.sendMessage({ action: "GET_SETTINGS" }, (response) => {
                 if (browser.runtime.lastError) {
                     reject(browser.runtime.lastError);
                     return;
                 }
                 if (!response) {
-                    reject("No response from GET_CURRENT_SETTINGS");
+                    reject("No response from GET_SETTINGS");
                     return;
                 }
                 resolve(response);

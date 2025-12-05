@@ -67,7 +67,7 @@ struct OverviewView: View {
         VStack(alignment: .leading, spacing: 12) {
             sectionTitle("Explore Features")
             
-            VStack(spacing: 12) {
+            VStack(spacing: 0) {
                 FeatureCard(title: "Auto Scroll", subtitle: "Hands-free reading", icon: "arrow.down.to.line.compact", isDark: isDark, fullWidth: true) {
                     overviewVM.openAutoScroll()
                 }

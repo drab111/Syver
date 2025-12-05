@@ -134,7 +134,11 @@ final class ORModelSelectionViewModel: ObservableObject {
         withAnimation {
             if model.name == selectedModelName {
                 selectedModelName = "—"
-            } else { selectedModelName = model.name }
+                preferencesService.selectedModelID = "—"
+            } else {
+                selectedModelName = model.name
+                preferencesService.selectedModelID = model.id
+            }
         }
     }
     

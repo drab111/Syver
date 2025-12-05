@@ -16,7 +16,7 @@ browser.storage.onChanged.addListener((changes, areaName) => {
                     browser.tabs.sendMessage(tab.id, {
                         type: "AUTO_SCROLL_ENABLED_CHANGED",
                         payload: isEnabled
-                    });
+                    }).catch(() => {});
                 });
             });
         }
@@ -31,7 +31,7 @@ browser.storage.onChanged.addListener((changes, areaName) => {
                     browser.tabs.sendMessage(tab.id, {
                         type: "SCROLL_SPEED_CHANGED",
                         payload: newSpeed
-                    });
+                    }).catch(() => {});
                 });
             });
         }
@@ -57,24 +57,10 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
         return true;
     }
     
-    if (message.action === "STORE_SERVER_RESPONSE") {
-      // Wywołujemy natywną metodę (Safari macOS) przekazując wiadomość do Swift
-      browser.runtime.sendNativeMessage(
-        "com.drab.syver.Extension",
-        { storeResponse: message.data },
-        (responseFromNative) => {
-          console.log("Native message response: ", responseFromNative);
-          sendResponse({ received: true });
-        }
-      );
-        
-      return true;
-    }
-    
-    if (message.action === "GET_CURRENT_SETTINGS") {
+    if (message.action === "GET_SETTINGS") {
         browser.runtime.sendNativeMessage(
             "com.drab.syver.Extension",
-            { action: "GET_CURRENT_SETTINGS" },
+            { action: "GET_SETTINGS" },
             (responseFromNative) => {
                 console.log("Received current settings:", responseFromNative);
                 // Odesłanie do popupu
@@ -84,73 +70,76 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
         return true;
     }
     
-    if (message.action === "UPDATE_ADBLOCK_SETTING") {
-        // Wywołujemy natywną metodę (Safari macOS) przekazując wiadomość do Swift
-        browser.runtime.sendNativeMessage(
-            "com.drab.syver.Extension",
-            {
-                updateAdBlock: {
-                    adBlockEnabled: message.data.adBlockEnabled
+    if (message.action === "UPDATE_CONTENT_BLOCKER") {
+            browser.runtime.sendNativeMessage(
+                "com.drab.syver.Extension",
+                {
+                    action: "UPDATE_CONTENT_BLOCKER",
+                    data: { contentBlockerEnabled: message.data.contentBlockerEnabled }
+                },
+                (response) => {
+                    console.log("Native response (ContentBlocker):", response);
+                    sendResponse({ received: true });
                 }
-            },
-            (responseFromNative) => {
-                console.log("Native message (adBlock update) response: ", responseFromNative);
-                sendResponse({ received: true });
-            }
-        );
-        
-        return true;
+            );
+            return true;
     }
     
-    if (message.action === "UPDATE_AUTOCOOKIES_SETTING") {
-        // Wywołujemy natywną metodę (Safari macOS) przekazując wiadomość do Swift
-        browser.runtime.sendNativeMessage(
-            "com.drab.syver.Extension",
-            {
-                updateAutoCookies: {
-                    autoCookiesEnabled: message.data.autoCookiesEnabled
+    if (message.action === "UPDATE_COOKIE_CLICKER") {
+            browser.runtime.sendNativeMessage(
+                "com.drab.syver.Extension",
+                {
+                    action: "UPDATE_COOKIE_CLICKER",
+                    data: { cookieClickerEnabled: message.data.cookieClickerEnabled }
+                },
+                (response) => {
+                    console.log("Native response (CookieClicker):", response);
+                    sendResponse({ received: true });
                 }
-            },
-            (responseFromNative) => {
-                console.log("Native message (autoCookies update) response: ", responseFromNative);
-                sendResponse({ received: true });
-            }
-        );
-        
-        return true;
+            );
+            return true;
     }
     
     if (message.action === "UPDATE_SCROLL_SPEED") {
-        browser.runtime.sendNativeMessage(
-            "com.drab.syver.Extension",
-            {
-                updateScrollSpeed: {
-                    scrollSpeed: message.data.scrollSpeed
+            browser.runtime.sendNativeMessage(
+                "com.drab.syver.Extension",
+                {
+                    action: "UPDATE_SCROLL_SPEED",
+                    data: { scrollSpeed: message.data.scrollSpeed }
+                },
+                (response) => {
+                    sendResponse({ received: true });
                 }
-            },
-            (responseFromNative) => {
-                console.log("Native message (scrollSpeed update) response: ", responseFromNative);
-                sendResponse({ received: true });
-            }
-        );
-
-        return true;
+            );
+            return true;
     }
     
-    if (message.action === "UPDATE_AUTO_COOKIES_CLICKS") {
-        browser.runtime.sendNativeMessage(
-            "com.drab.syver.Extension",
-            {
-                updateAutoCookiesClicks: {
-                    clickCount: message.data.clickCount
+    if (message.action === "UPDATE_CLICK_COUNTER") {
+            browser.runtime.sendNativeMessage(
+                "com.drab.syver.Extension",
+                {
+                    action: "UPDATE_CLICK_COUNTER",
+                    data: { clickCount: message.data.clickCount }
+                },
+                (response) => {
+                    sendResponse({ received: true });
                 }
-            },
-            (responseFromNative) => {
-                console.log("Native message (autoCookiesClicks update) response: ", responseFromNative);
-                sendResponse({ received: true });
-            }
-        );
-
-        return true;
+            );
+            return true;
+    }
+    
+    if (message.action === "STORE_RESPONSE") {
+            browser.runtime.sendNativeMessage(
+                "com.drab.syver.Extension",
+                {
+                    action: "STORE_RESPONSE",
+                    data: message.data
+                },
+                (response) => {
+                    console.log("Native response (Store):", response);
+                    sendResponse({ received: true });
+                }
+            );
+            return true;
     }
 });

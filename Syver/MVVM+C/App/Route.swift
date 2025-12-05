@@ -6,6 +6,15 @@
 //
 
 enum Route: Hashable {
-    case home, info, settings, overview, setup, autoscroll, blocker, clicker, summaries, summary, orabout, orapi, ormodel
-    //case details(itemID: String)
+    // General
+    case home, info, settings, overview, setup
+    
+    // Features
+    case autoscroll, blocker, clicker
+    
+    // OpenRouter
+    case orabout, orapi, ormodel
+    
+    // Summaries
+    case summaries, summary(Summary)
 }
