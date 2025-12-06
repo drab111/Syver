@@ -11,30 +11,19 @@ import SafariServices
 class ContentBlockerRequestHandler: NSObject, NSExtensionRequestHandling {
     
     func beginRequest(with context: NSExtensionContext) {
-        let defaults = UserDefaults(suiteName: "group.com.drab.syver")
+        let suiteName = "group.com.drab.syver"
+        let store = UserDefaults(suiteName: suiteName)
+        let contentBlockerEnabled = store?.bool(forKey: "contentBlockerEnabled") ?? false
         
-        let adBlockEnabled = defaults?.bool(forKey: "adBlockEnabled") ?? false
+        // choose JSON file depending on configuration
+        let resourceName: String = contentBlockerEnabled ? "blockerListAds" : "blockerListNone"
         
-        let item = NSExtensionItem()
+        let responseItem = NSExtensionItem()
+        // load the specific JSON file from the bundle
+        if let fileURL = Bundle.main.url(forResource: resourceName, withExtension: "json"), let attachment = NSItemProvider(contentsOf: fileURL) {
+            responseItem.attachments = [attachment]
+        } else { responseItem.attachments = [] }
         
-        // Wybór pliku JSON w zależności od konfiguracji:
-        let resourceName: String
-        switch adBlockEnabled {
-        case false:
-            resourceName = "blockerListNone"
-            
-        case true:
-            resourceName = "blockerListAds"
-        }
-        
-        // Ładujemy konkretny plik JSON z bundla
-        if let fileURL = Bundle.main.url(forResource: resourceName, withExtension: "json") {
-            let attachment = NSItemProvider(contentsOf: fileURL)!
-            item.attachments = [attachment]
-        } else {
-            item.attachments = []
-        }
-        
-        context.completeRequest(returningItems: [item], completionHandler: nil)
+        context.completeRequest(returningItems: [responseItem], completionHandler: nil)
     }
 }

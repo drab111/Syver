@@ -1,11 +1,7 @@
 async function fetchSettingsFromBackground() {
     return new Promise((resolve, reject) => {
-        browser.runtime.sendMessage(
-            { action: "GET_CURRENT_SETTINGS" },
-            (response) => {
-                if (browser.runtime.lastError) {
-                    return reject(browser.runtime.lastError);
-                }
+        browser.runtime.sendMessage({ action: "GET_SETTINGS" }, (response) => {
+                if (browser.runtime.lastError) { return reject(browser.runtime.lastError); }
                 resolve(response);
             }
         );
@@ -30,6 +26,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     const scrollSpeed = document.getElementById("scrollSpeed");
     const scrollSpeedGroup = document.getElementById("scrollSpeedGroup");
     const autoScrollDisabledInfo = document.getElementById("autoScrollDisabledInfo");
+    
+    // Summaries
+    const invalidKeyWarning = document.getElementById("invalidKeyWarning");
     
     // Obserwujemy zmiany w storage
     browser.storage.onChanged.addListener((changes, area) => {
@@ -79,8 +78,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
             
             // Ustawiamy przełączniki w UI
-            adblockToggle.checked = !!hostSettings.adBlockEnabled;
-            autoCookiesToggle.checked = !!hostSettings.autoCookiesEnabled;
+            adblockToggle.checked = !!hostSettings.contentBlockerEnabled;
+            autoCookiesToggle.checked = !!hostSettings.cookieClickerEnabled;
             
         } catch (err) {
             console.error("Failed to refresh UI:", err);
@@ -95,23 +94,19 @@ document.addEventListener("DOMContentLoaded", async () => {
         await setStorage({ autoScrollEnabled: autoScrollToggle.checked });
         scrollSpeedGroup.style.display = "block";
     });
-
-    scrollSpeed.addEventListener("input", async (e) => {
-        await setStorage({ scrollSpeed: parseFloat(e.target.value) || 0.6 });
-    });
     
     // --- Obsługa clicków: wysyłamy do background -> Swift
     adblockToggle.addEventListener("change", () => {
         browser.runtime.sendMessage({
-            action: "UPDATE_ADBLOCK_SETTING",
-            data: { adBlockEnabled: adblockToggle.checked }
+            action: "UPDATE_CONTENT_BLOCKER",
+            data: { contentBlockerEnabled: adblockToggle.checked }
         });
     });
     
     autoCookiesToggle.addEventListener("change", () => {
         browser.runtime.sendMessage({
-            action: "UPDATE_AUTOCOOKIES_SETTING",
-            data: { autoCookiesEnabled: autoCookiesToggle.checked }
+            action: "UPDATE_COOKIE_CLICKER",
+            data: { cookieClickerEnabled: autoCookiesToggle.checked }
         });
     });
     
@@ -206,7 +201,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             
             // Pobieramy preferowany model
             const settings = await fetchSettingsFromBackground();
-            const selectedModel = settings.aiSummarizationModel || "deepseek/deepseek-chat-v3.1:free";
+            const selectedModelID = settings.selectedModelID || "—";
 
             const completion = await fetch("https://openrouter.ai/api/v1/chat/completions", {
                 method: "POST",
@@ -215,7 +210,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    model: selectedModel,
+                    model: selectedModelID,
                     max_tokens: 2000,
                     messages: [
                         { role: "system", content: "You are a helpful AI for summarizing articles in the language requested by the user" },
@@ -255,7 +250,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             
             // Powiadamiamy background.js, że trzeba zapisać te dane
             browser.runtime.sendMessage({
-                action: "STORE_SERVER_RESPONSE",
+                action: "STORE_RESPONSE",
                 data: summaryData
             });
             
