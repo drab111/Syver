@@ -128,7 +128,16 @@ struct ORAPIKeyView: View {
                     .stroke(isFocused ? Color.blue.opacity(0.35) : Color.white.opacity(isDark ? 0.05 : 0.4), lineWidth: isFocused ? 2 : 1)
             )
             .animation(.easeInOut(duration: 0.2), value: isFocused)
+            
+            if !apiVM.isAPIKeyValid {
+                Text("This doesn't look like a valid OpenRouter API key")
+                    .font(.caption2)
+                    .foregroundColor(.orange.opacity(0.8))
+                    .padding(.leading, 4)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
         }
+        .animation(.easeInOut(duration: 0.25), value: apiVM.isAPIKeyValid)
     }
     
     // MARK: - Action Button

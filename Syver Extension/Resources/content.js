@@ -143,7 +143,7 @@ class AutoScroller {
     constructor(initialSpeed = 0.6) {
         this.speed = initialSpeed;
         this.isScrolling = false;
-        this.animationFrameId = null;
+        this.animationFrameId = null; // id zwracane przez requestAnimationFrame (potrzebne do zatrzymania animacji)
     }
 
     start() {
@@ -252,45 +252,51 @@ class Content {
     }
     
     addGestureScrollTrigger() {
+        let touchStartX = 0;
         let touchStartY = 0;
         let touchStartTime = 0;
-
+        
+        // Pobieramy punkt początkowy dotyku
         window.addEventListener("touchstart", (e) => {
-            // Rejestrujemy start tylko jeśli dotyk zaczyna się w dolnych 20% ekranu
             const touch = e.touches[0];
-            if (touch.clientY > window.innerHeight * 0.8) {
-                touchStartY = touch.clientY;
-                touchStartTime = Date.now();
-            } else {
-                touchStartY = 0;
-            }
-        });
-
+            touchStartX = touch.clientX;
+            touchStartY = touch.clientY;
+            touchStartTime = Date.now();
+        }, { passive: true }); // passive: true poprawia wydajność scrollowania
+        
+        // Analizujemy ruch po oderwaniu palca
         window.addEventListener("touchend", async (e) => {
             const touch = e.changedTouches[0];
+            const touchEndX = touch.clientX;
             const touchEndY = touch.clientY;
             const touchDuration = Date.now() - touchStartTime;
-
-            // Sprawdzamy czy to był szybki gest w górę
-            const swipeDistance = touchStartY - touchEndY;
-            const swipeThreshold = 35; // minimum px
-            const maxDuration = 600; // max ms
-
+            
+            // Obliczamy przesunięcia
+            const diffX = touchStartX - touchEndX; // Dodatnie = swipe w lewo, Ujemne = swipe w prawo
+            const diffY = touchStartY - touchEndY; // Używane do wykrycia czy to nie był scroll pionowy
+            
+            // Konfiguracja czułości
+            const minSwipeDistance = 80; // Minimalna długość swipe'a w poziomie (px)
+            const maxVerticalDeviation = 60; // Maksymalne odchylenie w pionie (px) - żeby nie łapało przy przewijaniu strony
+            const maxDuration = 500; // Maksymalny czas trwania gestu (ms)
+            
+            // Warunki wykrycia poprawnego gestu
             if (
-                touchStartY > 0 &&
-                swipeDistance > swipeThreshold &&
-                touchDuration < maxDuration
-            ) {
-                if (!this.autoScroller.isScrolling) {
-                    const hostSettings = await this.fetchCurrentSettingsFromHost();
-                    if (hostSettings?.scrollSpeed !== undefined) {
-                        this.autoScroller.setSpeed(hostSettings.scrollSpeed);
+                touchDuration < maxDuration && // Gest był wystarczająco szybki
+                Math.abs(diffX) > minSwipeDistance && // Przesunięcie poziome jest wystarczające
+                Math.abs(diffY) < maxVerticalDeviation // Przesunięcie pionowe jest małe (to nie jest scroll strony w dół)
+                ) {
+                    // Uruchamiamy autoscroll tylko jeśli jeszcze nie działa
+                    if (!this.autoScroller.isScrolling) {
+                        const hostSettings = await this.fetchCurrentSettingsFromHost();
+                        if (hostSettings?.scrollSpeed !== undefined) {
+                            this.autoScroller.setSpeed(hostSettings.scrollSpeed);
+                        }
+                        this.autoScroller.start();
+                        await browser.storage.local.set({ autoScrollEnabled: true });
+                        console.log("[GestureTrigger] Auto-scroll triggered by horizontal swipe");
                     }
-                    this.autoScroller.start();
-                    await browser.storage.local.set({ autoScrollEnabled: true });
-                    console.log("[GestureTrigger] Auto-scroll triggered by swipe up");
                 }
-            }
         });
     }
 

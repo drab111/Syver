@@ -15,6 +15,7 @@ struct Constants {
         static let updateCookieClicker = "UPDATE_COOKIE_CLICKER"
         static let updateClickCounter = "UPDATE_CLICK_COUNTER"
         static let updateScrollSpeed = "UPDATE_SCROLL_SPEED"
+        static let updateOpenRouterAPIKey = "UPDATE_OPENROUTER_API_KEY"
         static let storeResponse = "STORE_RESPONSE"
     }
     
@@ -26,6 +27,7 @@ struct Constants {
         static let scrollSpeed = "scrollSpeed"
         static let cookieCounter = "cookieClickerCounter"
         static let cookieActions = "cookieClickerActionRaw"
+        static let openRouterAPIKey = "openRouterAPIKey"
         
         struct Response {
             static let autoCookiesActions = "autoCookiesActions"

@@ -21,8 +21,8 @@ struct AutoScrollView: View {
                 VStack(spacing: 24) {
                     header
                     mainControlSection
-                    visualGuideSection
                     instructionsSection
+                    visualGestureGuide
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 20)
@@ -64,25 +64,6 @@ struct AutoScrollView: View {
         }
     }
     
-    // MARK: - Visual Guide
-    private var visualGuideSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            sectionTitle("Gesture Guide")
-            
-            ZStack {
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(isDark ? Color.black.opacity(0.2) : Color.black.opacity(0.06))
-                
-                Image("autoscrollPic")
-                    .resizable()
-                    .scaledToFit()
-                    .padding(16)
-                    .cornerRadius(12)
-            }
-            .frame(height: 220)
-        }
-    }
-    
     // MARK: - Instructions
     private var instructionsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -91,7 +72,7 @@ struct AutoScrollView: View {
             VStack(spacing: 12) {
                 InstructionCard(
                     title: "Activation",
-                    description: "After enabling Auto-Scroll, start it by performing a quick swipe on the page, as shown above.",
+                    description: "After enabling Auto-Scroll, activate it by performing a quick horizontal swipe on the page",
                     isDark: isDark,
                     height: 120
                 )
@@ -106,6 +87,28 @@ struct AutoScrollView: View {
         }
     }
     
+    private var visualGestureGuide: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            sectionTitle("Gesture Practice")
+            VStack(alignment: .center, spacing: 4) {
+                Text("Practice the activation gesture here")
+                    .font(.subheadline)
+                    .fontWeight(.semibold)
+                    .foregroundColor(isDark ? .white : .black)
+                
+                Text("Make a quick horizontal swipe across the demo area below. When it feels natural, use the same gesture on a page in Safari to activate Auto Scroll")
+                    .font(.footnote)
+                    .foregroundColor(isDark ? .gray : Color(white: 0.3))
+                    .multilineTextAlignment(.center)
+            }
+            .padding(.horizontal, 6)
+            
+            GestureCard(isDark: isDark)
+                .frame(height: 100)
+                .background(backgroundStyle)
+        }
+    }
+    
     // MARK: - Helpers
     
     private func sectionTitle(_ text: String) -> some View {
@@ -113,6 +116,24 @@ struct AutoScrollView: View {
             .font(.headline)
             .foregroundColor(isDark ? .white : .black)
             .padding(.leading, 4)
+    }
+    
+    private var backgroundStyle: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        gradient: Gradient(colors: [(isDark ? Color.white.opacity(0.04) : Color.white.opacity(0.4)), Color.clear]),
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .blendMode(.overlay)
+            
+            // subtle contour
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke(Color.white.opacity(isDark ? 0.05 : 0.2), lineWidth: 1)
+        }
     }
 }
 
