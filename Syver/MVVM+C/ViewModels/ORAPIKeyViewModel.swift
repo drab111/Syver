@@ -19,6 +19,11 @@ final class ORAPIKeyViewModel: ObservableObject {
         }
     }
     
+    var isAPIKeyValid: Bool {
+        guard !apiKey.isEmpty else { return true }
+        return apiKey.count > 20 && apiKey.hasPrefix("sk-")
+    }
+    
     private weak var coordinator: AppCoordinating?
     private let preferencesService: PreferencesServiceProtocol
     

@@ -127,25 +127,37 @@ document.addEventListener("DOMContentLoaded", async () => {
     const apiKeyStatus = document.getElementById("apiKeyStatus");
 
     async function refreshApiKeyStatus() {
-        const { apiKey } = await getStorage(["apiKey"]);
-        apiKeyStatus.textContent = "";
-        await new Promise(resolve => setTimeout(resolve, 125));
-        if (apiKey && apiKey.length > 10 && apiKey.startsWith("sk-")) {
-            apiKeyStatus.textContent = "✅ API key saved";
-            apiKeyStatus.style.color = "#28a745";
-            apiKeyInput.value = apiKey;
-        } else {
-            apiKeyStatus.textContent = "⚠️ No API key set";
+        try {
+            const hostSettings = await fetchSettingsFromBackground();
+            const apiKey = hostSettings?.openRouterAPIKey || "";
+            
+            apiKeyStatus.textContent = "";
+            await new Promise(resolve => setTimeout(resolve, 125));
+            if (apiKey && apiKey.length > 10 && apiKey.startsWith("sk-")) {
+                apiKeyStatus.textContent = "✅ API key saved";
+                apiKeyStatus.style.color = "#28a745";
+                apiKeyInput.value = apiKey;
+            } else {
+                apiKeyStatus.textContent = "⚠️ No API key set";
+                apiKeyStatus.style.color = "#dc3545";
+                apiKeyInput.value = "";
+            }
+        } catch (err) {
+            console.error("Failed to refresh API key status:", err);
+            apiKeyStatus.textContent = "❌ Error";
             apiKeyStatus.style.color = "#dc3545";
-            apiKeyInput.value = "";
         }
     }
 
     saveApiKeyBtn.addEventListener("click", async () => {
         const key = apiKeyInput.value.trim();
-        if (key.length > 10 && key.startsWith("sk-")) {
-            await setStorage({ apiKey: key });
-            await refreshApiKeyStatus();
+        if (key.length > 20 && key.startsWith("sk-")) {
+            browser.runtime.sendMessage({
+                action: "UPDATE_OPENROUTER_API_KEY",
+                data: { openRouterAPIKey: key }
+            }, async () => {
+                await refreshApiKeyStatus();
+            });
         } else {
             apiKeyStatus.textContent = "";
             await new Promise(resolve => setTimeout(resolve, 125));
@@ -155,8 +167,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     clearApiKeyBtn.addEventListener("click", async () => {
-        await setStorage({ apiKey: "" });
-        await refreshApiKeyStatus();
+        browser.runtime.sendMessage({
+            action: "UPDATE_OPENROUTER_API_KEY",
+            data: { openRouterAPIKey: "" }
+        }, async () => {
+            await refreshApiKeyStatus();
+        });
     });
 
     await refreshApiKeyStatus();
@@ -167,10 +183,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     
     sendUrlBtn.addEventListener("click", async () => {
         invalidKeyWarning.style.display = "none";
-        // Pobieramy API key z localStorage
-        const { apiKey } = await getStorage(["apiKey"]);
-        // Walidujemy API key
-        if (!apiKey || !apiKey.startsWith("sk-") || apiKey.length <= 10) {
+        
+        const settings = await fetchSettingsFromBackground();
+        const apiKey = settings?.openRouterAPIKey;
+        // Walidujemy klucz
+        if (!apiKey || !apiKey.startsWith("sk-") || apiKey.length <= 20) {
             invalidKeyWarning.style.display = "block";
             serverResponseDiv.textContent = "";
             return;
@@ -193,15 +210,20 @@ document.addEventListener("DOMContentLoaded", async () => {
                 throw new Error("Could not connect to the page. Try reloading it.");
             }
             
-            // Budujemy prompt do modelu
+            // Pobieramy preferowany model
+            const settings = await fetchSettingsFromBackground();
+            const selectedModelID = settings.selectedModelID || "—";
+            
+            // Budujemy prompty do modelu
+            const systemPrompt = "You are a helpful AI for summarizing articles in the language requested by the user"
             const prompt = `The user language code is '${userLang}'.
             The following is a raw text extracted from a web page, and it may contain unrelated items such as menus, footers, legal notes, or code snippets.
             Ignore everything that is not part of the main article or core written content.
             Summarize only the actual article in this language in 3–5 sentences:\n\n${textContent}`;
             
-            // Pobieramy preferowany model
-            const settings = await fetchSettingsFromBackground();
-            const selectedModelID = settings.selectedModelID || "—";
+            const messages = [
+                { role: "user", content: `${systemPrompt}\n\n${prompt}` }
+            ];
 
             const completion = await fetch("https://openrouter.ai/api/v1/chat/completions", {
                 method: "POST",
@@ -212,10 +234,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 body: JSON.stringify({
                     model: selectedModelID,
                     max_tokens: 2000,
-                    messages: [
-                        { role: "system", content: "You are a helpful AI for summarizing articles in the language requested by the user" },
-                        { role: "user", content: prompt }
-                    ]
+                    messages
                 })
             });
             
@@ -224,10 +243,40 @@ document.addEventListener("DOMContentLoaded", async () => {
             
             if (result?.choices?.[0]?.message?.content) {
                 summary = result.choices[0].message.content.trim();
-            } else if (result?.error?.message) {
-                summary = `OpenRouterError: ${result.error.message}`;
+            } else if (result?.error) {
+                const error = result.error;
+                const provider = error?.metadata?.provider_name || "provider";
+                const raw = error?.metadata?.raw || "";
+                const code = error?.code || "";
+                const msg = error?.message || "";
+                let userMessage = "";
+                console.error("OpenRouter Detailed Error:", error);
+                
+                // 1. Rate limit upstream
+                if (raw.includes("rate-limited")) {
+                    userMessage = `${provider} model is temporarily overloaded. Please try again in a moment or select a different model.`;
+                }
+                
+                // 2. Model does not support system instructions
+                else if (raw.includes("developer instruction")) {
+                    userMessage = `${provider} model does not support system prompts. Please choose a different model in the app settings.`;
+                }
+                
+                // 3. Invalid API Key
+                else if (msg.toLowerCase().includes("user not found")) {
+                    userMessage = "Your API key appears to be invalid. Please double-check it in the settings.";
+                }
+                
+                // 4. Model not found / unsupported
+                else if (msg.toLowerCase().includes("model") && msg.toLowerCase().includes("not")) {
+                    userMessage = "The selected AI model is not available. Please pick another one in the settings.";
+                }
+                
+                // Others
+                else { userMessage = `The ${provider} AI model returned an error (${code}). Please try again or choose a different model.`; }
+                
                 invalidKeyWarning.style.backgroundColor = "";
-                invalidKeyWarning.textContent = summary;
+                invalidKeyWarning.textContent = userMessage;
                 invalidKeyWarning.style.display = "block";
                 serverResponseDiv.textContent = "";
                 return;

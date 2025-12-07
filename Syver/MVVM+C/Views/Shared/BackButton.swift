@@ -12,7 +12,7 @@ struct BackButton: View {
     let action: () -> Void
     
     var body: some View {
-        Button( action: {UIImpactFeedbackGenerator(style: .soft).impactOccurred(); action() } ) {
+        Button( action: { UIImpactFeedbackGenerator(style: .soft).impactOccurred(); action() } ) {
             Image(systemName: "chevron.left")
                 .font(.title3.bold())
                 .foregroundColor(isDark ? .white : .black)

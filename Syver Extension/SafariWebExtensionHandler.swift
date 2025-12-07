@@ -42,8 +42,8 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
             message = userInfo[SFExtensionMessageKey]
         } else { message = userInfo["message"] }
         
+        // If message format is invalid, return empty response
         guard let messageDict = message as? [String: Any], let action = messageDict["action"] as? String else {
-            // If message format is invalid, return empty response
             context.completeRequest(returningItems: nil)
             return
         }
@@ -76,6 +76,10 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
             handleUpdateScrollSpeed(data: data)
             context.completeRequest(returningItems: nil)
             
+        case Constants.Actions.updateOpenRouterAPIKey:
+            handleUpdateOpenRouterAPIKey(data: data)
+            context.completeRequest(returningItems: nil)
+            
         case Constants.Actions.storeResponse:
             handleStoreResponse(data: data, context: context)
             
@@ -95,6 +99,7 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         let scrollSpeed = store?.double(forKey: Constants.Keys.scrollSpeed) ?? 0.6
         let cookieCounter = store?.integer(forKey: Constants.Keys.cookieCounter) ?? 0
         let cookieAction = store?.string(forKey: Constants.Keys.cookieActions) ?? "Only Reject"
+        let openRouterAPIKey = store?.string(forKey: Constants.Keys.openRouterAPIKey) ?? ""
         
         let response: [String: Any] = [
             Constants.Keys.contentBlockerEnabled: isContentBlockerOn,
@@ -103,7 +108,8 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
             Constants.Keys.cookieCounter: cookieCounter,
             Constants.Keys.Response.autoScrollHardDisabled: !isAutoScrollOn,
             Constants.Keys.scrollSpeed: scrollSpeed,
-            Constants.Keys.selectedModelID: selectedModelID
+            Constants.Keys.selectedModelID: selectedModelID,
+            Constants.Keys.openRouterAPIKey: openRouterAPIKey
         ]
         
         // Reload blocker to ensure sync
@@ -132,6 +138,11 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
     private func handleUpdateScrollSpeed(data: [String: Any]?) {
         guard let speed = data?[Constants.Keys.scrollSpeed] as? Double else { return }
         store?.set(speed, forKey: Constants.Keys.scrollSpeed)
+    }
+    
+    private func handleUpdateOpenRouterAPIKey(data: [String: Any]?) {
+        guard let key = data?[Constants.Keys.openRouterAPIKey] as? String else { return }
+        store?.set(key, forKey: Constants.Keys.openRouterAPIKey)
     }
     
     private func handleStoreResponse(data: [String: Any]?, context: NSExtensionContext) {

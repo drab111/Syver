@@ -78,7 +78,7 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
                     data: { contentBlockerEnabled: message.data.contentBlockerEnabled }
                 },
                 (response) => {
-                    console.log("Native response (ContentBlocker):", response);
+                    console.log("Native response (Update Content Blocker):", response);
                     sendResponse({ received: true });
                 }
             );
@@ -93,7 +93,7 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
                     data: { cookieClickerEnabled: message.data.cookieClickerEnabled }
                 },
                 (response) => {
-                    console.log("Native response (CookieClicker):", response);
+                    console.log("Native response (Update Cookie Clicker):", response);
                     sendResponse({ received: true });
                 }
             );
@@ -109,6 +109,7 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
                 },
                 (response) => {
                     sendResponse({ received: true });
+                    console.log("Native response (Update Scroll Speed):", response);
                 }
             );
             return true;
@@ -122,10 +123,26 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
                     data: { clickCount: message.data.clickCount }
                 },
                 (response) => {
+                    console.log("Native response (Update Click Counter):", response);
                     sendResponse({ received: true });
                 }
             );
             return true;
+    }
+    
+    if (message.action === "UPDATE_OPENROUTER_API_KEY") {
+        browser.runtime.sendNativeMessage(
+            "com.drab.syver.Extension",
+            {
+                action: "UPDATE_OPENROUTER_API_KEY",
+                data: { openRouterAPIKey: message.data.openRouterAPIKey }
+            },
+            (response) => {
+                console.log("Native response (Update API Key):", response);
+                sendResponse({ received: true });
+            }
+        );
+        return true;
     }
     
     if (message.action === "STORE_RESPONSE") {
