@@ -24,14 +24,10 @@ struct Constants {
         static let contentBlockerEnabled = "contentBlockerEnabled"
         static let cookieClickerEnabled = "cookieClickerEnabled"
         static let autoScrollEnabled = "autoScrollEnabled"
+        static let autoScrollHardDisabled = "autoScrollHardDisabled"
         static let scrollSpeed = "scrollSpeed"
         static let cookieCounter = "cookieClickerCounter"
         static let cookieActions = "cookieClickerActionRaw"
         static let openRouterAPIKey = "openRouterAPIKey"
-        
-        struct Response {
-            static let autoCookiesActions = "autoCookiesActions"
-            static let autoScrollHardDisabled = "autoScrollHardDisabled"
-        }
     }
 }

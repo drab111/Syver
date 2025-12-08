@@ -1,3 +1,5 @@
+// popup.js
+
 async function fetchSettingsFromBackground() {
     return new Promise((resolve, reject) => {
         browser.runtime.sendMessage({ action: "GET_SETTINGS" }, (response) => {
@@ -189,6 +191,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         // Walidujemy klucz
         if (!apiKey || !apiKey.startsWith("sk-") || apiKey.length <= 20) {
             invalidKeyWarning.style.display = "block";
+            sendUrlBtn.textContent = "Summarize Page";
+            invalidKeyWarning.classList.remove("fade-in");
+            void invalidKeyWarning.offsetWidth;
+            invalidKeyWarning.classList.add("fade-in");
             serverResponseDiv.textContent = "";
             return;
         }
@@ -224,7 +230,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             const messages = [
                 { role: "user", content: `${systemPrompt}\n\n${prompt}` }
             ];
-
+            
             const completion = await fetch("https://openrouter.ai/api/v1/chat/completions", {
                 method: "POST",
                 headers: {
@@ -278,6 +284,10 @@ document.addEventListener("DOMContentLoaded", async () => {
                 invalidKeyWarning.style.backgroundColor = "";
                 invalidKeyWarning.textContent = userMessage;
                 invalidKeyWarning.style.display = "block";
+                sendUrlBtn.textContent = "Summarize Page";
+                invalidKeyWarning.classList.remove("fade-in");
+                void invalidKeyWarning.offsetWidth;
+                invalidKeyWarning.classList.add("fade-in");
                 serverResponseDiv.textContent = "";
                 return;
             } else {
@@ -285,6 +295,10 @@ document.addEventListener("DOMContentLoaded", async () => {
                 invalidKeyWarning.style.backgroundColor = "red";
                 invalidKeyWarning.textContent = summary;
                 invalidKeyWarning.style.display = "block";
+                sendUrlBtn.textContent = "Summarize Page";
+                invalidKeyWarning.classList.remove("fade-in");
+                void invalidKeyWarning.offsetWidth;
+                invalidKeyWarning.classList.add("fade-in");
                 serverResponseDiv.textContent = "";
                 return;
             }
@@ -292,17 +306,86 @@ document.addEventListener("DOMContentLoaded", async () => {
             // Wyświetlamy w popupie
             serverResponseDiv.textContent = summary;
             
+            // restart animacji (żeby za każdym razem działała)
+            serverResponseDiv.classList.remove("fade-in");
+            void serverResponseDiv.offsetWidth;  // force reflow
+            serverResponseDiv.classList.add("fade-in");
+            
+            // zmieniamy label przycisku do streszczania
+            sendUrlBtn.textContent = "Summarize Again";
+            
             const summaryData = {
                 url: pageUrl,
                 summary: summary
             };
             
-            // Powiadamiamy background.js, że trzeba zapisać te dane
-            browser.runtime.sendMessage({
-                action: "STORE_RESPONSE",
-                data: summaryData
-            });
+            // pokazujemy panel zapisu
+            const savePanel = document.getElementById("saveSummaryPanel");
+            const saveBtn = document.getElementById("saveSummaryBtn");
+            const dontSaveBtn = document.getElementById("dontSaveBtn");
+            const saveStatus = document.getElementById("saveSummaryStatus");
             
+            let pendingSummaryData = summaryData;
+            
+            saveStatus.style.display = "none";
+            savePanel.style.display = "block";
+            // animacja pojawienia
+            savePanel.classList.remove("fade-in");
+            void savePanel.offsetWidth;
+            savePanel.classList.add("fade-in");
+            
+            
+            // obsługa kliknięcia: SAVE
+            saveBtn.onclick = () => {
+                if (!pendingSummaryData) return;
+                // UI: blokujemy przycisk i dajemy info
+                saveBtn.classList.add("saving");
+                saveBtn.textContent = "Saving...";
+                saveStatus.style.display = "none";
+                invalidKeyWarning.style.display = "none";
+                
+                // wysyłamy do background -> native -> CloudKit
+                browser.runtime.sendMessage({
+                    action: "STORE_RESPONSE",
+                    data: pendingSummaryData
+                }, (resp) => {
+                    // obsługujemy błędy
+                    if (browser.runtime.lastError) {
+                        console.error("Error sending STORE_RESPONSE:", browser.runtime.lastError);
+                        saveStatus.textContent = "Failed to save: extension error";
+                        saveStatus.className = "disclaimer error";
+                        saveStatus.style.display = "block";
+                        saveBtn.classList.remove("saving");
+                        saveBtn.textContent = "Save to Cloud";
+                        return;
+                    }
+                    
+                    // background zwrócił odpowiedź {received:true} - dajemy feedback użytkownikowi
+                    saveBtn.classList.remove("saving");
+                    saveBtn.classList.add("saved");
+                    saveBtn.textContent = "Saved";
+                    saveStatus.textContent = "Saved to CloudKit";
+                    saveStatus.className = "disclaimer ok";
+                    saveStatus.style.display = "block";
+                    
+                    // schowaj panel po chwili
+                    setTimeout(() => {
+                        savePanel.style.display = "none";
+                        saveBtn.classList.remove("saved");
+                        saveBtn.textContent = "Save to Cloud";
+                    }, 1500);
+                    
+                    // wyczyść pending
+                    pendingSummaryData = null;
+                });
+            };
+            
+            // obsługa kliknięcia: DON'T SAVE
+            dontSaveBtn.onclick = () => {
+                pendingSummaryData = null;
+                savePanel.style.display = "none";
+                saveStatus.style.display = "none";
+            };
         } catch (error) {
             console.error("Error sending URL:", error);
             serverResponseDiv.textContent = `Error: ${error}`;
