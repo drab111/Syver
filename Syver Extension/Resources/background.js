@@ -120,7 +120,7 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
                 "com.drab.syver.Extension",
                 {
                     action: "UPDATE_CLICK_COUNTER",
-                    data: { clickCount: message.data.clickCount }
+                    data: { cookieClickerCounter: message.data.cookieClickerCounter }
                 },
                 (response) => {
                     console.log("Native response (Update Click Counter):", response);

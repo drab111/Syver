@@ -1,3 +1,5 @@
+// content.js
+
 // Klasa odpowiedzialna za automatyczne klikanie przycisków dot. Cookies
 class AutoCookies {
     constructor() {
@@ -58,7 +60,7 @@ class AutoCookies {
                                         browser.runtime.sendMessage({
                                             action: "UPDATE_CLICK_COUNTER",
                                             data: {
-                                                clickCount: this.autoCookiesClicks
+                                                cookieClickerCounter: this.autoCookiesClicks
                                             }
                                         });
                                     }
@@ -72,7 +74,7 @@ class AutoCookies {
                                         browser.runtime.sendMessage({
                                             action: "UPDATE_CLICK_COUNTER",
                                             data: {
-                                                clickCount: this.autoCookiesClicks
+                                                cookieClickerCounter: this.autoCookiesClicks
                                             }
                                         });
                                     }
@@ -307,15 +309,15 @@ class Content {
             // Pobieramy ustawienia z background -> Swift
             const hostSettings = await this.fetchCurrentSettingsFromHost();
             const cookieClickerEnabledFromHost = !!hostSettings.cookieClickerEnabled;
-
+            
             // Ustawiamy AutoCookies w zależności od aktualnych ustawień
-            const actionsOrder = hostSettings.autoCookiesActions || [];
-            if (cookieClickerEnabledFromHost && Array.isArray(actionsOrder)) {
+            const rawAction = hostSettings.cookieClickerActionRaw;
+            const actionsOrder = this.mapCookieActionRawToOrder(rawAction);
+            
+            if (cookieClickerEnabledFromHost && actionsOrder.length > 0) {
                 this.autoCookies.setEnabledState(true, actionsOrder, hostSettings.cookieClickerCounter ?? -1);
-            } else {
-                this.autoCookies.setEnabledState(false);
-            }
-
+            } else { this.autoCookies.setEnabledState(false); }
+            
             // Obsługa auto-scroll
             const response = await browser.runtime.sendMessage({ type: "SHOULD_RESET_AUTO_SCROLL" });
             if (response.shouldReset) {
@@ -323,20 +325,18 @@ class Content {
             }
             const { scrollSpeed = 0.6 } = await browser.storage.local.get("scrollSpeed");
             this.autoScroller.setSpeed(scrollSpeed);
-
+            
             // Podpinamy nasłuchy
             this.addManualScrollListeners();
             this.addPageExitListener();
-
+            
             // Inicjujemy AutoCookies
             this.autoCookies.init();
             
             // Gest do wyzwalania AutoScrolla
             this.addGestureScrollTrigger();
-
-        } catch (err) {
-            console.error("Error initializing content script:", err);
-        }
+            
+        } catch (err) { console.error("Error initializing content script:", err); }
     }
 
     // Helper do pobrania bieżących ustawień
@@ -360,6 +360,38 @@ class Content {
         window.addEventListener("wheel", this.handleUserScroll, { passive: true });
         window.addEventListener("touchstart", this.handleUserScroll, { passive: true });
         window.addEventListener("keydown", this.handleUserScroll, { passive: true });
+    }
+    
+    // Mapuje raw value CookieAction z host app na kolejność akcji AutoCookies
+    mapCookieActionRawToOrder(raw) {
+        if (!raw || typeof raw !== "string") return [];
+        
+        const value = raw.trim().toLowerCase();
+        
+        // CookieAction.rawValue w Swift:
+        // case priorityAccept = "Accept, then Reject"
+        // case priorityReject = "Reject, then Accept"
+        // case onlyAccept = "Only Accept"
+        // case onlyReject = "Only Reject"
+        
+        if (value === "accept, then reject") {
+            return ["accept", "reject"];
+        }
+        
+        if (value === "reject, then accept") {
+            return ["reject", "accept"];
+        }
+        
+        if (value === "only accept") {
+            return ["accept"];
+        }
+        
+        if (value === "only reject") {
+            return ["reject"];
+        }
+        
+        // domyślnie tylko reject
+        return ["reject"];
     }
 
     async handleUserScroll() {

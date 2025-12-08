@@ -44,9 +44,7 @@ body {
   letter-spacing: 0.5px;
 }
 
-.setting-group {
-  margin: 0.5rem 0;
-}
+.setting-group { margin: 0.5rem 0; }
 
 .setting-row {
   display: flex;
@@ -141,9 +139,7 @@ body {
   margin-top: 0.3rem;
 }
 
-.summarize-ai-button:hover {
-  background-color: #222;
-}
+.summarize-ai-button:hover { background-color: #222; }
 
 .disclaimer {
   font-size: 0.75rem;
@@ -177,9 +173,7 @@ body {
   text-align: center;
 }
 
-.clear-button {
-  background-color: #888;
-}
+.clear-button { background-color: #888; }
 
 
 #invalidKeyWarning {
@@ -207,6 +201,23 @@ body {
   margin: 0.8rem 0;
   opacity: 0.6;
 }
+
+#saveSummaryPanel {
+  border: 1px dashed rgba(0,0,0,0.08);
+  background: rgba(0,0,0,0.02);
+  padding: 0.6rem;
+  border-radius: 8px;
+}
+
+#saveSummaryStatus { font-size: 0.8rem; }
+
+#saveSummaryBtn.saving { opacity: 0.6; pointer-events: none; }
+
+#saveSummaryBtn.saved { background-color: #28a745; }
+
+#saveSummaryStatus.error { color: #dc3545; }
+
+#saveSummaryStatus.ok { color: #28a745; }
 
 /* Dark mode */
 @media (prefers-color-scheme: dark) {
@@ -246,4 +257,30 @@ body {
     color: #ffd966;
     border-color: #5a4a1f;
   }
+  
+  #saveSummaryPanel { background: rgba(255,255,255,0.02); border-color: rgba(255,255,255,0.04); }
+}
+
+/* animacje */
+@keyframes fadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1.0);
+  }
+}
+
+/* ogólna klasa animacji pojawiania */
+.fade-in {
+  animation-name: fadeInUp;
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: both;
 }
