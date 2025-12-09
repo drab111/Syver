@@ -60,6 +60,10 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         case Constants.Actions.getSettings:
             handleGetSettings(context: context)
             
+        case Constants.Actions.updateAutoScroll:
+            handleUpdateAutoScroll(data: data)
+            context.completeRequest(returningItems: nil)
+            
         case Constants.Actions.updateContentBlocker:
             handleUpdateContentBlocker(data: data)
             context.completeRequest(returningItems: nil)
@@ -106,7 +110,7 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
             Constants.Keys.cookieClickerEnabled: isCookieClickerOn,
             Constants.Keys.cookieActions: cookieAction,
             Constants.Keys.cookieCounter: cookieCounter,
-            Constants.Keys.autoScrollHardDisabled: !isAutoScrollOn,
+            Constants.Keys.autoScrollEnabled: isAutoScrollOn,
             Constants.Keys.scrollSpeed: scrollSpeed,
             Constants.Keys.selectedModelID: selectedModelID,
             Constants.Keys.openRouterAPIKey: openRouterAPIKey
@@ -116,6 +120,11 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         SFContentBlockerManager.reloadContentBlocker(withIdentifier: Constants.contentBlockerID)
         
         sendResponse(response, to: context)
+    }
+    
+    private func handleUpdateAutoScroll(data: [String: Any]?) {
+        guard let isEnabled = data?[Constants.Keys.autoScrollEnabled] as? Bool else { return }
+        store?.set(isEnabled, forKey: Constants.Keys.autoScrollEnabled)
     }
     
     private func handleUpdateContentBlocker(data: [String: Any]?) {
