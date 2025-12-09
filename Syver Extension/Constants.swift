@@ -11,6 +11,7 @@ struct Constants {
     
     struct Actions {
         static let getSettings = "GET_SETTINGS"
+        static let updateAutoScroll = "UPDATE_AUTO_SCROLL"
         static let updateContentBlocker = "UPDATE_CONTENT_BLOCKER"
         static let updateCookieClicker = "UPDATE_COOKIE_CLICKER"
         static let updateClickCounter = "UPDATE_CLICK_COUNTER"
@@ -24,7 +25,6 @@ struct Constants {
         static let contentBlockerEnabled = "contentBlockerEnabled"
         static let cookieClickerEnabled = "cookieClickerEnabled"
         static let autoScrollEnabled = "autoScrollEnabled"
-        static let autoScrollHardDisabled = "autoScrollHardDisabled"
         static let scrollSpeed = "scrollSpeed"
         static let cookieCounter = "cookieClickerCounter"
         static let cookieActions = "cookieClickerActionRaw"

@@ -208,6 +208,11 @@ class Content {
                     this.autoScroller.setSpeed(newSpeed);
                     break;
                 }
+                case "AUTO_SCROLL_ENABLED_CHANGED": {
+                    const enabled = !!message.payload;
+                    if (!enabled) { this.autoScroller.stop(); }
+                    break;
+                }
                 default:
                     break;
             }
@@ -283,23 +288,37 @@ class Content {
             const maxDuration = 500; // Maksymalny czas trwania gestu (ms)
             
             // Warunki wykrycia poprawnego gestu
-            if (
-                touchDuration < maxDuration && // Gest był wystarczająco szybki
-                Math.abs(diffX) > minSwipeDistance && // Przesunięcie poziome jest wystarczające
-                Math.abs(diffY) < maxVerticalDeviation // Przesunięcie pionowe jest małe (to nie jest scroll strony w dół)
-                ) {
-                    // Uruchamiamy autoscroll tylko jeśli jeszcze nie działa
-                    if (!this.autoScroller.isScrolling) {
-                        const hostSettings = await this.fetchCurrentSettingsFromHost();
-                        if (hostSettings?.scrollSpeed !== undefined) {
-                            this.autoScroller.setSpeed(hostSettings.scrollSpeed);
-                        }
-                        this.autoScroller.start();
-                        await browser.storage.local.set({ autoScrollEnabled: true });
-                        console.log("[GestureTrigger] Auto-scroll triggered by horizontal swipe");
-                    }
+            const isHorizontalSwipe =
+            touchDuration < maxDuration && // Gest był wystarczająco szybki
+            Math.abs(diffX) > minSwipeDistance && // Przesunięcie poziome jest wystarczające
+            Math.abs(diffY) < maxVerticalDeviation; // Przesunięcie pionowe jest małe (to nie jest scroll strony w dół)
+            
+            if (!isHorizontalSwipe) return;
+            
+            try {
+                const hostSettings = await this.fetchCurrentSettingsFromHost();
+                const autoScrollEnabledFromHost = !!hostSettings.autoScrollEnabled;
+                
+                if (!autoScrollEnabledFromHost) {
+                    console.log("[AutoScroll] Gesture ignored – feature disabled in host app.");
+                    return;
                 }
-        });
+                
+                if (this.autoScroller.isScrolling) return;
+                
+                // Ustawiamy prędkość: najpierw z hosta, potem z local storage, na końcu default
+                if (hostSettings?.scrollSpeed !== undefined) {
+                    this.autoScroller.setSpeed(hostSettings.scrollSpeed);
+                } else {
+                    const { scrollSpeed = 0.6 } = await browser.storage.local.get("scrollSpeed");
+                    this.autoScroller.setSpeed(scrollSpeed);
+                }
+                
+                this.autoScroller.start();
+                await browser.storage.local.set({ autoScrollEnabled: true });
+                console.log("[AutoScroll] AutoScroll triggered by horizontal swipe");
+            } catch (err) { console.error("[AutoScroll] Failed to fetch host settings:", err); }
+        }, { passive: true });
     }
 
 

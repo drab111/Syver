@@ -70,6 +70,21 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
         return true;
     }
     
+    if (message.action === "UPDATE_AUTO_SCROLL") {
+        browser.runtime.sendNativeMessage(
+            "com.drab.syver.Extension",
+            {
+                action: "UPDATE_AUTO_SCROLL",
+                data: { autoScrollEnabled: message.data.autoScrollEnabled }
+            },
+            (response) => {
+                console.log("Native response (Update Auto Scroll):", response);
+                sendResponse({ received: true });
+            }
+        );
+        return true;
+    }
+    
     if (message.action === "UPDATE_CONTENT_BLOCKER") {
             browser.runtime.sendNativeMessage(
                 "com.drab.syver.Extension",

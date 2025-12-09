@@ -27,7 +27,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     const autoScrollToggle = document.getElementById("autoScrollToggle");
     const scrollSpeed = document.getElementById("scrollSpeed");
     const scrollSpeedGroup = document.getElementById("scrollSpeedGroup");
-    const autoScrollDisabledInfo = document.getElementById("autoScrollDisabledInfo");
     
     // Summaries
     const invalidKeyWarning = document.getElementById("invalidKeyWarning");
@@ -46,9 +45,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     });
     
-    let currentAutoScrollHardDisabled = false;
-    const autoScrollSettingGroup = document.getElementById("autoScrollSettingGroup");
-    
     async function refreshUI() {
         // ----- [POBIERAMY ADBLOCK, AUTOCOOKIES, AUTOSCROLL, SCROLLSPEED] -----
         try {
@@ -56,8 +52,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             
             const {
                 autoScrollEnabled = false,
-                scrollSpeed: storedSpeed = 0.6,
-                autoScrollHardDisabled = false
+                scrollSpeed: storedSpeed = 0.6
             } = {
                 ...(await getStorage(["autoScrollEnabled", "scrollSpeed"])),
                 ...hostSettings
@@ -65,39 +60,36 @@ document.addEventListener("DOMContentLoaded", async () => {
             
             // --------- AUTO SCROLL ----------
             autoScrollToggle.checked = autoScrollEnabled;
-            autoScrollToggle.disabled = autoScrollHardDisabled;
-            currentAutoScrollHardDisabled = autoScrollHardDisabled;
             scrollSpeed.value = storedSpeed;
-            
-            if (autoScrollHardDisabled) {
-                autoScrollDisabledInfo.style.display = "block";
-                autoScrollSettingGroup.style.display = "none";
-                scrollSpeedGroup.style.display = "none";
-            } else {
-                autoScrollDisabledInfo.style.display = "none";
-                autoScrollSettingGroup.style.display = "none"; // Tymczasowo wyłączamy całkiem przycisk Start Scrolling
-                scrollSpeedGroup.style.display = "block";
-            }
+            // slider widoczny tylko gdy checkbox ON
+            if (autoScrollEnabled) {
+                scrollSpeedGroup.classList.add("visible");
+            } else { scrollSpeedGroup.classList.remove("visible"); }
             
             // Ustawiamy przełączniki w UI
             adblockToggle.checked = !!hostSettings.contentBlockerEnabled;
             autoCookiesToggle.checked = !!hostSettings.cookieClickerEnabled;
             
-        } catch (err) {
-            console.error("Failed to refresh UI:", err);
-        }
+        } catch (err) { console.error("Failed to refresh UI:", err); }
     }
     
 
     await refreshUI();
     
+    // --- Obsługa clicków: wysyłamy do background -> Swift
     autoScrollToggle.addEventListener("change", async () => {
-        if (currentAutoScrollHardDisabled) return;
-        await setStorage({ autoScrollEnabled: autoScrollToggle.checked });
-        scrollSpeedGroup.style.display = "block";
+        const enabled = autoScrollToggle.checked;
+        await setStorage({ autoScrollEnabled: enabled });
+        if (enabled) {
+            scrollSpeedGroup.classList.add("visible");
+        } else { scrollSpeedGroup.classList.remove("visible"); }
+        
+        browser.runtime.sendMessage({
+            action: "UPDATE_AUTO_SCROLL",
+            data: { autoScrollEnabled: enabled }
+        });
     });
     
-    // --- Obsługa clicków: wysyłamy do background -> Swift
     adblockToggle.addEventListener("change", () => {
         browser.runtime.sendMessage({
             action: "UPDATE_CONTENT_BLOCKER",
@@ -136,17 +128,17 @@ document.addEventListener("DOMContentLoaded", async () => {
             apiKeyStatus.textContent = "";
             await new Promise(resolve => setTimeout(resolve, 125));
             if (apiKey && apiKey.length > 10 && apiKey.startsWith("sk-")) {
-                apiKeyStatus.textContent = "✅ API key saved";
+                apiKeyStatus.textContent = "✓ API key saved";
                 apiKeyStatus.style.color = "#28a745";
                 apiKeyInput.value = apiKey;
             } else {
-                apiKeyStatus.textContent = "⚠️ No API key set";
+                apiKeyStatus.textContent = "⚠ No API key set";
                 apiKeyStatus.style.color = "#dc3545";
                 apiKeyInput.value = "";
             }
         } catch (err) {
             console.error("Failed to refresh API key status:", err);
-            apiKeyStatus.textContent = "❌ Error";
+            apiKeyStatus.textContent = "✕ Error";
             apiKeyStatus.style.color = "#dc3545";
         }
     }
@@ -163,7 +155,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         } else {
             apiKeyStatus.textContent = "";
             await new Promise(resolve => setTimeout(resolve, 125));
-            apiKeyStatus.textContent = "❌ Invalid key";
+            apiKeyStatus.textContent = "✕ Invalid key";
             apiKeyStatus.style.color = "#dc3545";
         }
     });
@@ -184,6 +176,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const serverResponseDiv = document.getElementById("serverResponse");
     
     sendUrlBtn.addEventListener("click", async () => {
+        document.getElementById("summaryDivider").style.display = "block";
         invalidKeyWarning.style.display = "none";
         
         const settings = await fetchSettingsFromBackground();
@@ -196,6 +189,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             void invalidKeyWarning.offsetWidth;
             invalidKeyWarning.classList.add("fade-in");
             serverResponseDiv.textContent = "";
+            document.getElementById("summaryDivider").style.display = "none";
             return;
         }
         
@@ -289,6 +283,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 void invalidKeyWarning.offsetWidth;
                 invalidKeyWarning.classList.add("fade-in");
                 serverResponseDiv.textContent = "";
+                document.getElementById("summaryDivider").style.display = "none";
                 return;
             } else {
                 summary = "OpenRouterError: Unrecognized response format";
@@ -300,6 +295,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 void invalidKeyWarning.offsetWidth;
                 invalidKeyWarning.classList.add("fade-in");
                 serverResponseDiv.textContent = "";
+                document.getElementById("summaryDivider").style.display = "none";
                 return;
             }
             
@@ -356,7 +352,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                         saveStatus.className = "disclaimer error";
                         saveStatus.style.display = "block";
                         saveBtn.classList.remove("saving");
-                        saveBtn.textContent = "Save to Cloud";
+                        saveBtn.textContent = "Save to App";
                         return;
                     }
                     
@@ -364,7 +360,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     saveBtn.classList.remove("saving");
                     saveBtn.classList.add("saved");
                     saveBtn.textContent = "Saved";
-                    saveStatus.textContent = "Saved to CloudKit";
+                    saveStatus.textContent = "Saved to App";
                     saveStatus.className = "disclaimer ok";
                     saveStatus.style.display = "block";
                     
@@ -372,7 +368,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     setTimeout(() => {
                         savePanel.style.display = "none";
                         saveBtn.classList.remove("saved");
-                        saveBtn.textContent = "Save to Cloud";
+                        saveBtn.textContent = "Save to App";
                     }, 1500);
                     
                     // wyczyść pending
@@ -388,7 +384,28 @@ document.addEventListener("DOMContentLoaded", async () => {
             };
         } catch (error) {
             console.error("Error sending URL:", error);
-            serverResponseDiv.textContent = `Error: ${error}`;
+            s
+            let userMessage = "";
+
+            // Brak internetu
+            if (!navigator.onLine) { userMessage = "No internet connection. Please check your network."; }
+            // Fallback
+            else { userMessage = "Something went wrong. Please try again."; }
+
+            // Pokazujemy panel błędów
+            invalidKeyWarning.style.display = "block";
+            invalidKeyWarning.textContent = userMessage;
+
+            // animacja wejścia
+            invalidKeyWarning.classList.remove("fade-in");
+            void invalidKeyWarning.offsetWidth;
+            invalidKeyWarning.classList.add("fade-in");
+
+            // Czyścimy wynik
+            serverResponseDiv.textContent = "";
+
+            // Przywracamy przycisk streszczania
+            sendUrlBtn.style.display = "block";
         } finally {
             // Przywracamy przycisk, aby można było ponownie wywołać akcję
             sendUrlBtn.style.display = "block";
