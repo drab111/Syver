@@ -2,7 +2,7 @@
     color-scheme: light dark;
 }
 
-/* Wyzerowanie marginesów i wypełnień */
+/* Reset margins and padding */
 * {
   margin: 0;
   padding: 0;
@@ -26,7 +26,7 @@ body {
   gap: 1rem;
 }
 
-/* Sekcje (ramki) */
+/* Sections (frames) */
 .section {
   width: 100%;
   text-align: center;
@@ -49,10 +49,10 @@ body {
 .setting-row {
   display: flex;
   align-items: center;
-  justify-content: center; /* Tekst i checkbox po środku */
+  justify-content: center; /* Text and checkbox in the middle */
 }
 
-/* Tytuł suwaka (prędkość autoscrolla) */
+/* Title for the slider (AutoScroll speed) */
 .setting-title {
   margin-bottom: 0.3rem;
   font-size: 0.85rem;
@@ -77,7 +77,7 @@ body {
   gap: 0.3rem;
 }
 
-/* Styl dla prostych checkboxów */
+/* Style for simple checkboxes */
 .checkbox-container {
   display: flex;
   align-items: center;
@@ -87,7 +87,7 @@ body {
   user-select: none;
 }
 
-/* Ukrywamy wbudowany checkbox */
+/* Hide the built-in checkbox */
 .checkbox-container input[type="checkbox"] {
   position: absolute;
   opacity: 0;
@@ -96,7 +96,7 @@ body {
   width: 0;
 }
 
-/* Wizualna "kostka" do zaznaczania */
+/* Visual “box” for the custom checkbox */
 .checkmark {
   display: inline-block;
   width: 18px;
@@ -107,7 +107,7 @@ body {
   position: relative;
 }
 
-/* Zaznaczenie (ptaszek) pojawia się dopiero po check */
+/* The checkmark appears only when checked */
 .checkmark::after {
   content: "";
   position: absolute;
@@ -121,7 +121,7 @@ body {
   transform: rotate(45deg);
 }
 
-/* Po kliknięciu - kostka na niebiesko i widoczny ptaszek */
+/* On click – box turns blue and checkmark becomes visible */
 .checkbox-container input[type="checkbox"]:checked ~ .checkmark {
   background-color: #66A6F2;
   border-color: #66A6F2;
@@ -268,7 +268,7 @@ body {
   }
 }
 
-/* animacje */
+/* Animations */
 @keyframes fadeInUp {
   0% {
     opacity: 0;
@@ -284,7 +284,7 @@ body {
   }
 }
 
-/* ogólna klasa animacji pojawiania */
+/* General fade-in animation class */
 .fade-in {
   animation-name: fadeInUp;
   animation-duration: 0.55s;
@@ -292,7 +292,7 @@ body {
   animation-fill-mode: both;
 }
 
-/* --- Slider show/hide animation --- */
+/* Slider show/hide animation */
 #scrollSpeedGroup {
   overflow: hidden;
   height: 0;

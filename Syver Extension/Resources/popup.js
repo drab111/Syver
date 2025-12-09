@@ -18,26 +18,44 @@ async function setStorage(obj) {
     return await browser.storage.local.set(obj);
 }
 
+function withTimeout(promise, ms, message) {
+    return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+            reject(new Error(message || `Timeout after ${ms} ms`));
+        }, ms);
+
+        promise
+            .then((value) => {
+                clearTimeout(timer);
+                resolve(value);
+            })
+            .catch((error) => {
+                clearTimeout(timer);
+                reject(error);
+            });
+    });
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
-    // CheckBoxy w Privacy & Security
+    // Checkboxes in Extension Features
     const adblockToggle = document.getElementById("adblockToggle");
     const autoCookiesToggle = document.getElementById("autoCookiesToggle");
-    
-    // Auto Scroll
     const autoScrollToggle = document.getElementById("autoScrollToggle");
-    const scrollSpeed = document.getElementById("scrollSpeed");
+    const scrollSpeed = document.getElementById("scrollSpeed"); // Auto Scroll slider
     const scrollSpeedGroup = document.getElementById("scrollSpeedGroup");
     
     // Summaries
     const invalidKeyWarning = document.getElementById("invalidKeyWarning");
     
-    // Obserwujemy zmiany w storage
+    // We observe changes in storage
     browser.storage.onChanged.addListener((changes, area) => {
         if (area === "local") {
             if (changes.autoScrollEnabled) {
                 const newValue = changes.autoScrollEnabled.newValue;
                 autoScrollToggle.checked = newValue;
-                scrollSpeedGroup.style.display = newValue ? "block" : "none";
+                if (newValue) {
+                    scrollSpeedGroup.classList.add("visible");
+                } else { scrollSpeedGroup.classList.remove("visible"); }
             }
             if (changes.scrollSpeed) {
                 scrollSpeed.value = changes.scrollSpeed.newValue;
@@ -46,7 +64,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
     
     async function refreshUI() {
-        // ----- [POBIERAMY ADBLOCK, AUTOCOOKIES, AUTOSCROLL, SCROLLSPEED] -----
+        // ----- [FETCH CONTENTBLOCKER, COOKIECLICKER, AUTOSCROLL, SCROLLSPEED] -----
         try {
             const hostSettings = await fetchSettingsFromBackground();
             
@@ -61,12 +79,12 @@ document.addEventListener("DOMContentLoaded", async () => {
             // --------- AUTO SCROLL ----------
             autoScrollToggle.checked = autoScrollEnabled;
             scrollSpeed.value = storedSpeed;
-            // slider widoczny tylko gdy checkbox ON
+            // slider visible only when checkbox is ON
             if (autoScrollEnabled) {
                 scrollSpeedGroup.classList.add("visible");
             } else { scrollSpeedGroup.classList.remove("visible"); }
             
-            // Ustawiamy przełączniki w UI
+            // Setting switches in the UI
             adblockToggle.checked = !!hostSettings.contentBlockerEnabled;
             autoCookiesToggle.checked = !!hostSettings.cookieClickerEnabled;
             
@@ -76,7 +94,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     await refreshUI();
     
-    // --- Obsługa clicków: wysyłamy do background -> Swift
+    // Handling clicks: sending to background -> Swift
     autoScrollToggle.addEventListener("change", async () => {
         const enabled = autoScrollToggle.checked;
         await setStorage({ autoScrollEnabled: enabled });
@@ -171,7 +189,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     await refreshApiKeyStatus();
     
-    // Streszczanie zawartości strony
+    // Summarizing the page content
     const sendUrlBtn = document.getElementById("sendUrlBtn");
     const serverResponseDiv = document.getElementById("serverResponse");
     
@@ -181,7 +199,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         
         const settings = await fetchSettingsFromBackground();
         const apiKey = settings?.openRouterAPIKey;
-        // Walidujemy klucz
+        // We validate the key
         if (!apiKey || !apiKey.startsWith("sk-") || apiKey.length <= 20) {
             invalidKeyWarning.style.display = "block";
             sendUrlBtn.textContent = "Summarize Page";
@@ -193,28 +211,28 @@ document.addEventListener("DOMContentLoaded", async () => {
             return;
         }
         
-        // Ukrywamy przycisk do wysyłania zapytania do czasu otrzymania odpowiedzi
+        // Hide the button while waiting for the response
         sendUrlBtn.style.display = "none";
         serverResponseDiv.textContent = "Summarizing page...";
         
         try {
-            // Pobieramy aktywną kartę, URL oraz język użytkownika
+            // Fetching the active tab, URL, and user language
             const [currentTab] = await browser.tabs.query({ active: true, currentWindow: true });
             const pageUrl = currentTab.url;
             const userLang = navigator.language || navigator.userLanguage;
             
-            // Wydobywamy zawartość strony
+            // Extracting page content
             const response = await browser.tabs.sendMessage(currentTab.id, { type: "EXTRACT_PAGE_TEXT" });
             const textContent = response?.finalText;
             if (!textContent) {
                 throw new Error("Could not connect to the page. Try reloading it.");
             }
             
-            // Pobieramy preferowany model
+            // Fetch preferred model
             const settings = await fetchSettingsFromBackground();
             const selectedModelID = settings.selectedModelID || "—";
             
-            // Budujemy prompty do modelu
+            // Build prompts for the model
             const systemPrompt = "You are a helpful AI for summarizing articles in the language requested by the user"
             const prompt = `The user language code is '${userLang}'.
             The following is a raw text extracted from a web page, and it may contain unrelated items such as menus, footers, legal notes, or code snippets.
@@ -225,18 +243,22 @@ document.addEventListener("DOMContentLoaded", async () => {
                 { role: "user", content: `${systemPrompt}\n\n${prompt}` }
             ];
             
-            const completion = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-                method: "POST",
-                headers: {
-                    "Authorization": `Bearer ${apiKey}`,
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    model: selectedModelID,
-                    max_tokens: 2000,
-                    messages
-                })
-            });
+            const completion = await withTimeout(
+                fetch("https://openrouter.ai/api/v1/chat/completions", {
+                    method: "POST",
+                    headers: {
+                        "Authorization": `Bearer ${apiKey}`,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        model: selectedModelID,
+                        max_tokens: 2000,
+                        messages
+                    })
+                }),
+                60000,
+                "Summarization request timed out"
+            );
             
             const result = await completion.json();
             let summary;
@@ -299,15 +321,15 @@ document.addEventListener("DOMContentLoaded", async () => {
                 return;
             }
             
-            // Wyświetlamy w popupie
+            // Display in popup
             serverResponseDiv.textContent = summary;
             
-            // restart animacji (żeby za każdym razem działała)
+            // restart animation (so it plays every time)
             serverResponseDiv.classList.remove("fade-in");
             void serverResponseDiv.offsetWidth;  // force reflow
             serverResponseDiv.classList.add("fade-in");
             
-            // zmieniamy label przycisku do streszczania
+            // change the summarize button label
             sendUrlBtn.textContent = "Summarize Again";
             
             const summaryData = {
@@ -315,7 +337,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 summary: summary
             };
             
-            // pokazujemy panel zapisu
+            // show the save panel
             const savePanel = document.getElementById("saveSummaryPanel");
             const saveBtn = document.getElementById("saveSummaryBtn");
             const dontSaveBtn = document.getElementById("dontSaveBtn");
@@ -325,27 +347,46 @@ document.addEventListener("DOMContentLoaded", async () => {
             
             saveStatus.style.display = "none";
             savePanel.style.display = "block";
-            // animacja pojawienia
+            // animation for showing the panel
             savePanel.classList.remove("fade-in");
             void savePanel.offsetWidth;
             savePanel.classList.add("fade-in");
             
             
-            // obsługa kliknięcia: SAVE
+            // handling click: SAVE
             saveBtn.onclick = () => {
                 if (!pendingSummaryData) return;
-                // UI: blokujemy przycisk i dajemy info
+                
+                // UI: lock the button and show info
                 saveBtn.classList.add("saving");
                 saveBtn.textContent = "Saving...";
                 saveStatus.style.display = "none";
                 invalidKeyWarning.style.display = "none";
                 
-                // wysyłamy do background -> native -> CloudKit
+                // handle possible timeout
+                let responded = false;
+                const timeoutMs = 15000;
+                const timeoutId = setTimeout(() => {
+                    if (responded) return;
+                    responded = true;
+                    console.error("STORE_RESPONSE timed out");
+                    saveBtn.classList.remove("saving");
+                    saveBtn.textContent = "Save to App";
+                    saveStatus.textContent = "Failed to save: timeout";
+                    saveStatus.className = "disclaimer error";
+                    saveStatus.style.display = "block";
+                }, timeoutMs);
+                
+                // send to background -> native -> CloudKit
                 browser.runtime.sendMessage({
                     action: "STORE_RESPONSE",
                     data: pendingSummaryData
                 }, (resp) => {
-                    // obsługujemy błędy
+                    if (responded) return;
+                    responded = true;
+                    clearTimeout(timeoutId);
+                    
+                    // handle errors
                     if (browser.runtime.lastError) {
                         console.error("Error sending STORE_RESPONSE:", browser.runtime.lastError);
                         saveStatus.textContent = "Failed to save: extension error";
@@ -356,7 +397,18 @@ document.addEventListener("DOMContentLoaded", async () => {
                         return;
                     }
                     
-                    // background zwrócił odpowiedź {received:true} - dajemy feedback użytkownikowi
+                    // check the native response
+                    if (!resp || resp.received !== true) {
+                        console.error("STORE_RESPONSE failed, native response:", resp);
+                        saveStatus.textContent = "Failed to save";
+                        saveStatus.className = "disclaimer error";
+                        saveStatus.style.display = "block";
+                        saveBtn.classList.remove("saving");
+                        saveBtn.textContent = "Save to App";
+                        return;
+                    }
+                    
+                    // background returned {received:true} – show user feedback
                     saveBtn.classList.remove("saving");
                     saveBtn.classList.add("saved");
                     saveBtn.textContent = "Saved";
@@ -364,19 +416,19 @@ document.addEventListener("DOMContentLoaded", async () => {
                     saveStatus.className = "disclaimer ok";
                     saveStatus.style.display = "block";
                     
-                    // schowaj panel po chwili
+                    // hide the panel after a moment
                     setTimeout(() => {
                         savePanel.style.display = "none";
                         saveBtn.classList.remove("saved");
                         saveBtn.textContent = "Save to App";
-                    }, 1500);
+                    }, 2000);
                     
-                    // wyczyść pending
+                    // clear pending data
                     pendingSummaryData = null;
                 });
             };
             
-            // obsługa kliknięcia: DON'T SAVE
+            // handling click: DON'T SAVE
             dontSaveBtn.onclick = () => {
                 pendingSummaryData = null;
                 savePanel.style.display = "none";
@@ -384,32 +436,33 @@ document.addEventListener("DOMContentLoaded", async () => {
             };
         } catch (error) {
             console.error("Error sending URL:", error);
-            s
             let userMessage = "";
-
-            // Brak internetu
-            if (!navigator.onLine) { userMessage = "No internet connection. Please check your network."; }
-            // Fallback
-            else { userMessage = "Something went wrong. Please try again."; }
-
-            // Pokazujemy panel błędów
+            
+            if (error?.message && error.message.includes("Summarization request timed out")) {
+                userMessage = "The AI took too long to respond. Please try again in a moment.";
+            } else if (!navigator.onLine) {
+                userMessage = "No internet connection. Please check your network.";
+            } else { userMessage = "Something went wrong. Please try again."; }
+            
+            // Show error panel
             invalidKeyWarning.style.display = "block";
             invalidKeyWarning.textContent = userMessage;
-
-            // animacja wejścia
+            
+            // Animation
             invalidKeyWarning.classList.remove("fade-in");
             void invalidKeyWarning.offsetWidth;
             invalidKeyWarning.classList.add("fade-in");
-
-            // Czyścimy wynik
+            
+            // Clear summary result
             serverResponseDiv.textContent = "";
-
-            // Przywracamy przycisk streszczania
+            
+            // Restore summarize button
             sendUrlBtn.style.display = "block";
-        } finally {
-            // Przywracamy przycisk, aby można było ponownie wywołać akcję
-            sendUrlBtn.style.display = "block";
-        }
+        } finally { sendUrlBtn.style.display = "block"; }
+    });
+    
+    window.addEventListener("focus", async () => {
+        await refreshUI();
     });
     
     document.addEventListener("visibilitychange", async () => {

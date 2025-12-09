@@ -163,11 +163,26 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         // Perform classification
         let categoryLabel = classifyText(summaryText)
         
-        // Save to CloudKit
-        CloudKitManager.shared.saveSummary(url: url, summary: summaryText, label: categoryLabel) { _ in }
-        
-        // Acknowledge receipt
-        context.completeRequest(returningItems: nil)
+        // Save to CloudKit and return response
+        CloudKitManager.shared.saveSummary(url: url, summary: summaryText, label: categoryLabel) { result in
+            // Prepare response for JS
+            var response: [String: Any] = [:]
+            switch result {
+            case .success(_):
+                response["received"] = true
+            case .failure(let err):
+                response["received"] = false
+                response["error"] = err.localizedDescription
+            }
+            
+            // Return response to background.js
+            let responseItem = NSExtensionItem()
+            if #available(iOS 15.0, macOS 11.0, *) {
+                responseItem.userInfo = [SFExtensionMessageKey: response]
+            } else { responseItem.userInfo = ["message": response] }
+            
+            context.completeRequest(returningItems: [responseItem], completionHandler: nil)
+        }
     }
         
     // MARK: - Helpers

@@ -11,6 +11,7 @@ struct CookieClickerView: View {
     @ObservedObject var clickerVM: CookieClickerViewModel
     @State private var showResetAlert: Bool = false
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.scenePhase) private var scenePhase
     private var isDark: Bool { colorScheme == .dark }
     
     var body: some View {
@@ -33,6 +34,9 @@ struct CookieClickerView: View {
         }
         .navigationBarHidden(true)
         .task { clickerVM.refreshData() }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active { clickerVM.refreshData() }
+        }
     }
     
     // MARK: - Header

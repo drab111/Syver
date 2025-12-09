@@ -10,6 +10,7 @@ import SwiftUI
 struct SettingsView: View {
     @ObservedObject var settingsVM: SettingsViewModel
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.scenePhase) private var scenePhase
     private var isDark: Bool { colorScheme == .dark }
     
     var body: some View {
@@ -30,6 +31,9 @@ struct SettingsView: View {
         }
         .navigationBarHidden(true)
         .task { settingsVM.refreshData() }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active { settingsVM.refreshData() }
+        }
     }
     
     // MARK: - Header

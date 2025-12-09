@@ -10,6 +10,7 @@ import SwiftUI
 struct AutoScrollView: View {
     @ObservedObject var autoscrollVM: AutoScrollViewModel
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.scenePhase) private var scenePhase
     private var isDark: Bool { colorScheme == .dark }
     
     var body: some View {
@@ -31,6 +32,9 @@ struct AutoScrollView: View {
         }
         .navigationBarHidden(true)
         .task { autoscrollVM.refreshData() }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active { autoscrollVM.refreshData() }
+        }
     }
     
     // MARK: - Header

@@ -1,15 +1,15 @@
 // background.js
 
-// Obiekt przechowujący informację: { [tabId]: true/false }
+// Object storing information: { [tabId]: true/false }
 const tabResetMap = {};
 
-// Nasłuchujemy zmian w storage (czyli np. zmiana autoScrollEnabled lub scrollSpeed)
+// Listening for storage changes (e.g., autoScrollEnabled or scrollSpeed updates)
 browser.storage.onChanged.addListener((changes, areaName) => {
     if (areaName === "local") {
-        // Sprawdzamy, czy user włączył/wyłączył auto-scroll
+        // Check whether the user enabled/disabled auto-scroll
         if (changes.autoScrollEnabled) {
             const isEnabled = changes.autoScrollEnabled.newValue;
-            // Wysyłamy komunikat do wszystkich otwartych kart
+            // Send a message to all open tabs
             browser.tabs.query({})
             .then(tabs => {
                 tabs.forEach(tab => {
@@ -21,10 +21,10 @@ browser.storage.onChanged.addListener((changes, areaName) => {
             });
         }
         
-        // Sprawdzamy, czy user zmienił prędkość scrolla
+        // Check whether the user changed the scroll speed
         if (changes.scrollSpeed) {
             const newSpeed = changes.scrollSpeed.newValue;
-            // Wysyłamy komunikat do wszystkich otwartych kart
+            // Send a message to all open tabs
             browser.tabs.query({})
             .then(tabs => {
                 tabs.forEach(tab => {
@@ -38,19 +38,19 @@ browser.storage.onChanged.addListener((changes, areaName) => {
     }
 });
 
-// Nasłuch komunikatów z content scriptów lub z popup
+// Listener for messages from content scripts or popup
 browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.type === "SHOULD_RESET_AUTO_SCROLL") {
-        // Identyfikator karty, z której przyszła wiadomość
+        // Identifier of the tab from which the message came
         const tabId = sender.tab.id;
         
-        // Sprawdzamy czy w tej karcie już było resetowane auto-scroll
+        // Check whether auto-scroll has already been reset for this tab
         if (!tabResetMap[tabId]) {
-            // Pierwszy content script w tym tabie -> ustawiamy flagę i zwracamy "shouldReset = true"
+            // First content script in this tab → set the flag and return "shouldReset = true"
             tabResetMap[tabId] = true;
             sendResponse({ shouldReset: true });
         } else {
-            // Ktoś już to zrobił -> "shouldReset = false"
+            // Someone already did this → "shouldReset = false"
             sendResponse({ shouldReset: false });
         }
         
@@ -63,7 +63,7 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
             { action: "GET_SETTINGS" },
             (responseFromNative) => {
                 console.log("Received current settings:", responseFromNative);
-                // Odesłanie do popupu
+                // Sending back to the popup
                 sendResponse(responseFromNative);
             }
         );
@@ -161,17 +161,19 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
     
     if (message.action === "STORE_RESPONSE") {
-            browser.runtime.sendNativeMessage(
-                "com.drab.syver.Extension",
-                {
-                    action: "STORE_RESPONSE",
-                    data: message.data
-                },
-                (response) => {
-                    console.log("Native response (Store):", response);
-                    sendResponse({ received: true });
-                }
-            );
-            return true;
+        browser.runtime.sendNativeMessage(
+            "com.drab.syver.Extension",
+            {
+                action: "STORE_RESPONSE",
+                data: message.data
+            },
+            (response) => {
+                console.log("Native response (Store):", response);
+                if (response && typeof response.received !== "undefined") {
+                    sendResponse(response);
+                } else { sendResponse({ received: false, error: "No response from native" }); }
+            }
+        );
+        return true;
     }
 });

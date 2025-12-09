@@ -1,9 +1,9 @@
 // content.js
 
-// Klasa odpowiedzialna za automatyczne klikanie przycisków dot. Cookies
+// MARK: - Class responsible for automatically clicking cookie-related buttons
 class AutoCookies {
     constructor() {
-        // Słowa kluczowe do przycisków odrzucania
+        // Keywords for reject buttons
         this.REJECT_KEYWORDS = [
             "decline", "reject", "odrzuć", "nie zgadzam", "nie zgadzam się", "nie wyrażam zgody", "brak zgody",
             "nie akceptuj", "odrzuć wszystko", "odrzuć wszystkie", "odmowa", "disagree", "deny", "block",
@@ -14,7 +14,7 @@ class AutoCookies {
             "odrzuć opcjonalne pliki cookie", "odrzuć niewymagane", "odrzuć wszystkie poza niezbędnymi"
         ];
 
-        // Słowa kluczowe do przycisków akceptacji
+        // Keywords for accept buttons
         this.ACCEPT_KEYWORDS = [
             "accept", "agree", "allow", "consent", "approve", "understand", "permit", "confirm", "tylko niezbędne",
             "akceptuj", "zgadzam się", "zezwól", "potwierdzam", "zatwierdź", "przyjmuję", "rozumiem", "akceptuję",
@@ -25,7 +25,7 @@ class AutoCookies {
             "potwierdzam wybrane", "potwierdzam wszystkie", "tak, zgadzam się", "continue"
         ];
 
-        // Identyfikatory bannera cookies
+        // Identifiers of cookie banners
         this.COOKIE_BANNERS = [
             "cookie", "cookies", "ciasteczka", "ciasteczek", "cookie,", "cookies,", "cookies:", "privacy",
             "prywatność", "prywatność:", "ciasteczek,", "ciasteczka,", "cookie:", "preferences", "prywatności"
@@ -45,7 +45,7 @@ class AutoCookies {
 
     init() {
         window.addEventListener("load", () => {
-            // Po załadowaniu okna startujemy z kilkoma próbami klikania
+            // After the window loads, we start with several clicking attempts
             const attempts = [500, 1500, 2500, 4000];
 
             attempts.forEach((delay) => {
@@ -89,11 +89,11 @@ class AutoCookies {
     }
 
 
-    // Sprawdza czy element jest widoczny w dokumencie
+    // Checks whether an element is visible in the document
     isElementVisible(el) {
         if (!el) return false;
         const rect = el.getBoundingClientRect();
-        // Jest widoczny jeśli ma jakieś wymiary i jest w obszarze widocznym
+        // It is visible if it has some dimensions and is within the visible area
         return (
             rect.width > 0 && rect.height > 0 && rect.bottom >= 0 &&rect.right >= 0 &&
             rect.left <= (window.innerWidth || document.documentElement.clientWidth) &&
@@ -101,7 +101,7 @@ class AutoCookies {
         );
     }
 
-    // Przeszukuje wszystkie przyciski na stronie i klika w pierwszy pasujący do słów kluczowych
+    // Searches all buttons on the page and clicks the first one matching the keywords
     findAndClickButton(keywords) {
         if (this.alreadyClicked) return false;
 
@@ -111,7 +111,7 @@ class AutoCookies {
             const textContent = (el.textContent || "").toLowerCase().trim();
             const ariaLabel = (el.getAttribute("aria-label") || "").toLowerCase().trim();
 
-            // Sprawdzamy, czy element jest wewnątrz "cookie banner" (maks. 3 rodziców w górę)
+            // We check whether the element is inside a "cookie banner" (up to 3 parent levels up)
             let temp = el;
             let isCookieBanner = false;
             for (let i = 0; i < 3 && temp; i++) {
@@ -124,7 +124,7 @@ class AutoCookies {
             }
             if (!isCookieBanner) continue;
 
-            // Dopasowanie do słów kluczowych
+            // Match against keywords
             const found = keywords.some(keyword =>
                 textContent.includes(keyword) || ariaLabel.includes(keyword)
             );
@@ -133,26 +133,26 @@ class AutoCookies {
                 console.log(`[AutoCookies] Clicking the element: "${el.textContent}"`);
                 el.click();
                 this.alreadyClicked = true;
-                return true; // Udało się kliknąć
+                return true; // Click succeeded
             }
         }
-        return false; // Nie znaleziono nic do kliknięcia
+        return false; // Nothing was found to click
     }
 }
 
-// Klasa odpowiedzialna za automatyczne przewijanie
+// MARK: - Class responsible for automatic scrolling
 class AutoScroller {
     constructor(initialSpeed = 0.6) {
         this.speed = initialSpeed;
         this.isScrolling = false;
-        this.animationFrameId = null; // id zwracane przez requestAnimationFrame (potrzebne do zatrzymania animacji)
+        this.animationFrameId = null; // id returned by requestAnimationFrame (needed to stop the animation)
     }
 
     start() {
         if (this.isScrolling) return;
         this.isScrolling = true;
 
-        // Wyłączamy smooth scroll aby automatyczne przewijanie działało
+        // We disable smooth scroll so automatic scrolling works correctly
         document.documentElement.style.scrollBehavior = "auto";
 
         let lastTimestamp = null;
@@ -162,10 +162,10 @@ class AutoScroller {
                 lastTimestamp = timestamp;
             }
             
-            // Scroll zależy od rzeczywistego czasu
+            // Scroll amount depends on the actual time passed
             const delta = timestamp - lastTimestamp;
             lastTimestamp = timestamp;
-            const pixelsToScroll = this.speed * (delta / 15); // Max 1px na klatkę
+            const pixelsToScroll = this.speed * (delta / 15); // Max 1px per frame
 
             window.scrollBy(0, pixelsToScroll);
             this.animationFrameId = requestAnimationFrame(scrollStep);
@@ -193,14 +193,14 @@ class AutoScroller {
     }
 }
 
-// Klasa główna, odpowiedzialna za inicjalizację i zarządzanie logiką (AutoCookies, AutoScroller, nasłuchy zdarzeń i komunikaty)
+// MARK: - Main class responsible for initialization and managing logic (AutoCookies, AutoScroller, event listeners and messages)
 class Content {
     constructor() {
         this.autoCookies = new AutoCookies();
         this.autoScroller = new AutoScroller();
         this.handleUserScroll = this.handleUserScroll.bind(this);
 
-        // Nasłuch komunikatów (zmiana włącz/wyłącz, zmiana prędkości) od background/popup
+        // Listener for messages (enable/disable toggle, speed change) from background/popup
         browser.runtime.onMessage.addListener((message) => {
             switch (message.type) {
                 case "SCROLL_SPEED_CHANGED": {
@@ -218,9 +218,9 @@ class Content {
             }
         });
 
-        // Nasłuch na komunikat o pobranie zawartości strony
+        // Listener for a message requesting page content
         browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
-            // Zakończ działanie, jeśli jesteśmy w ramce
+            // Stop execution if we are inside a frame
             if (window.self !== window.top) {
                 return false;
             }
@@ -263,35 +263,35 @@ class Content {
         let touchStartY = 0;
         let touchStartTime = 0;
         
-        // Pobieramy punkt początkowy dotyku
+        // Get the starting touch point
         window.addEventListener("touchstart", (e) => {
             const touch = e.touches[0];
             touchStartX = touch.clientX;
             touchStartY = touch.clientY;
             touchStartTime = Date.now();
-        }, { passive: true }); // passive: true poprawia wydajność scrollowania
+        }, { passive: true }); // passive: true improves scroll performance
         
-        // Analizujemy ruch po oderwaniu palca
+        // Analyze the movement after the finger is lifted
         window.addEventListener("touchend", async (e) => {
             const touch = e.changedTouches[0];
             const touchEndX = touch.clientX;
             const touchEndY = touch.clientY;
             const touchDuration = Date.now() - touchStartTime;
             
-            // Obliczamy przesunięcia
-            const diffX = touchStartX - touchEndX; // Dodatnie = swipe w lewo, Ujemne = swipe w prawo
-            const diffY = touchStartY - touchEndY; // Używane do wykrycia czy to nie był scroll pionowy
+            // Calculate the offsets
+            const diffX = touchStartX - touchEndX; // Positive = swipe left, Negative = swipe right
+            const diffY = touchStartY - touchEndY; // Used to detect whether it wasn’t a vertical scroll
             
-            // Konfiguracja czułości
-            const minSwipeDistance = 80; // Minimalna długość swipe'a w poziomie (px)
-            const maxVerticalDeviation = 60; // Maksymalne odchylenie w pionie (px) - żeby nie łapało przy przewijaniu strony
-            const maxDuration = 500; // Maksymalny czas trwania gestu (ms)
+            // Sensitivity configuration
+            const minSwipeDistance = 80; // Minimum horizontal swipe distance (px)
+            const maxVerticalDeviation = 60; // Maximum vertical deviation (px) – to avoid triggering during normal page scrolling
+            const maxDuration = 500; // Maximum gesture duration (ms)
             
-            // Warunki wykrycia poprawnego gestu
+            // Conditions for detecting a valid gesture
             const isHorizontalSwipe =
-            touchDuration < maxDuration && // Gest był wystarczająco szybki
-            Math.abs(diffX) > minSwipeDistance && // Przesunięcie poziome jest wystarczające
-            Math.abs(diffY) < maxVerticalDeviation; // Przesunięcie pionowe jest małe (to nie jest scroll strony w dół)
+            touchDuration < maxDuration && // The gesture was fast enough
+            Math.abs(diffX) > minSwipeDistance && // Horizontal movement is large enough
+            Math.abs(diffY) < maxVerticalDeviation; // Vertical movement is small (this is not a page scroll down)
             
             if (!isHorizontalSwipe) return;
             
@@ -306,7 +306,7 @@ class Content {
                 
                 if (this.autoScroller.isScrolling) return;
                 
-                // Ustawiamy prędkość: najpierw z hosta, potem z local storage, na końcu default
+                // Set the speed: first from the host, then from local storage, and finally default
                 if (hostSettings?.scrollSpeed !== undefined) {
                     this.autoScroller.setSpeed(hostSettings.scrollSpeed);
                 } else {
@@ -322,14 +322,14 @@ class Content {
     }
 
 
-    // Główna inicjalizacja Content Scriptu
+    // Main initialization of the content script
     async init() {
         try {
-            // Pobieramy ustawienia z background -> Swift
+            // Fetch settings from background -> Swift
             const hostSettings = await this.fetchCurrentSettingsFromHost();
             const cookieClickerEnabledFromHost = !!hostSettings.cookieClickerEnabled;
             
-            // Ustawiamy AutoCookies w zależności od aktualnych ustawień
+            // Configure AutoCookies based on current settings
             const rawAction = hostSettings.cookieClickerActionRaw;
             const actionsOrder = this.mapCookieActionRawToOrder(rawAction);
             
@@ -337,7 +337,7 @@ class Content {
                 this.autoCookies.setEnabledState(true, actionsOrder, hostSettings.cookieClickerCounter ?? -1);
             } else { this.autoCookies.setEnabledState(false); }
             
-            // Obsługa auto-scroll
+            // Auto-scroll handling
             const response = await browser.runtime.sendMessage({ type: "SHOULD_RESET_AUTO_SCROLL" });
             if (response.shouldReset) {
                 await browser.storage.local.set({ autoScrollEnabled: false });
@@ -345,20 +345,20 @@ class Content {
             const { scrollSpeed = 0.6 } = await browser.storage.local.get("scrollSpeed");
             this.autoScroller.setSpeed(scrollSpeed);
             
-            // Podpinamy nasłuchy
+            // Attach listeners
             this.addManualScrollListeners();
             this.addPageExitListener();
             
-            // Inicjujemy AutoCookies
+            // Initialize AutoCookies
             this.autoCookies.init();
             
-            // Gest do wyzwalania AutoScrolla
+            // Gesture for triggering AutoScroll
             this.addGestureScrollTrigger();
             
         } catch (err) { console.error("Error initializing content script:", err); }
     }
 
-    // Helper do pobrania bieżących ustawień
+    // Helper for fetching current settings
     fetchCurrentSettingsFromHost() {
         return new Promise((resolve, reject) => {
             browser.runtime.sendMessage({ action: "GET_SETTINGS" }, (response) => {
@@ -381,7 +381,7 @@ class Content {
         window.addEventListener("keydown", this.handleUserScroll, { passive: true });
     }
     
-    // Mapuje raw value CookieAction z host app na kolejność akcji AutoCookies
+    // Maps CookieAction raw value from the host app to the AutoCookies actions order
     mapCookieActionRawToOrder(raw) {
         if (!raw || typeof raw !== "string") return [];
         
@@ -409,7 +409,7 @@ class Content {
             return ["reject"];
         }
         
-        // domyślnie tylko reject
+        // by default: only reject
         return ["reject"];
     }
 
@@ -437,6 +437,6 @@ class Content {
     }
 }
 
-// Tworzymy instancję i wywołujemy inicjalizację
+// Create an instance and run initialization
 const content = new Content();
 content.init();
