@@ -81,12 +81,9 @@ final class AppCoordinator: ObservableObject, AppCoordinating {
     
     func start() { path = NavigationPath() }
     
-    // nawigacja deklaratywnie przez path
     func push(_ route: Route) { path.append(route) }
     
-    func pop() {
-        if !path.isEmpty { path.removeLast() }
-    }
+    func pop() { if !path.isEmpty { path.removeLast() } }
     
     func popToRoot() { path = NavigationPath() }
     
@@ -140,7 +137,7 @@ final class AppCoordinator: ObservableObject, AppCoordinating {
                 SummariesView(summariesVM: summariesVM)
             } else { ProgressView() }
             
-        case .summary:
+        case .details:
             if let summaryVM = summaryVM {
                 SummaryDetailView(summaryVM: summaryVM)
             } else { ProgressView() }
@@ -161,20 +158,18 @@ final class AppCoordinator: ObservableObject, AppCoordinating {
             } else { ProgressView() }
         }
     }
-    
-    /*
      
      // przykładowy flow: start profile flow (może zwracać wynik)
-     func startProfileFlow(userID: String) async -> Bool {
-     // możesz uruchomić childCoordinator i oczekiwać rezultatu
-     let child = ProfileCoordinator(parent: self, userID: userID)
-     childCoordinators.append(child)
-     child.start()
-     // przykładowy wynik (synchronizacja, async/await)
-     let result = await child.waitForCompletion()
-     // usuń child
-     childCoordinators.removeAll { $0 === child }
-     return result
-     }
-     */
+    /*func startProfileFlow(userID: String) async -> Bool {
+        // możesz uruchomić childCoordinator i oczekiwać rezultatu
+        let child = ProfileCoordinator(parent: self, userID: userID)
+        childCoordinators.append(child)
+        child.start()
+        // przykładowy wynik (synchronizacja, async/await)
+        let result = await child.waitForCompletion()
+        // usuń child
+        childCoordinators.removeAll { $0 === child }
+        return result
+    }
+    */
 }

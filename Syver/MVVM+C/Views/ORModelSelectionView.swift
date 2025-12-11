@@ -20,7 +20,7 @@ struct ORModelSelectionView: View {
                 .ignoresSafeArea()
             
             VStack(spacing: 0) {
-                // vixed header & filters area
+                // header & filters area
                 VStack(spacing: 16) {
                     header
                     searchAndFilters
@@ -94,6 +94,7 @@ struct ORModelSelectionView: View {
             HStack(spacing: 12) {
                 Image(systemName: "magnifyingglass")
                     .foregroundColor(.gray)
+                
                 TextField("Search models...", text: $modelVM.searchText)
                     .textFieldStyle(.plain)
                     .foregroundColor(isDark ? .white : .black)
@@ -288,7 +289,7 @@ struct ORModelSelectionView: View {
                 .font(.subheadline)
                 .foregroundColor(.gray)
         }
-        .padding(.top, 50)
+        .padding(.top, 60)
     }
     
     private func formatContext(_ value: Double) -> String {

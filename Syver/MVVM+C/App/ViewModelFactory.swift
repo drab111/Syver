@@ -61,7 +61,7 @@ final class ViewModelFactory {
     }
     
     func makeSummariesViewModel(coordinator: AppCoordinating) -> SummariesViewModel {
-        SummariesViewModel(coordinator: coordinator)
+        SummariesViewModel(coordinator: coordinator, dataStoreService: dataStoreService)
     }
     
     func makeSummaryDetailViewModel(coordinator: AppCoordinating) -> SummaryDetailViewModel {

@@ -16,5 +16,5 @@ enum Route: Hashable {
     case orabout, orapi, ormodel
     
     // Summaries
-    case summaries, summary(Summary)
+    case summaries, details(Summary)
 }

@@ -37,6 +37,7 @@ final class ORModelSelectionViewModel: ObservableObject {
     private let preferencesService: PreferencesServiceProtocol
     
     private var allModels: [AIModel] = [] // cache for filtering
+    private var isLoaded: Bool = false
     
     init(coordinator: AppCoordinating, dataStoreService: DataStoreServiceProtocol, aiModelService: AIModelServiceProtocol, preferencesService: PreferencesServiceProtocol) {
         self.coordinator = coordinator
@@ -51,9 +52,12 @@ final class ORModelSelectionViewModel: ObservableObject {
     func refreshData() { self.selectedModelName = preferencesService.selectedModel }
     
     func loadModels() async {
-        guard !isLoading else { return }
+        guard !isLoaded, !isLoading else { return }
         isLoading = true
-        defer { isLoading = false }
+        defer {
+            isLoaded = true
+            isLoading = false
+        }
         
         // attempt to fetch locally
         if let localModels = try? await dataStoreService.fetchAllModels(), !localModels.isEmpty {
