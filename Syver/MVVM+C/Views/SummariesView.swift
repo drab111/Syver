@@ -5,12 +5,10 @@
 //  Created by Wiktor Drab on 26/11/2025.
 //
 
-import SwiftData
 import SwiftUI
 
 struct SummariesView: View {
     @ObservedObject var summariesVM: SummariesViewModel
-    @Query(sort: [SortDescriptor(\Summary.createdAt, order: .reverse)]) private var summaries: [Summary]
     @FocusState private var isSearchFocused: Bool
     @Environment(\.colorScheme) private var colorScheme
     private var isDark: Bool { colorScheme == .dark }
@@ -32,28 +30,19 @@ struct SummariesView: View {
                 .padding(.top, 20)
                 .padding(.bottom, 10)
                 
-                
                 // scrollable content
                 ScrollView(showsIndicators: false) {
-                    if summariesVM.filteredSummaries.isEmpty {
-                        emptyState
-                            .padding(.top, 60)
-                    } else {
-                        summariesList
-                            .padding(.top, 20)
-                            .padding(.bottom, 40)
-                            .padding(.horizontal, 16)
-                    }
+                    summariesList
+                        .padding(.top, 20)
+                        .padding(.bottom, 40)
+                        .padding(.horizontal, 16)
                 }
             }
             .ignoresSafeArea(edges: .bottom)
         }
         .navigationBarHidden(true)
         .onTapGesture { isSearchFocused = false }
-        .onChange(of: summaries) { _, newSummary in
-            summariesVM.updateLocalCache(newSummary)
-        }
-        .task { summariesVM.updateLocalCache(summaries) }
+        .task { await summariesVM.loadSummaries(reset: true) }
     }
     
     // MARK: - Header
@@ -100,6 +89,7 @@ struct SummariesView: View {
                 .focused($isSearchFocused)
                 .textInputAutocapitalization(.never)
                 .onSubmit { isSearchFocused = false }
+                .onChange(of: summariesVM.searchText) { summariesVM.onSearchTextChanged() }
             
             if !summariesVM.searchText.isEmpty {
                 Button { summariesVM.searchText = "" } label: {
@@ -127,6 +117,7 @@ struct SummariesView: View {
                     Button {
                         UIImpactFeedbackGenerator(style: .soft).impactOccurred()
                         withAnimation { summariesVM.selectedCategory = category }
+                        summariesVM.onCategoryChanged()
                     } label: {
                         Text(category)
                             .font(.subheadline)
@@ -165,13 +156,21 @@ struct SummariesView: View {
     
     @ViewBuilder
     private var summariesList: some View {
-        if summariesVM.filteredSummaries.isEmpty {
+        if summariesVM.summaries.isEmpty && !summariesVM.isLoading {
             emptyState
                 .padding(.top, 60)
         } else {
             LazyVStack(spacing: 12) {
-                ForEach(summariesVM.filteredSummaries) { summary in
+                ForEach(summariesVM.summaries, id: \.id) { summary in
                     summaryRow(summary)
+                }
+                
+                if summariesVM.canLoadMore {
+                    ProgressView()
+                        .frame(maxWidth: .infinity, minHeight: 50)
+                        .onAppear { // this will trigger when the user scrolls to the bottom
+                            Task { await summariesVM.loadMoreContent() }
+                        }
                 }
             }
         }

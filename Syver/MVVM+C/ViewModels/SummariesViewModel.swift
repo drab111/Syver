@@ -10,9 +10,20 @@ import SwiftUI
 @MainActor
 final class SummariesViewModel: ObservableObject {
     // MARK: - Properties
-    @Published private(set) var summaries: [Summary] = []
+    
+    // UI State
+    @Published var summaries: [Summary] = []
+    @Published var isLoading: Bool = false
+    
+    // Filters
     @Published var searchText: String = ""
     @Published var selectedCategory: String = "All"
+    
+    // Pagination
+    @Published var canLoadMore = true
+    private let pageSize = 20
+    private var currentPage = 0
+    private var searchTask: Task<Void, Never>?
     
     // Dependencies
     private weak var coordinator: AppCoordinating?
@@ -27,22 +38,53 @@ final class SummariesViewModel: ObservableObject {
     
     // MARK: - Data Loading
     
-    func updateLocalCache(_ items: [Summary]) { summaries = items }
-    
-    // MARK: - Filtering Logic
-    
-    var filteredSummaries: [Summary] {
-        summaries.filter { summary in
-            // 1. Category Filter
-            let categoryMatch = (selectedCategory == "All") || (summary.category == selectedCategory)
+    func onSearchTextChanged() {
+        // cancel the previous task (if the user is typing quickly)
+        searchTask?.cancel()
+        
+        // create a new task
+        searchTask = Task {
+            // wait 0.5 seconds (debounce)
+            try? await Task.sleep(nanoseconds: 500_000_000)
             
-            // 2. Search Filter
-            let searchMatch = searchText.isEmpty ||
-            summary.text.localizedCaseInsensitiveContains(searchText) ||
-            summary.url.localizedCaseInsensitiveContains(searchText) ||
-            summary.category.localizedCaseInsensitiveContains(searchText)
+            // if the task has not been cancelled (because the user did not type another character), load the data
+            if !Task.isCancelled { await loadSummaries(reset: true) }
+        }
+    }
+    
+    func onCategoryChanged() {
+        searchTask?.cancel()
+        Task { await loadSummaries(reset: true) }
+    }
+    
+    func loadMoreContent() async { await loadSummaries(reset: false) }
+    
+    func loadSummaries(reset: Bool) async {
+        if reset {
+            currentPage = 0
+            canLoadMore = true
+            summaries = []
+        }
+        
+        guard !isLoading && (canLoadMore || reset) else { return }
+        
+        isLoading = true
+        defer { isLoading = false }
+        
+        if let newItems = try? await dataStoreService.fetchSummariesPaged(offset: currentPage * pageSize, limit: pageSize, category: selectedCategory, searchText: searchText) {
+            if Task.isCancelled { return }
             
-            return categoryMatch && searchMatch
+            canLoadMore = false // flag for multiple view refreshes when pageSize is small
+            withAnimation {
+                if reset {
+                    summaries = newItems
+                } else { summaries.append(contentsOf: newItems) }
+            }
+            canLoadMore = true
+            
+            // check if we fetched a full batch - if fewer, it means we've reached the end of the database
+            canLoadMore = newItems.count == pageSize
+            if canLoadMore { currentPage += 1 }
         }
     }
     
@@ -50,11 +92,16 @@ final class SummariesViewModel: ObservableObject {
     
     func createSummary() async {
         if let summary = try? await dataStoreService.createSummary(url: "https://example.com", text: "New Summary", category: "Unknown") {
+            searchTask?.cancel()
+            Task { await loadSummaries(reset: true) }
             coordinator?.push(.details(summary))
         }
     }
     
-    func deleteSummary(_ summary: Summary) async { try? await dataStoreService.deleteSummary(summary) }
+    func deleteSummary(_ summary: Summary) async {
+        try? await dataStoreService.deleteSummary(summary)
+        withAnimation { summaries.removeAll { $0.id == summary.id } }
+    }
     
     func openSummaryDetails(_ summary: Summary) { coordinator?.push(.details(summary)) }
     

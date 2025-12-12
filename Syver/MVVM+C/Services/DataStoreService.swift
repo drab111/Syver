@@ -12,6 +12,7 @@ import SwiftData
 protocol DataStoreServiceProtocol {
     // Summaries
     func fetchSummaries(sortedBy: SortDescriptor<Summary>) async throws -> [Summary]
+    func fetchSummariesPaged(offset: Int, limit: Int, category: String, searchText: String) async throws -> [Summary]
     func createSummary(url: String, text: String, category: String) async throws -> Summary
     func updateSummary(_ summary: Summary, text: String, category: String) async throws
     func deleteSummary(_ summary: Summary) async throws
@@ -37,6 +38,32 @@ final class DataStoreService: DataStoreServiceProtocol {
     func fetchSummaries(sortedBy: SortDescriptor<Summary> = SortDescriptor(\.createdAt, order: .reverse)) async throws -> [Summary] {
         let req = FetchDescriptor<Summary>(sortBy: [sortedBy])
         return try context.fetch(req)
+    }
+    
+    func fetchSummariesPaged(offset: Int, limit: Int, category: String, searchText: String) async throws -> [Summary] {
+        let filterCategory = category == "All" ? nil : category
+        let search = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let isSearchEmpty = search.isEmpty
+        
+        // we need to handle the logic: (category matches OR is "All") AND (search is empty OR text matches)
+        let predicate = #Predicate<Summary> { summary in
+            // category
+            (filterCategory == nil || summary.category == filterCategory!) &&
+            
+            // search
+            (isSearchEmpty ||
+             summary.text.localizedStandardContains(search) ||
+             summary.url.localizedStandardContains(search) ||
+             summary.category.localizedStandardContains(search))
+        }
+        
+        var descriptor = FetchDescriptor<Summary>(predicate: predicate, sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
+        
+        // pagination
+        descriptor.fetchLimit = limit
+        descriptor.fetchOffset = offset
+        
+        return try context.fetch(descriptor)
     }
     
     func createSummary(url: String, text: String, category: String) async throws -> Summary {

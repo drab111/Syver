@@ -10,6 +10,7 @@ import SwiftUI
 
 protocol PreferencesServiceProtocol: AnyObject { // protocol will always be implemented by class
     var hasAcceptedTerms: Bool { get set }
+    var summariesOpenCount: Int { get set }
     var selectedModel: String { get set }
     var selectedModelID: String { get set }
     var autoScrollEnabled: Bool { get set }
@@ -32,6 +33,9 @@ final class PreferencesService: ObservableObject, PreferencesServiceProtocol {
     
     @AppStorage("hasAcceptedTerms", store: store)
     var hasAcceptedTerms: Bool = false
+    
+    @AppStorage("summariesOpenCount", store: store)
+    var summariesOpenCount: Int = 0
     
     @AppStorage("selectedModel", store: store)
     var selectedModel: String = "—"

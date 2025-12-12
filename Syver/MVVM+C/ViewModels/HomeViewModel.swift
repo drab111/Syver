@@ -5,6 +5,7 @@
 //  Created by Wiktor Drab on 21/11/2025.
 //
 
+import StoreKit
 import SwiftUI
 
 @MainActor
@@ -40,6 +41,7 @@ final class HomeViewModel: ObservableObject {
         self.aiModelService = aiModelService
         self.preferencesService = preferencesService
         self.hasAcceptedTerms = preferencesService.hasAcceptedTerms
+        preferencesService.summariesOpenCount += 1
         refreshData()
     }
     
@@ -115,6 +117,15 @@ final class HomeViewModel: ObservableObject {
         return true
     }
     
+    // MARK: - Review Request
+    
+    private func requestAppReview() {
+        if let scene = UIApplication.shared.connectedScenes
+            .first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene {
+            AppStore.requestReview(in: scene)
+        }
+    }
+    
     // MARK: - Navigation actions that forward to coordinator
     
     func openInfo() { coordinator?.push(.info) }
@@ -124,7 +135,10 @@ final class HomeViewModel: ObservableObject {
     func openAutoScroll() { coordinator?.push(.autoscroll) }
     func openContentBlocker() { coordinator?.push(.blocker) }
     func openCookieClicker() { coordinator?.push(.clicker) }
-    func openAISummaries() { coordinator?.push(.summaries) }
+    func openAISummaries() {
+        coordinator?.push(.summaries)
+        if preferencesService.summariesOpenCount >= 10 { requestAppReview() }
+    }
     func openORAbout() { coordinator?.push(.orabout) }
     func openORAPIKey() { coordinator?.push(.orapi) }
     func openORModel() { coordinator?.push(.ormodel) }
