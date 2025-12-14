@@ -10,6 +10,7 @@ import SwiftUI
 struct SummariesView: View {
     @ObservedObject var summariesVM: SummariesViewModel
     @FocusState private var isSearchFocused: Bool
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var colorScheme
     private var isDark: Bool { colorScheme == .dark }
     
@@ -24,6 +25,7 @@ struct SummariesView: View {
                     header
                     searchBar
                     categoryTabs
+                    cloudUnavailableBanner
                     Divider()
                 }
                 .padding(.horizontal, 16)
@@ -42,7 +44,13 @@ struct SummariesView: View {
         }
         .navigationBarHidden(true)
         .onTapGesture { isSearchFocused = false }
-        .task { await summariesVM.loadSummaries(reset: true) }
+        .task {
+            await summariesVM.refreshCloudStatus()
+            await summariesVM.loadSummaries(reset: true)
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active { Task { await summariesVM.refreshCloudStatus() } }
+        }
     }
     
     // MARK: - Header
@@ -132,6 +140,23 @@ struct SummariesView: View {
                     }
                 }
             }
+        }
+    }
+    
+    // MARK: - iCloud Banner
+    @ViewBuilder
+    private var cloudUnavailableBanner: some View {
+        if !summariesVM.isCloudAvailable {
+            HStack(spacing: 10) {
+                Image(systemName: "icloud.slash")
+                Text("iCloud is disabled. Summaries won’t sync and new ones from Safari may not appear.")
+                    .font(.caption)
+            }
+            .foregroundColor(.orange.opacity(0.8))
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .transition(.opacity)
         }
     }
     

@@ -34,11 +34,13 @@ final class HomeViewModel: ObservableObject {
     private let dataStoreService: DataStoreServiceProtocol
     private let aiModelService: AIModelServiceProtocol
     private let preferencesService: PreferencesServiceProtocol
+    private let appReviewService: AppReviewServiceProtocol
     
-    init(coordinator: AppCoordinating, dataStoreService: DataStoreServiceProtocol, aiModelService: AIModelServiceProtocol, preferencesService: PreferencesServiceProtocol) {
+    init(coordinator: AppCoordinating, dataStoreService: DataStoreServiceProtocol, aiModelService: AIModelServiceProtocol, appReviewService: AppReviewServiceProtocol, preferencesService: PreferencesServiceProtocol) {
         self.coordinator = coordinator
         self.dataStoreService = dataStoreService
         self.aiModelService = aiModelService
+        self.appReviewService = appReviewService
         self.preferencesService = preferencesService
         self.hasAcceptedTerms = preferencesService.hasAcceptedTerms
         preferencesService.summariesOpenCount += 1
@@ -117,15 +119,6 @@ final class HomeViewModel: ObservableObject {
         return true
     }
     
-    // MARK: - Review Request
-    
-    private func requestAppReview() {
-        if let scene = UIApplication.shared.connectedScenes
-            .first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene {
-            AppStore.requestReview(in: scene)
-        }
-    }
-    
     // MARK: - Navigation actions that forward to coordinator
     
     func openInfo() { coordinator?.push(.info) }
@@ -137,7 +130,7 @@ final class HomeViewModel: ObservableObject {
     func openCookieClicker() { coordinator?.push(.clicker) }
     func openAISummaries() {
         coordinator?.push(.summaries)
-        if preferencesService.summariesOpenCount >= 10 { requestAppReview() }
+        if preferencesService.summariesOpenCount == 15 { appReviewService.requestAppReview() }
     }
     func openORAbout() { coordinator?.push(.orabout) }
     func openORAPIKey() { coordinator?.push(.orapi) }

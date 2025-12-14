@@ -14,7 +14,7 @@ protocol DataStoreServiceProtocol {
     func fetchSummaries(sortedBy: SortDescriptor<Summary>) async throws -> [Summary]
     func fetchSummariesPaged(offset: Int, limit: Int, category: String, searchText: String) async throws -> [Summary]
     func createSummary(url: String, text: String, category: String) async throws -> Summary
-    func updateSummary(_ summary: Summary, text: String, category: String) async throws
+    func updateSummary(_ summary: Summary, url: String, text: String, category: String) async throws
     func deleteSummary(_ summary: Summary) async throws
 
     // AIModel caching
@@ -75,7 +75,8 @@ final class DataStoreService: DataStoreServiceProtocol {
         return summary
     }
     
-    func updateSummary(_ summary: Summary, text: String, category: String) async throws {
+    func updateSummary(_ summary: Summary, url: String, text: String, category: String) async throws {
+        summary.url = url
         summary.text = text
         summary.category = category
         summary.updatedAt = Date()

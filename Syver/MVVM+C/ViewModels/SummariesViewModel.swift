@@ -14,6 +14,7 @@ final class SummariesViewModel: ObservableObject {
     // UI State
     @Published var summaries: [Summary] = []
     @Published var isLoading: Bool = false
+    @Published var isCloudAvailable: Bool = true
     
     // Filters
     @Published var searchText: String = ""
@@ -28,12 +29,14 @@ final class SummariesViewModel: ObservableObject {
     // Dependencies
     private weak var coordinator: AppCoordinating?
     private let dataStoreService: DataStoreServiceProtocol
+    private let cloudAvailabilityService: CloudAvailabilityServiceProtocol
     
-    let categories = ["All", "Lifestyle", "Health", "Technology", "Politics", "Business", "Science", "Sports", "No Content", "Unknown"]
+    let categories = ["All"] + SummaryCategory.allCases.map { $0.rawValue }
     
-    init(coordinator: AppCoordinating, dataStoreService: DataStoreServiceProtocol) {
+    init(coordinator: AppCoordinating, dataStoreService: DataStoreServiceProtocol, cloudAvailabilityService: CloudAvailabilityServiceProtocol) {
         self.coordinator = coordinator
         self.dataStoreService = dataStoreService
+        self.cloudAvailabilityService = cloudAvailabilityService
     }
     
     // MARK: - Data Loading
@@ -106,4 +109,11 @@ final class SummariesViewModel: ObservableObject {
     func openSummaryDetails(_ summary: Summary) { coordinator?.push(.details(summary)) }
     
     func goBack() { coordinator?.pop() }
+    
+    // MARK: - Cloud Status
+    
+    func refreshCloudStatus() async {
+        await cloudAvailabilityService.refresh()
+        withAnimation { isCloudAvailable = cloudAvailabilityService.isAvailable }
+    }
 }

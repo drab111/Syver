@@ -9,8 +9,8 @@ import SwiftUI
 
 struct SettingsView: View {
     @ObservedObject var settingsVM: SettingsViewModel
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.colorScheme) private var colorScheme
     private var isDark: Bool { colorScheme == .dark }
     
     var body: some View {

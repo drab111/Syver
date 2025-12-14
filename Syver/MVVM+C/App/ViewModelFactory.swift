@@ -14,6 +14,8 @@ final class ViewModelFactory {
     private let dataStoreService: DataStoreServiceProtocol
     private let aiModelService: AIModelServiceProtocol
     private let preferencesService: PreferencesServiceProtocol
+    private let appReviewService: AppReviewServiceProtocol
+    private let cloudAvailabilityService: CloudAvailabilityServiceProtocol
     
     init(modelContext: ModelContext) {
         self.modelContext = modelContext
@@ -21,6 +23,8 @@ final class ViewModelFactory {
         let apiClient = APIClient()
         self.aiModelService = AIModelService(apiClient: apiClient)
         self.preferencesService = PreferencesService()
+        self.appReviewService = AppReviewService()
+        self.cloudAvailabilityService = CloudAvailabilityService()
     }
     
     func makeHomeViewModel(coordinator: AppCoordinating) -> HomeViewModel {
@@ -28,6 +32,7 @@ final class ViewModelFactory {
             coordinator: coordinator,
             dataStoreService: dataStoreService,
             aiModelService: aiModelService,
+            appReviewService: appReviewService,
             preferencesService: preferencesService
         )
     }
@@ -61,11 +66,15 @@ final class ViewModelFactory {
     }
     
     func makeSummariesViewModel(coordinator: AppCoordinating) -> SummariesViewModel {
-        SummariesViewModel(coordinator: coordinator, dataStoreService: dataStoreService)
+        SummariesViewModel(
+            coordinator: coordinator,
+            dataStoreService: dataStoreService,
+            cloudAvailabilityService: cloudAvailabilityService
+        )
     }
     
-    func makeSummaryDetailViewModel(coordinator: AppCoordinating) -> SummaryDetailViewModel {
-        SummaryDetailViewModel(coordinator: coordinator)
+    func makeSummaryDetailViewModel(summary: Summary, coordinator: AppCoordinating) -> SummaryDetailViewModel {
+        SummaryDetailViewModel(coordinator: coordinator, summary: summary, dataStoreService: dataStoreService)
     }
     
     func makeORAboutViewModel(coordinator: AppCoordinating) -> ORAboutViewModel {
