@@ -5,6 +5,7 @@
 //  Created by Wiktor Drab on 21/11/2025.
 //
 
+import StoreKit
 import SwiftUI
 
 @MainActor
@@ -33,13 +34,16 @@ final class HomeViewModel: ObservableObject {
     private let dataStoreService: DataStoreServiceProtocol
     private let aiModelService: AIModelServiceProtocol
     private let preferencesService: PreferencesServiceProtocol
+    private let appReviewService: AppReviewServiceProtocol
     
-    init(coordinator: AppCoordinating, dataStoreService: DataStoreServiceProtocol, aiModelService: AIModelServiceProtocol, preferencesService: PreferencesServiceProtocol) {
+    init(coordinator: AppCoordinating, dataStoreService: DataStoreServiceProtocol, aiModelService: AIModelServiceProtocol, appReviewService: AppReviewServiceProtocol, preferencesService: PreferencesServiceProtocol) {
         self.coordinator = coordinator
         self.dataStoreService = dataStoreService
         self.aiModelService = aiModelService
+        self.appReviewService = appReviewService
         self.preferencesService = preferencesService
         self.hasAcceptedTerms = preferencesService.hasAcceptedTerms
+        preferencesService.summariesOpenCount += 1
         refreshData()
     }
     
@@ -124,7 +128,10 @@ final class HomeViewModel: ObservableObject {
     func openAutoScroll() { coordinator?.push(.autoscroll) }
     func openContentBlocker() { coordinator?.push(.blocker) }
     func openCookieClicker() { coordinator?.push(.clicker) }
-    func openAISummaries() { coordinator?.push(.summaries) }
+    func openAISummaries() {
+        coordinator?.push(.summaries)
+        if preferencesService.summariesOpenCount == 15 { appReviewService.requestAppReview() }
+    }
     func openORAbout() { coordinator?.push(.orabout) }
     func openORAPIKey() { coordinator?.push(.orapi) }
     func openORModel() { coordinator?.push(.ormodel) }

@@ -37,7 +37,6 @@ final class AppCoordinator: ObservableObject, AppCoordinating {
     private var blockerVM: ContentBlockerViewModel?
     private var clickerVM: CookieClickerViewModel?
     private var summariesVM: SummariesViewModel?
-    private var summaryVM: SummaryDetailViewModel?
     private var aboutVM: ORAboutViewModel?
     private var apiVM: ORAPIKeyViewModel?
     private var modelVM: ORModelSelectionViewModel?
@@ -58,7 +57,6 @@ final class AppCoordinator: ObservableObject, AppCoordinating {
         self.blockerVM = vmFactory.makeContentBlockerViewModel(coordinator: self)
         self.clickerVM = vmFactory.makeCookieClickerViewModel(coordinator: self)
         self.summariesVM = vmFactory.makeSummariesViewModel(coordinator: self)
-        self.summaryVM = vmFactory.makeSummaryDetailViewModel(coordinator: self)
         self.aboutVM = vmFactory.makeORAboutViewModel(coordinator: self)
         self.apiVM = vmFactory.makeORAPIKeyViewModel(coordinator: self)
         self.modelVM = vmFactory.makeORModelSelectionViewModel(coordinator: self)
@@ -81,12 +79,9 @@ final class AppCoordinator: ObservableObject, AppCoordinating {
     
     func start() { path = NavigationPath() }
     
-    // nawigacja deklaratywnie przez path
     func push(_ route: Route) { path.append(route) }
     
-    func pop() {
-        if !path.isEmpty { path.removeLast() }
-    }
+    func pop() { if !path.isEmpty { path.removeLast() } }
     
     func popToRoot() { path = NavigationPath() }
     
@@ -140,9 +135,10 @@ final class AppCoordinator: ObservableObject, AppCoordinating {
                 SummariesView(summariesVM: summariesVM)
             } else { ProgressView() }
             
-        case .summary:
-            if let summaryVM = summaryVM {
-                SummaryDetailView(summaryVM: summaryVM)
+        case .details(let summary): // VM must have its state reset here because each summary is different
+            if let vmFactory {
+                let detailsVM = vmFactory.makeSummaryDetailViewModel(summary: summary, coordinator: self)
+                SummaryDetailView(detailsVM: detailsVM)
             } else { ProgressView() }
             
         case .orabout:
@@ -161,20 +157,4 @@ final class AppCoordinator: ObservableObject, AppCoordinating {
             } else { ProgressView() }
         }
     }
-    
-    /*
-     
-     // przykładowy flow: start profile flow (może zwracać wynik)
-     func startProfileFlow(userID: String) async -> Bool {
-     // możesz uruchomić childCoordinator i oczekiwać rezultatu
-     let child = ProfileCoordinator(parent: self, userID: userID)
-     childCoordinators.append(child)
-     child.start()
-     // przykładowy wynik (synchronizacja, async/await)
-     let result = await child.waitForCompletion()
-     // usuń child
-     childCoordinators.removeAll { $0 === child }
-     return result
-     }
-     */
 }
