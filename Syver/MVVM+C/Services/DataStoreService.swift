@@ -67,9 +67,7 @@ final class DataStoreService: DataStoreServiceProtocol {
     }
     
     func createSummary(url: String, text: String, category: String) async throws -> Summary {
-        let summary = Summary(url: url, text: text, category: category)
-        summary.createdAt = Date()
-        summary.updatedAt = Date()
+        let summary = Summary(url: url, text: text, category: category, createdAt: Date(), updatedAt: Date())
         context.insert(summary)
         try context.save()
         return summary

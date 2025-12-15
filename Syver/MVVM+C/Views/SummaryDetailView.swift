@@ -88,8 +88,8 @@ struct SummaryDetailView: View {
             if detailsVM.isEditing {
                 HStack(spacing: 12) {
                     Button("Cancel") { detailsVM.toggleEditMode() }
-                    .foregroundColor(isDark ? .gray : Color(white: 0.3))
-                    .font(.subheadline)
+                        .foregroundColor(isDark ? .gray : Color(white: 0.3))
+                        .font(.subheadline)
                     
                     Button {
                         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
