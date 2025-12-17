@@ -21,6 +21,7 @@ final class CloudService {
     func savePendingSummary(url: String, text: String, category: String) async throws {
         let record = CKRecord(recordType: "PendingSummary")
         
+        record["id"] = UUID().uuidString
         record["url"] = url
         record["text"] = text
         record["category"] = category

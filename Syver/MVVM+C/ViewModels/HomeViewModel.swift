@@ -5,7 +5,6 @@
 //  Created by Wiktor Drab on 21/11/2025.
 //
 
-import StoreKit
 import SwiftUI
 
 @MainActor
@@ -13,7 +12,7 @@ final class HomeViewModel: ObservableObject {
     enum ModelsState: Equatable { case idle, loaded([AIModel]), empty, error(String) }
     @Published private(set) var modelsState: ModelsState = .idle
     @Published var isLoading: Bool = false
-    @Published var alertError: String? = nil
+    @Published var alertError: Bool = false
     @Published var hasAcceptedTerms: Bool = false { didSet { preferencesService.hasAcceptedTerms = hasAcceptedTerms } }
     @Published var selectedModelName: String = "—" {
         didSet {
@@ -23,6 +22,7 @@ final class HomeViewModel: ObservableObject {
         }
     }
     
+    private var hasSyncedOnLaunch = false
     var models: [AIModel] { // computed property
         switch modelsState {
         case .loaded(let models): return models
@@ -33,18 +33,21 @@ final class HomeViewModel: ObservableObject {
     private weak var coordinator: AppCoordinating? // weak to avoid retain cycle
     private let dataStoreService: DataStoreServiceProtocol
     private let aiModelService: AIModelServiceProtocol
-    private let preferencesService: PreferencesServiceProtocol
+    private let cloudImportService: CloudImportServiceProtocol
     private let appReviewService: AppReviewServiceProtocol
+    private let preferencesService: PreferencesServiceProtocol
     
-    init(coordinator: AppCoordinating, dataStoreService: DataStoreServiceProtocol, aiModelService: AIModelServiceProtocol, appReviewService: AppReviewServiceProtocol, preferencesService: PreferencesServiceProtocol) {
+    init(coordinator: AppCoordinating, dataStoreService: DataStoreServiceProtocol, aiModelService: AIModelServiceProtocol, cloudImportService: CloudImportServiceProtocol, appReviewService: AppReviewServiceProtocol, preferencesService: PreferencesServiceProtocol) {
         self.coordinator = coordinator
         self.dataStoreService = dataStoreService
         self.aiModelService = aiModelService
+        self.cloudImportService = cloudImportService
         self.appReviewService = appReviewService
         self.preferencesService = preferencesService
         self.hasAcceptedTerms = preferencesService.hasAcceptedTerms
         preferencesService.summariesOpenCount += 1
         refreshData()
+        Task { await syncPendingSummariesSilent() }
     }
     
     // MARK: - AI models actions
@@ -91,7 +94,7 @@ final class HomeViewModel: ObservableObject {
             // keep existing data if available, show error as a toast
             // if no data exists, show error state
             if !models.isEmpty {
-                alertError = error.localizedDescription
+                alertError = true
                 modelsState = .loaded(models)
             } else { modelsState = .error(error.localizedDescription) }
         }
@@ -117,6 +120,29 @@ final class HomeViewModel: ObservableObject {
         }
         
         return true
+    }
+    
+    // MARK: - Pending Summaries
+    
+    func syncPendingSummariesSilent() async {
+        guard !hasSyncedOnLaunch else { return }
+        hasSyncedOnLaunch = true
+        
+        do {
+            let pendingItems = try await cloudImportService.fetchPendingSummaries()
+            guard !pendingItems.isEmpty else { return }
+            
+            var processedItems: [PendingSummaryDTO] = []
+            
+            for item in pendingItems {
+                try dataStoreService.importSummary(dto: item)
+                processedItems.append(item)
+            }
+            
+            if !processedItems.isEmpty {
+                await cloudImportService.deletePendingSummaries(processedItems)
+            }
+        } catch { print("Silent sync error: \(error.localizedDescription)") }
     }
     
     // MARK: - Navigation actions that forward to coordinator

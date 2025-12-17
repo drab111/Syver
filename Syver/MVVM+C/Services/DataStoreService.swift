@@ -16,6 +16,8 @@ protocol DataStoreServiceProtocol {
     func createSummary(url: String, text: String, category: String) async throws -> Summary
     func updateSummary(_ summary: Summary, url: String, text: String, category: String) async throws
     func deleteSummary(_ summary: Summary) async throws
+    func summaryExists(id: UUID) -> Bool
+    func importSummary(dto: PendingSummaryDTO) throws
 
     // AIModel caching
     func fetchAllModels() async throws -> [AIModel]
@@ -86,6 +88,21 @@ final class DataStoreService: DataStoreServiceProtocol {
         try context.save()
     }
     
+    func summaryExists(id: UUID) -> Bool {
+        var descriptor = FetchDescriptor<Summary>(predicate: #Predicate<Summary> { $0.id == id })
+        descriptor.fetchLimit = 1
+        // count is faster than object fetching
+        return (try? context.fetchCount(descriptor)) ?? 0 > 0
+    }
+    
+    func importSummary(dto: PendingSummaryDTO) throws {
+        guard !summaryExists(id: dto.id) else { return }
+        
+        let summary = Summary(id: dto.id, url: dto.url, text: dto.text, category: dto.category, createdAt: dto.createdAt)
+        context.insert(summary)
+        try context.save()
+    }
+    
     // MARK: - AIModel caching
     
     func fetchAllModels() async throws -> [AIModel] {
@@ -96,12 +113,13 @@ final class DataStoreService: DataStoreServiceProtocol {
     func replaceAllModels(_ dtos: [AIModelDTO]) async throws -> [AIModel] {
         // Strategy: delete all current AIModel objects and insert fresh ones
         let existing = try await fetchAllModels()
-        for e in existing { context.delete(e) }
+        for model in existing { context.delete(model) }
         
         for dto in dtos {
             let model = AIModel.fromDTO(dto)
             context.insert(model)
         }
+        try context.save()
         
         // update cache metadata
         try await updateModelCacheFetchedAt(Date())
