@@ -12,11 +12,19 @@ import SwiftUI
 struct SyverApp: App {
     @StateObject private var coordinator = AppCoordinator()
     @StateObject private var themeService = ThemeService.shared
+    private let modelContainer: ModelContainer = {
+        let schema = Schema([AIModel.self, AIModelCache.self, Summary.self])
+        let config = ModelConfiguration(schema: schema, cloudKitDatabase: .private("iCloud.com.drab.syver"))
+        
+        do {
+            return try ModelContainer(for: schema, configurations: config)
+        } catch { fatalError(error.localizedDescription) }
+    }()
     
     var body: some Scene {
         WindowGroup {
             RootView(coordinator: coordinator)
-                .modelContainer(for: [AIModel.self, AIModelCache.self, Summary.self])
+                .modelContainer(modelContainer)
                 .preferredColorScheme(themeService.selectedScheme)
         }
     }

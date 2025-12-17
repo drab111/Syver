@@ -15,6 +15,8 @@ final class SummariesViewModel: ObservableObject {
     @Published var summaries: [Summary] = []
     @Published var isLoading: Bool = false
     @Published var isCloudAvailable: Bool = true
+    @Published var showSyncErrorAlert: Bool = false
+    private var hasShownSyncErrorThisSession: Bool = false
     
     // Filters
     @Published var searchText: String = ""
@@ -30,13 +32,15 @@ final class SummariesViewModel: ObservableObject {
     private weak var coordinator: AppCoordinating?
     private let dataStoreService: DataStoreServiceProtocol
     private let cloudAvailabilityService: CloudAvailabilityServiceProtocol
+    private let cloudImportService: CloudImportServiceProtocol
     
     let categories = ["All"] + SummaryCategory.allCases.map { $0.rawValue }
     
-    init(coordinator: AppCoordinating, dataStoreService: DataStoreServiceProtocol, cloudAvailabilityService: CloudAvailabilityServiceProtocol) {
+    init(coordinator: AppCoordinating, dataStoreService: DataStoreServiceProtocol, cloudAvailabilityService: CloudAvailabilityServiceProtocol, cloudImportService: CloudImportServiceProtocol) {
         self.coordinator = coordinator
         self.dataStoreService = dataStoreService
         self.cloudAvailabilityService = cloudAvailabilityService
+        self.cloudImportService = cloudImportService
     }
     
     // MARK: - Data Loading
@@ -88,6 +92,43 @@ final class SummariesViewModel: ObservableObject {
             // check if we fetched a full batch - if fewer, it means we've reached the end of the database
             canLoadMore = newItems.count == pageSize
             if canLoadMore { currentPage += 1 }
+        }
+    }
+    
+    func syncPendingSummaries() async {
+        showSyncErrorAlert = false
+        
+        do {
+            let pendingItems = try await cloudImportService.fetchPendingSummaries()
+            guard !pendingItems.isEmpty else { return }
+            
+            var processedItems: [PendingSummaryDTO] = []
+            
+            var didAddNew = false // check if new data arrived and refresh the view
+            for item in pendingItems {
+                let exists = dataStoreService.summaryExists(id: item.id)
+                
+                try dataStoreService.importSummary(dto: item)
+                processedItems.append(item)
+                
+                if !exists { didAddNew = true }
+            }
+            
+            if !processedItems.isEmpty {
+                await cloudImportService.deletePendingSummaries(processedItems)
+            }
+            
+            if didAddNew { // refresh the view only when new data is received
+                await loadSummaries(reset: true)
+            }
+            
+            // reset session flag if sync was successful
+            hasShownSyncErrorThisSession = false
+        } catch {
+            if !hasShownSyncErrorThisSession {
+                showSyncErrorAlert = true
+                hasShownSyncErrorThisSession = true
+            }
         }
     }
     

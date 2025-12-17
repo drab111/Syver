@@ -37,16 +37,15 @@ struct HomeView: View {
                 .padding(.bottom, 40)
             }
         }
-        .alert("Error", isPresented: Binding<Bool>(
-            get: { homeVM.alertError != nil },
-            set: { newValue in if !newValue { homeVM.alertError = nil } }
-        ), actions: { Button("OK", role: .cancel) {
-            UIImpactFeedbackGenerator(style: .soft).impactOccurred()
-            homeVM.alertError = nil }
-        }, message: { Text(homeVM.alertError ?? "An unknown error occurred") } )
+        .alert("Update Failed", isPresented: $homeVM.alertError) {
+            Button("OK", role: .cancel) { UIImpactFeedbackGenerator(style: .soft).impactOccurred() }
+        } message: {
+            Text("We couldn't refresh the available AI models. You're seeing the last saved version. Please check your internet connection.")
+        }
         .task {
             homeVM.refreshData()
             await homeVM.loadModels()
+            await homeVM.syncPendingSummariesSilent()
         }
     }
     

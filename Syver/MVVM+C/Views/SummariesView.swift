@@ -44,12 +44,23 @@ struct SummariesView: View {
         }
         .navigationBarHidden(true)
         .onTapGesture { isSearchFocused = false }
+        .alert("Sync Issue", isPresented: $summariesVM.showSyncErrorAlert) {
+            Button("OK", role: .cancel) { UIImpactFeedbackGenerator(style: .soft).impactOccurred() }
+        } message: {
+            Text("We couldn't sync with the cloud. Some of your latest summaries might not be visible. Please check your internet connection.")
+        }
         .task {
             await summariesVM.refreshCloudStatus()
+            await summariesVM.syncPendingSummaries()
             await summariesVM.loadSummaries(reset: true)
         }
         .onChange(of: scenePhase) { _, newPhase in
-            if newPhase == .active { Task { await summariesVM.refreshCloudStatus() } }
+            if newPhase == .active {
+                Task {
+                    await summariesVM.refreshCloudStatus()
+                    await summariesVM.syncPendingSummaries()
+                }
+            }
         }
     }
     

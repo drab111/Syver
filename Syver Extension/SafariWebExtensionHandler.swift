@@ -5,8 +5,6 @@
 //  Created by Wiktor Drab on 10/03/2025.
 //
 
-import CoreML
-import NaturalLanguage
 import os.log
 import SafariServices
 
@@ -14,19 +12,6 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
     // MARK: - Properties
     
     private let store = UserDefaults(suiteName: Constants.suiteName)
-    
-    // Lazy loading of ML models to save memory until needed
-    private lazy var cachedModels: [String: MLModel] = {
-        var models = [String: MLModel]()
-        do {
-            models["latin"] = try TextClassifierLatin().model
-            models["cjk"] = try TextClassifierCJK().model
-            models["cyrillic"] = try TextClassifierCyrillic().model
-            models["arabic"] = try TextClassifierArabic().model
-            models["indic"] = try TextClassifierIndic().model
-        } catch { os_log(.error, "Failed to load Core ML model: %@", error.localizedDescription) }
-        return models
-    }()
     
     // MARK: - NSExtensionRequestHandling
     
@@ -129,8 +114,8 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
     
     private func handleUpdateContentBlocker(data: [String: Any]?) {
         guard let isEnabled = data?[Constants.Keys.contentBlockerEnabled] as? Bool else { return }
-        
         store?.set(isEnabled, forKey: Constants.Keys.contentBlockerEnabled)
+        
         SFContentBlockerManager.reloadContentBlocker(withIdentifier: Constants.contentBlockerID)
     }
         
@@ -161,21 +146,22 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         }
         
         // Perform classification
-        let categoryLabel = classifyText(summaryText)
+        let categoryLabel = TextClassificationService.shared.classify(text: summaryText)
         
         // Save to CloudKit and return response
-        CloudKitManager.shared.saveSummary(url: url, summary: summaryText, label: categoryLabel) { result in
-            // Prepare response for JS
+        Task {
             var response: [String: Any] = [:]
-            switch result {
-            case .success(_):
+            
+            do {
+                try await CloudService.shared.savePendingSummary(url: url, text: summaryText, category: categoryLabel)
                 response["received"] = true
-            case .failure(let err):
+                os_log(.info, "Successfully saved summary to CloudKit for URL: %@", url)
+            } catch {
                 response["received"] = false
-                response["error"] = err.localizedDescription
+                response["error"] = error.localizedDescription
+                os_log(.error, "CloudKit save failed: %@", error.localizedDescription)
             }
             
-            // Return response to background.js
             let responseItem = NSExtensionItem()
             if #available(iOS 15.0, macOS 11.0, *) {
                 responseItem.userInfo = [SFExtensionMessageKey: response]
@@ -195,38 +181,5 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         } else { responseItem.userInfo = ["message": responseData] }
         
         context.completeRequest(returningItems: [responseItem], completionHandler: nil)
-    }
-    
-    // Analyzes the text language and predicts a category using CoreML
-    private func classifyText(_ text: String) -> String {
-        let recognizer = NLLanguageRecognizer()
-        recognizer.processString(text)
-        
-        guard let languageCode = recognizer.dominantLanguage?.rawValue else { return "Unknown" }
-        
-        var modelKey = "latin"
-        
-        switch languageCode {
-        case "zh-Hans", "zh-Hant", "ja", "ko":
-            modelKey = "cjk"
-        case "ru", "uk", "bg", "kk":
-            modelKey = "cyrillic"
-        case "ar", "ur", "fa":
-            modelKey = "arabic"
-        case "hi", "mr", "bn", "ta", "te", "kn", "gu", "pa", "ml", "si":
-            modelKey = "indic"
-        default:
-            modelKey = "latin"
-        }
-        
-        guard let model = cachedModels[modelKey] else { return "Unknown" }
-        
-        do {
-            let classifier = try NLModel(mlModel: model)
-            return classifier.predictedLabel(for: text) ?? "Unknown"
-        } catch {
-            os_log(.error, "Prediction error: %@", error.localizedDescription)
-            return "Unknown"
-        }
     }
 }
