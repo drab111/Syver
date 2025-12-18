@@ -111,7 +111,7 @@ class AutoCookies {
             const textContent = (el.textContent || "").toLowerCase().trim();
             const ariaLabel = (el.getAttribute("aria-label") || "").toLowerCase().trim();
 
-            // We check whether the element is inside a "cookie banner" (up to 3 parent levels up)
+            // Check whether the element is inside a "cookie banner" (up to 3 parent levels up)
             let temp = el;
             let isCookieBanner = false;
             for (let i = 0; i < 3 && temp; i++) {
@@ -133,10 +133,10 @@ class AutoCookies {
                 console.log(`[AutoCookies] Clicking the element: "${el.textContent}"`);
                 el.click();
                 this.alreadyClicked = true;
-                return true; // Click succeeded
+                return true; // click succeeded
             }
         }
-        return false; // Nothing was found to click
+        return false; // nothing was found to click
     }
 }
 
@@ -152,7 +152,7 @@ class AutoScroller {
         if (this.isScrolling) return;
         this.isScrolling = true;
 
-        // We disable smooth scroll so automatic scrolling works correctly
+        // Disable smooth scroll so automatic scrolling works correctly
         document.documentElement.style.scrollBehavior = "auto";
 
         let lastTimestamp = null;
@@ -165,7 +165,7 @@ class AutoScroller {
             // Scroll amount depends on the actual time passed
             const delta = timestamp - lastTimestamp;
             lastTimestamp = timestamp;
-            const pixelsToScroll = this.speed * (delta / 15); // Max 1px per frame
+            const pixelsToScroll = this.speed * (delta / 15); // max 1px per frame
 
             window.scrollBy(0, pixelsToScroll);
             this.animationFrameId = requestAnimationFrame(scrollStep);
@@ -279,19 +279,19 @@ class Content {
             const touchDuration = Date.now() - touchStartTime;
             
             // Calculate the offsets
-            const diffX = touchStartX - touchEndX; // Positive = swipe left, Negative = swipe right
-            const diffY = touchStartY - touchEndY; // Used to detect whether it wasn’t a vertical scroll
+            const diffX = touchStartX - touchEndX; // positive = swipe left, negative = swipe right
+            const diffY = touchStartY - touchEndY; // used to detect whether it wasn’t a vertical scroll
             
             // Sensitivity configuration
-            const minSwipeDistance = 80; // Minimum horizontal swipe distance (px)
-            const maxVerticalDeviation = 60; // Maximum vertical deviation (px) – to avoid triggering during normal page scrolling
-            const maxDuration = 500; // Maximum gesture duration (ms)
+            const minSwipeDistance = 80; // minimum horizontal swipe distance (px)
+            const maxVerticalDeviation = 60; // maximum vertical deviation (px) – to avoid triggering during normal page scrolling
+            const maxDuration = 500; // maximum gesture duration (ms)
             
             // Conditions for detecting a valid gesture
             const isHorizontalSwipe =
-            touchDuration < maxDuration && // The gesture was fast enough
-            Math.abs(diffX) > minSwipeDistance && // Horizontal movement is large enough
-            Math.abs(diffY) < maxVerticalDeviation; // Vertical movement is small (this is not a page scroll down)
+            touchDuration < maxDuration && // the gesture was fast enough
+            Math.abs(diffX) > minSwipeDistance && // horizontal movement is large enough
+            Math.abs(diffY) < maxVerticalDeviation; // vertical movement is small (this is not a page scroll down)
             
             if (!isHorizontalSwipe) return;
             
@@ -409,8 +409,7 @@ class Content {
             return ["reject"];
         }
         
-        // by default: only reject
-        return ["reject"];
+        return ["reject"]; // by default: only reject
     }
 
     async handleUserScroll() {

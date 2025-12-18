@@ -10,11 +10,9 @@ import SafariServices
 
 class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
     // MARK: - Properties
-    
     private let store = UserDefaults(suiteName: Constants.suiteName)
     
     // MARK: - NSExtensionRequestHandling
-    
     func beginRequest(with context: NSExtensionContext) {
         guard let item = context.inputItems.first as? NSExtensionItem, let userInfo = item.userInfo else {
             context.completeRequest(returningItems: nil)
@@ -39,7 +37,6 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
     }
     
     // MARK: - Dispatching
-    
     private func dispatchAction(_ action: String, data: [String: Any]?, context: NSExtensionContext) {
         switch action {
         case Constants.Actions.getSettings:
@@ -79,7 +76,6 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
     }
     
     // MARK: - Handlers
-    
     private func handleGetSettings(context: NSExtensionContext) {
         let selectedModelID = store?.string(forKey: Constants.Keys.selectedModelID) ?? "—"
         let isContentBlockerOn = store?.bool(forKey: Constants.Keys.contentBlockerEnabled) ?? false
@@ -172,7 +168,6 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
     }
         
     // MARK: - Helpers
-        
     private func sendResponse(_ responseData: [String: Any], to context: NSExtensionContext) {
         let responseItem = NSExtensionItem()
         

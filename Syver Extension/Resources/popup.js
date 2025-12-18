@@ -47,7 +47,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Summaries
     const invalidKeyWarning = document.getElementById("invalidKeyWarning");
     
-    // We observe changes in storage
+    // Observe changes in storage
     browser.storage.onChanged.addListener((changes, area) => {
         if (area === "local") {
             if (changes.autoScrollEnabled) {
@@ -199,7 +199,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         
         const settings = await fetchSettingsFromBackground();
         const apiKey = settings?.openRouterAPIKey;
-        // We validate the key
+        // Validate the key
         if (!apiKey || !apiKey.startsWith("sk-") || apiKey.length <= 20) {
             invalidKeyWarning.style.display = "block";
             sendUrlBtn.textContent = "Summarize Page";
