@@ -95,7 +95,7 @@ struct InfoView: View {
                 .bold()
                 .foregroundColor(isDark ? .gray : .secondary)
             
-            Text("© 2026 Wiktor Drab. All rights reserved.")
+            Text("© 2025 Wiktor Drab. All rights reserved.")
                 .font(.caption2)
                 .foregroundColor(isDark ? .gray.opacity(0.7) : .secondary.opacity(0.7))
                 .multilineTextAlignment(.center)

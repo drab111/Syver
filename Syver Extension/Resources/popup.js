@@ -371,7 +371,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     responded = true;
                     console.error("STORE_RESPONSE timed out");
                     saveBtn.classList.remove("saving");
-                    saveBtn.textContent = "Save to App";
+                    saveBtn.textContent = "Save to Syver";
                     saveStatus.textContent = "Failed to save: timeout";
                     saveStatus.className = "disclaimer error";
                     saveStatus.style.display = "block";
@@ -393,7 +393,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                         saveStatus.className = "disclaimer error";
                         saveStatus.style.display = "block";
                         saveBtn.classList.remove("saving");
-                        saveBtn.textContent = "Save to App";
+                        saveBtn.textContent = "Save to Syver";
                         return;
                     }
                     
@@ -404,7 +404,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                         saveStatus.className = "disclaimer error";
                         saveStatus.style.display = "block";
                         saveBtn.classList.remove("saving");
-                        saveBtn.textContent = "Save to App";
+                        saveBtn.textContent = "Save to Syver";
                         return;
                     }
                     
@@ -412,7 +412,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     saveBtn.classList.remove("saving");
                     saveBtn.classList.add("saved");
                     saveBtn.textContent = "Saved";
-                    saveStatus.textContent = "Saved to App";
+                    saveStatus.textContent = "Saved to Syver";
                     saveStatus.className = "disclaimer ok";
                     saveStatus.style.display = "block";
                     
@@ -420,7 +420,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     setTimeout(() => {
                         savePanel.style.display = "none";
                         saveBtn.classList.remove("saved");
-                        saveBtn.textContent = "Save to App";
+                        saveBtn.textContent = "Save to Syver";
                     }, 2000);
                     
                     // clear pending data
