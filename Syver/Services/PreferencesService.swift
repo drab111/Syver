@@ -20,6 +20,7 @@ protocol PreferencesServiceProtocol: AnyObject { // protocol will always be impl
     var cookieClickerAction: CookieAction { get set }
     var cookieClickerCounter: Int { get set }
     var openRouterAPIKey: String { get set }
+    var cachedMinReqVersion: String { get set }
 }
 
 final class PreferencesService: ObservableObject, PreferencesServiceProtocol {
@@ -69,4 +70,7 @@ final class PreferencesService: ObservableObject, PreferencesServiceProtocol {
     
     @AppStorage("openRouterAPIKey", store: store)
     var openRouterAPIKey: String = ""
+    
+    @AppStorage("cachedMinReqVersion", store: store)
+    var cachedMinReqVersion: String = "0.0"
 }

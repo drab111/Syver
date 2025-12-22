@@ -38,14 +38,16 @@ final class HomeViewModel: ObservableObject {
     private let aiModelService: AIModelServiceProtocol
     private let cloudImportService: CloudImportServiceProtocol
     private let appReviewService: AppReviewServiceProtocol
+    private let appConfigService: AppConfigServiceProtocol
     private let preferencesService: PreferencesServiceProtocol
     
-    init(coordinator: AppCoordinating, dataStoreService: DataStoreServiceProtocol, aiModelService: AIModelServiceProtocol, cloudImportService: CloudImportServiceProtocol, appReviewService: AppReviewServiceProtocol, preferencesService: PreferencesServiceProtocol) {
+    init(coordinator: AppCoordinating, dataStoreService: DataStoreServiceProtocol, aiModelService: AIModelServiceProtocol, cloudImportService: CloudImportServiceProtocol, appReviewService: AppReviewServiceProtocol, appConfigService: AppConfigServiceProtocol, preferencesService: PreferencesServiceProtocol) {
         self.coordinator = coordinator
         self.dataStoreService = dataStoreService
         self.aiModelService = aiModelService
         self.cloudImportService = cloudImportService
         self.appReviewService = appReviewService
+        self.appConfigService = appConfigService
         self.preferencesService = preferencesService
         self.hasAcceptedTerms = preferencesService.hasAcceptedTerms
         preferencesService.summariesOpenCount += 1
@@ -146,6 +148,28 @@ final class HomeViewModel: ObservableObject {
         } catch { print("Silent sync error: \(error.localizedDescription)") }
     }
     
+    // MARK: - App Updates
+    func checkForUpdates() async {
+        let minVersionToCheck: String
+        
+        do { // fetch the latest required version from the server
+            let fetchedVersion = try await appConfigService.fetchMinVersion()
+            preferencesService.cachedMinReqVersion = fetchedVersion
+            minVersionToCheck = fetchedVersion
+        } catch { // network error – fall back to the last cached version
+            print("Update check failed (\(error.localizedDescription)), using cached policy.")
+            minVersionToCheck = preferencesService.cachedMinReqVersion
+        }
+        
+        let currentVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.0"
+        
+        // Compare the current app version with the minimum required version using numeric comparison
+        let result = currentVersion.compare(minVersionToCheck, options: .numeric)
+        if result == .orderedAscending {
+            openForceUpdateSheet()
+        }
+    }
+    
     // MARK: - Navigation actions
     func openInfo() { coordinator?.push(.info) }
     func openSettings() { coordinator?.push(.settings) }
@@ -179,5 +203,9 @@ final class HomeViewModel: ObservableObject {
     
     func openOpenRouterModelSheet(model: AIModel) {
         coordinator?.presentSheet(.ormodel(model))
+    }
+    
+    func openForceUpdateSheet() {
+        coordinator?.presentSheet(.update)
     }
 }

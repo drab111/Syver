@@ -10,6 +10,7 @@ import SwiftUI
 struct HomeView: View {
     @ObservedObject var homeVM: HomeViewModel
     @State private var rotation: Double = 0
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var colorScheme
     private var isDark: Bool { colorScheme == .dark }
     
@@ -44,7 +45,13 @@ struct HomeView: View {
         }
         .task {
             homeVM.refreshData()
-            await homeVM.loadModels()
+            await withTaskGroup(of: Void.self) { group in
+                group.addTask { await homeVM.loadModels() }
+                group.addTask { await homeVM.checkForUpdates() }
+            }
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active { Task { await homeVM.checkForUpdates() } }
         }
     }
     
@@ -298,6 +305,7 @@ import SwiftData
             aiModelService: AIModelService(apiClient: APIClient()),
             cloudImportService: CloudImportService(),
             appReviewService: AppReviewService(),
+            appConfigService: AppConfigService(apiClient: APIClient()),
             preferencesService: PreferencesService()
         )
         vm.hasAcceptedTerms = true

@@ -24,8 +24,8 @@ struct RootView: View {
                 SafariSheet(url: url)
             case .ormodel(let model):
                 ORModelSheet(model: model)
-                    .presentationDetents([.height(180), .medium, .large])
-                    .presentationDragIndicator(.visible)
+            case .update:
+                ForceUpdateSheet()
             }
         })
         .task {

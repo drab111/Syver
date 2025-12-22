@@ -29,6 +29,8 @@ struct ORModelSheet: View {
                 .padding(.bottom, 40)
             }
         }
+        .presentationDetents([.height(180), .medium, .large])
+        .presentationDragIndicator(.visible)
     }
     
     // MARK: - Header

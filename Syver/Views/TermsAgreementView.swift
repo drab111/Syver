@@ -119,6 +119,7 @@ import SwiftData
         aiModelService: AIModelService(apiClient: APIClient()),
         cloudImportService: CloudImportService(),
         appReviewService: AppReviewService(),
+        appConfigService: AppConfigService(apiClient: APIClient()),
         preferencesService: PreferencesService()
     )
     

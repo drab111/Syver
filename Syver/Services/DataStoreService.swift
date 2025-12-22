@@ -109,11 +109,20 @@ final class DataStoreService: DataStoreServiceProtocol {
     }
     
     func replaceAllModels(_ dtos: [AIModelDTO]) async throws -> [AIModel] {
-        // Strategy: delete all current AIModel objects and insert fresh ones
+        // Deduplicate models
+        var seen = Set<String>()
+        var uniqueDTOs: [AIModelDTO] = []
+        for dto in dtos {
+            if seen.insert(dto.id).inserted {
+                uniqueDTOs.append(dto)
+            }
+        }
+        
+        // Delete all current AIModel objects and insert fresh ones
         let existing = try await fetchAllModels()
         for model in existing { context.delete(model) }
         
-        for dto in dtos {
+        for dto in uniqueDTOs {
             let model = AIModel.fromDTO(dto)
             context.insert(model)
         }

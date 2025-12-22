@@ -17,16 +17,18 @@ final class ViewModelFactory {
     private let appReviewService: AppReviewServiceProtocol
     private let cloudAvailabilityService: CloudAvailabilityServiceProtocol
     private let cloudImportService: CloudImportServiceProtocol
+    private let appConfigService: AppConfigServiceProtocol
     
     init(modelContext: ModelContext) {
+        let apiClient = APIClient()
         self.modelContext = modelContext
         self.dataStoreService = DataStoreService(context: modelContext)
-        let apiClient = APIClient()
         self.aiModelService = AIModelService(apiClient: apiClient)
         self.preferencesService = PreferencesService()
         self.appReviewService = AppReviewService()
         self.cloudAvailabilityService = CloudAvailabilityService()
         self.cloudImportService = CloudImportService()
+        self.appConfigService = AppConfigService(apiClient: apiClient)
     }
     
     func makeHomeViewModel(coordinator: AppCoordinating) -> HomeViewModel {
@@ -36,6 +38,7 @@ final class ViewModelFactory {
             aiModelService: aiModelService,
             cloudImportService: cloudImportService,
             appReviewService: appReviewService,
+            appConfigService: appConfigService,
             preferencesService: preferencesService
         )
     }
