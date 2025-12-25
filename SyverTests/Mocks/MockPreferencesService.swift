@@ -8,7 +8,7 @@
 @testable import Syver
 
 final class MockPreferencesService: PreferencesServiceProtocol {
-    // MARK: - Stored properties (in-memory)
+    // MARK: - Properties (in-memory storage)
     var hasAcceptedTerms: Bool = false
     var summariesOpenCount: Int = 0
     var selectedModel: String = "—"

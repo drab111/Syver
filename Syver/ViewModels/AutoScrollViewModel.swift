@@ -37,8 +37,8 @@ final class AutoScrollViewModel: ObservableObject {
     
     // MARK: - Actions
     func refreshData() {
-        self.autoScrollEnabled = preferencesService.autoScrollEnabled
-        self.scrollSpeed = preferencesService.scrollSpeed
+        autoScrollEnabled = preferencesService.autoScrollEnabled
+        scrollSpeed = preferencesService.scrollSpeed
     }
     
     func goBack() { coordinator?.pop() }

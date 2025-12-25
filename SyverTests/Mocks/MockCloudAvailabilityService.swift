@@ -10,6 +10,7 @@ import Combine
 
 @MainActor
 final class MockCloudAvailabilityService: ObservableObject, CloudAvailabilityServiceProtocol {
+    // MARK: - Properties
     @Published private(set) var isAvailable: Bool = true
     
     // MARK: - Configuration

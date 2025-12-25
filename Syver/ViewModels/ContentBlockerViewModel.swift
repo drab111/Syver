@@ -29,9 +29,7 @@ final class ContentBlockerViewModel: ObservableObject {
     }
     
     // MARK: - Actions
-    func refreshData() {
-        self.contentBlockerEnabled = preferencesService.contentBlockerEnabled
-    }
+    func refreshData() { contentBlockerEnabled = preferencesService.contentBlockerEnabled }
     
     func goBack() { coordinator?.pop() }
 }

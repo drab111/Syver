@@ -8,5 +8,6 @@
 @testable import Syver
 
 final class MockThemeService: ThemeServiceProtocol {
+    // MARK: - Properties
     var storedScheme: String = "system"
 }

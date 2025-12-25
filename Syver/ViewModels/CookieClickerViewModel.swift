@@ -49,9 +49,9 @@ final class CookieClickerViewModel: ObservableObject {
     
     // MARK: - Actions
     func refreshData() {
-        self.cookieClickerEnabled = preferencesService.cookieClickerEnabled
-        self.selectedPriority = preferencesService.cookieClickerAction
-        self.cookieClickerCounter = preferencesService.cookieClickerCounter
+        cookieClickerEnabled = preferencesService.cookieClickerEnabled
+        selectedPriority = preferencesService.cookieClickerAction
+        cookieClickerCounter = preferencesService.cookieClickerCounter
     }
 
     func resetCounter() { cookieClickerCounter = 0 }

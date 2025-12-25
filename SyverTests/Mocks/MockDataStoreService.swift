@@ -10,7 +10,7 @@ import Foundation
 
 @MainActor
 final class MockDataStoreService: DataStoreServiceProtocol {
-    // MARK: - In-memory storage
+    // MARK: Properties (in-memory storage)
     private(set) var summaries: [Summary] = []
     private(set) var models: [AIModel] = []
     private(set) var modelCache: AIModelCache?
@@ -26,6 +26,8 @@ final class MockDataStoreService: DataStoreServiceProtocol {
     private(set) var updateSummaryCalled = false
     private(set) var deleteSummaryCalled = false
     private(set) var importSummaryCalled = false
+    private(set) var fetchSummariesPagedCalledCount = 0
+    private(set) var lastUpdatedURL: String?
     
     // MARK: - Helpers
     private func simulateDelayAndCancellation() async throws {
@@ -43,6 +45,7 @@ final class MockDataStoreService: DataStoreServiceProtocol {
     
     func fetchSummariesPaged(offset: Int, limit: Int, category: String, searchText: String) async throws -> [Summary] {
         fetchSummariesPagedCalled = true
+        fetchSummariesPagedCalledCount += 1
         try await simulateDelayAndCancellation()
         
         let filtered = summaries.filter { summary in
@@ -72,6 +75,7 @@ final class MockDataStoreService: DataStoreServiceProtocol {
     
     func updateSummary(_ summary: Summary, url: String, text: String, category: String) async throws {
         updateSummaryCalled = true
+        lastUpdatedURL = url
         try await simulateDelayAndCancellation()
         
         summary.url = url

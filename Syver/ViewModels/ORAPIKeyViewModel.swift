@@ -35,7 +35,7 @@ final class ORAPIKeyViewModel: ObservableObject {
     }
     
     // MARK: - Actions
-    func refreshData() { self.apiKey = preferencesService.openRouterAPIKey }
+    func refreshData() { apiKey = preferencesService.openRouterAPIKey }
     
     func toggleSecurity() {
         withAnimation { isSecured.toggle() }

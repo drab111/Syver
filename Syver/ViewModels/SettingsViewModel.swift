@@ -59,10 +59,10 @@ final class SettingsViewModel: ObservableObject {
     
     // MARK: - Actions
     func refreshData() {
-        self.autoScrollEnabled = preferencesService.autoScrollEnabled
-        self.scrollSpeed = preferencesService.scrollSpeed
-        self.cookieClickerEnabled = preferencesService.cookieClickerEnabled
-        self.contentBlockerEnabled = preferencesService.contentBlockerEnabled
+        autoScrollEnabled = preferencesService.autoScrollEnabled
+        scrollSpeed = preferencesService.scrollSpeed
+        cookieClickerEnabled = preferencesService.cookieClickerEnabled
+        contentBlockerEnabled = preferencesService.contentBlockerEnabled
     }
     
     func updateTheme(_ scheme: String) {
