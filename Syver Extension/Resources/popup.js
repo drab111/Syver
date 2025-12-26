@@ -233,11 +233,22 @@ document.addEventListener("DOMContentLoaded", async () => {
             const selectedModelID = settings.selectedModelID || "—";
             
             // Build prompts for the model
-            const systemPrompt = "You are a helpful AI for summarizing articles in the language requested by the user"
-            const prompt = `The user language code is '${userLang}'.
-            The following is a raw text extracted from a web page, and it may contain unrelated items such as menus, footers, legal notes, or code snippets.
-            Ignore everything that is not part of the main article or core written content.
-            Summarize only the actual article in this language in 3–5 sentences:\n\n${textContent}`;
+            const systemPrompt = `You are a professional summarizer. 
+            Your task is to provide a concise summary of the provided text in the language: ${userLang}.
+            STRICT RULES:
+            1. Respond ONLY with the summary content.
+            2. DO NOT include any introductory phrases like "Sure, here is the summary" or "In this article".
+            3. DO NOT use conversational filler.
+            4. Start directly with the first sentence of the summary.`;
+            
+            const prompt = `Language: ${userLang}
+            Task: Summarize the main article below in 3–5 sentences. 
+            Constraint: Ignore all menus, footers, and noise.
+
+            Text to summarize:
+            ---
+            ${textContent}
+            ---`;
             
             const messages = [
                 { role: "user", content: `${systemPrompt}\n\n${prompt}` }

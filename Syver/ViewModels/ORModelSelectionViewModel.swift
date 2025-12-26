@@ -49,7 +49,7 @@ final class ORModelSelectionViewModel: ObservableObject {
     }
     
     // MARK: - Data Management
-    func refreshData() { self.selectedModelName = preferencesService.selectedModel }
+    func refreshData() { selectedModelName = preferencesService.selectedModel }
     
     func loadModels() async {
         guard !isLoaded, !isLoading else { return }

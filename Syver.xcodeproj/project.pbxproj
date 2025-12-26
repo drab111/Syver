@@ -26,6 +26,13 @@
 			remoteGlobalIDString = 1C9073CD2D7F7412003B70F5;
 			remoteInfo = "Syver Extension";
 		};
+		1CA80C282EF9D72500DFBCA2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1C9073A92D7F7410003B70F5 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1C9073B02D7F7411003B70F5;
+			remoteInfo = Syver;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -47,6 +54,7 @@
 		1C3A6EF02D9B09F800BBC181 /* Syver Content Blocker.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Syver Content Blocker.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		1C9073B12D7F7411003B70F5 /* Syver.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Syver.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1C9073CE2D7F7412003B70F5 /* Syver Extension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Syver Extension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		1CA80C242EF9D72500DFBCA2 /* SyverTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SyverTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -102,6 +110,11 @@
 			path = "Syver Extension";
 			sourceTree = "<group>";
 		};
+		1CA80C252EF9D72500DFBCA2 /* SyverTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SyverTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -126,6 +139,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		1CA80C212EF9D72500DFBCA2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -135,6 +155,7 @@
 				1C9073B32D7F7411003B70F5 /* Syver */,
 				1C9073D22D7F7412003B70F5 /* Syver Extension */,
 				1C3A6EF12D9B09F800BBC181 /* Syver Content Blocker */,
+				1CA80C252EF9D72500DFBCA2 /* SyverTests */,
 				1C9073B22D7F7411003B70F5 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -145,6 +166,7 @@
 				1C9073B12D7F7411003B70F5 /* Syver.app */,
 				1C9073CE2D7F7412003B70F5 /* Syver Extension.appex */,
 				1C3A6EF02D9B09F800BBC181 /* Syver Content Blocker.appex */,
+				1CA80C242EF9D72500DFBCA2 /* SyverTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -221,6 +243,29 @@
 			productReference = 1C9073CE2D7F7412003B70F5 /* Syver Extension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		1CA80C232EF9D72500DFBCA2 /* SyverTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1CA80C2C2EF9D72500DFBCA2 /* Build configuration list for PBXNativeTarget "SyverTests" */;
+			buildPhases = (
+				1CA80C202EF9D72500DFBCA2 /* Sources */,
+				1CA80C212EF9D72500DFBCA2 /* Frameworks */,
+				1CA80C222EF9D72500DFBCA2 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1CA80C292EF9D72500DFBCA2 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				1CA80C252EF9D72500DFBCA2 /* SyverTests */,
+			);
+			name = SyverTests;
+			packageProductDependencies = (
+			);
+			productName = SyverTests;
+			productReference = 1CA80C242EF9D72500DFBCA2 /* SyverTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -228,7 +273,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 1620;
+				LastSwiftUpdateCheck = 2600;
 				LastUpgradeCheck = 1630;
 				TargetAttributes = {
 					1C3A6EEF2D9B09F800BBC181 = {
@@ -239,6 +284,10 @@
 					};
 					1C9073CD2D7F7412003B70F5 = {
 						CreatedOnToolsVersion = 16.2;
+					};
+					1CA80C232EF9D72500DFBCA2 = {
+						CreatedOnToolsVersion = 26.0.1;
+						TestTargetID = 1C9073B02D7F7411003B70F5;
 					};
 				};
 			};
@@ -261,6 +310,7 @@
 				1C9073B02D7F7411003B70F5 /* Syver */,
 				1C9073CD2D7F7412003B70F5 /* Syver Extension */,
 				1C3A6EEF2D9B09F800BBC181 /* Syver Content Blocker */,
+				1CA80C232EF9D72500DFBCA2 /* SyverTests */,
 			);
 		};
 /* End PBXProject section */
@@ -281,6 +331,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		1C9073CC2D7F7412003B70F5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1CA80C222EF9D72500DFBCA2 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -311,6 +368,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		1CA80C202EF9D72500DFBCA2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -323,6 +387,11 @@
 			isa = PBXTargetDependency;
 			target = 1C9073CD2D7F7412003B70F5 /* Syver Extension */;
 			targetProxy = 1C9073D02D7F7412003B70F5 /* PBXContainerItemProxy */;
+		};
+		1CA80C292EF9D72500DFBCA2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1C9073B02D7F7411003B70F5 /* Syver */;
+			targetProxy = 1CA80C282EF9D72500DFBCA2 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -650,6 +719,50 @@
 			};
 			name = Release;
 		};
+		1CA80C2A2EF9D72500DFBCA2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = KV29DSPCB2;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.drab.SyverTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Syver.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Syver";
+			};
+			name = Debug;
+		};
+		1CA80C2B2EF9D72500DFBCA2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = KV29DSPCB2;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.drab.SyverTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Syver.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Syver";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -685,6 +798,15 @@
 			buildConfigurations = (
 				1C9073EF2D7F7412003B70F5 /* Debug */,
 				1C9073F02D7F7412003B70F5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1CA80C2C2EF9D72500DFBCA2 /* Build configuration list for PBXNativeTarget "SyverTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1CA80C2A2EF9D72500DFBCA2 /* Debug */,
+				1CA80C2B2EF9D72500DFBCA2 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

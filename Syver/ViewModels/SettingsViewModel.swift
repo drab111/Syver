@@ -46,22 +46,23 @@ final class SettingsViewModel: ObservableObject {
     
     // MARK: - Dependencies
     private weak var coordinator: AppCoordinating?
-    private let themeService = ThemeService.shared
+    private let themeService: ThemeServiceProtocol
     private let preferencesService: PreferencesServiceProtocol
     
-    init(coordinator: AppCoordinating, preferencesService: PreferencesServiceProtocol) {
+    init(coordinator: AppCoordinating, preferencesService: PreferencesServiceProtocol, themeService: ThemeServiceProtocol = ThemeService.shared) {
         self.coordinator = coordinator
-        self.selectedTheme = themeService.storedScheme
         self.preferencesService = preferencesService
+        self.themeService = themeService
+        self.selectedTheme = themeService.storedScheme
         refreshData()
     }
     
     // MARK: - Actions
     func refreshData() {
-        self.autoScrollEnabled = preferencesService.autoScrollEnabled
-        self.scrollSpeed = preferencesService.scrollSpeed
-        self.cookieClickerEnabled = preferencesService.cookieClickerEnabled
-        self.contentBlockerEnabled = preferencesService.contentBlockerEnabled
+        autoScrollEnabled = preferencesService.autoScrollEnabled
+        scrollSpeed = preferencesService.scrollSpeed
+        cookieClickerEnabled = preferencesService.cookieClickerEnabled
+        contentBlockerEnabled = preferencesService.contentBlockerEnabled
     }
     
     func updateTheme(_ scheme: String) {

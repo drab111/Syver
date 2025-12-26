@@ -56,7 +56,7 @@ final class HomeViewModel: ObservableObject {
     }
     
     // MARK: - AI models actions
-    func refreshData() { self.selectedModelName = preferencesService.selectedModel }
+    func refreshData() { selectedModelName = preferencesService.selectedModel }
     
     func loadModels() async {
         guard !isLoading else { return }

@@ -7,7 +7,11 @@
 
 import SwiftUI
 
-class ThemeService: ObservableObject {
+protocol ThemeServiceProtocol: AnyObject {
+    var storedScheme: String { get set }
+}
+
+class ThemeService: ObservableObject, ThemeServiceProtocol {
     static let shared = ThemeService()
     
     @AppStorage("colorScheme", store: UserDefaults(suiteName: "group.com.drab.syver"))
