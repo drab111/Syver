@@ -1,5 +1,5 @@
 //
-//  MockPreferencesService.swift
+//  FakePreferencesService.swift
 //  Syver
 //
 //  Created by Wiktor Drab on 22/12/2025.
@@ -7,7 +7,7 @@
 
 @testable import Syver
 
-final class MockPreferencesService: PreferencesServiceProtocol {
+final class FakePreferencesService: PreferencesServiceProtocol {
     // MARK: - Properties (in-memory storage)
     var hasAcceptedTerms: Bool = false
     var summariesOpenCount: Int = 0

@@ -1,5 +1,5 @@
 //
-//  MockAppConfigService.swift
+//  StubAppConfigService.swift
 //  Syver
 //
 //  Created by Wiktor Drab on 22/12/2025.
@@ -7,7 +7,7 @@
 
 @testable import Syver
 
-final class MockAppConfigService: AppConfigServiceProtocol {
+final class StubAppConfigService: AppConfigServiceProtocol {
     // MARK: - Configuration
     var minVersionToReturn: String = "0.0"
     var errorToThrow: Error?

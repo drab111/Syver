@@ -14,22 +14,22 @@ final class HomeViewModelTests: XCTestCase {
     private var vm: HomeViewModel!
     
     private var coordinator: SpyCoordinator!
-    private var dataStoreService: MockDataStoreService!
-    private var aiModelService: MockAIModelService!
-    private var cloudImportService: MockCloudImportService!
-    private var appReviewService: MockAppReviewService!
-    private var appConfigService: MockAppConfigService!
-    private var preferencesService: MockPreferencesService!
+    private var dataStoreService: FakeDataStoreService!
+    private var aiModelService: StubAIModelService!
+    private var cloudImportService: StubCloudImportService!
+    private var appReviewService: SpyAppReviewService!
+    private var appConfigService: StubAppConfigService!
+    private var preferencesService: FakePreferencesService!
     
     override func setUp() {
         super.setUp()
         coordinator = SpyCoordinator()
-        dataStoreService = MockDataStoreService()
-        aiModelService = MockAIModelService()
-        cloudImportService = MockCloudImportService()
-        appReviewService = MockAppReviewService()
-        appConfigService = MockAppConfigService()
-        preferencesService = MockPreferencesService()
+        dataStoreService = FakeDataStoreService()
+        aiModelService = StubAIModelService()
+        cloudImportService = StubCloudImportService()
+        appReviewService = SpyAppReviewService()
+        appConfigService = StubAppConfigService()
+        preferencesService = FakePreferencesService()
         
         vm = HomeViewModel(
             coordinator: coordinator,

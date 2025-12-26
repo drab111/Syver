@@ -1,5 +1,5 @@
 //
-//  MockDataStoreService.swift
+//  FakeDataStoreService.swift
 //  Syver
 //
 //  Created by Wiktor Drab on 22/12/2025.
@@ -9,7 +9,7 @@ import Foundation
 @testable import Syver
 
 @MainActor
-final class MockDataStoreService: DataStoreServiceProtocol {
+final class FakeDataStoreService: DataStoreServiceProtocol {
     // MARK: Properties (in-memory storage)
     private(set) var summaries: [Summary] = []
     private(set) var models: [AIModel] = []

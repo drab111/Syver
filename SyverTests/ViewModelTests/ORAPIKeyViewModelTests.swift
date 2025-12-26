@@ -13,12 +13,12 @@ final class ORAPIKeyViewModelTests: XCTestCase {
     private var vm: ORAPIKeyViewModel!
     
     private var coordinator: SpyCoordinator!
-    private var preferencesService: MockPreferencesService!
+    private var preferencesService: FakePreferencesService!
     
     override func setUp() {
         super.setUp()
         coordinator = SpyCoordinator()
-        preferencesService = MockPreferencesService()
+        preferencesService = FakePreferencesService()
         vm = ORAPIKeyViewModel(coordinator: coordinator, preferencesService: preferencesService)
     }
     

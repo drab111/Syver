@@ -13,14 +13,14 @@ final class SettingsViewModelTests: XCTestCase {
     private var vm: SettingsViewModel!
     
     private var coordinator: SpyCoordinator!
-    private var preferencesService: MockPreferencesService!
-    private var themeService: MockThemeService!
+    private var preferencesService: FakePreferencesService!
+    private var themeService: StubThemeService!
     
     override func setUp() {
         super.setUp()
         coordinator = SpyCoordinator()
-        preferencesService = MockPreferencesService()
-        themeService = MockThemeService()
+        preferencesService = FakePreferencesService()
+        themeService = StubThemeService()
         themeService.storedScheme = "system"
         vm = SettingsViewModel(coordinator: coordinator, preferencesService: preferencesService, themeService: themeService)
     }

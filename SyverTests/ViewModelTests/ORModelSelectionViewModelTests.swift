@@ -13,16 +13,16 @@ final class ORModelSelectionViewModelTests: XCTestCase {
     private var vm: ORModelSelectionViewModel!
     
     private var coordinator: SpyCoordinator!
-    private var dataStoreService: MockDataStoreService!
-    private var aiModelService: MockAIModelService!
-    private var preferencesService: MockPreferencesService!
+    private var dataStoreService: FakeDataStoreService!
+    private var aiModelService: StubAIModelService!
+    private var preferencesService: FakePreferencesService!
     
     override func setUp() {
         super.setUp()
         coordinator = SpyCoordinator()
-        dataStoreService = MockDataStoreService()
-        aiModelService = MockAIModelService()
-        preferencesService = MockPreferencesService()
+        dataStoreService = FakeDataStoreService()
+        aiModelService = StubAIModelService()
+        preferencesService = FakePreferencesService()
         
         vm = ORModelSelectionViewModel(
             coordinator: coordinator,

@@ -1,5 +1,5 @@
 //
-//  MockAIModelService.swift
+//  StubAIModelService.swift
 //  Syver
 //
 //  Created by Wiktor Drab on 22/12/2025.
@@ -8,9 +8,9 @@
 import Foundation
 @testable import Syver
 
-final class MockAIModelService: AIModelServiceProtocol {
+final class StubAIModelService: AIModelServiceProtocol {
     // MARK: - Properties
-    let baseURL: URL = URL(string: "https://mock.base.url")!
+    let baseURL: URL = URL(string: "https://stub.base.url")!
     
     // MARK: - Configuration
     var modelsToReturn: [AIModelDTO] = []

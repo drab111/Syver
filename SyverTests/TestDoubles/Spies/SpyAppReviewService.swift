@@ -1,5 +1,5 @@
 //
-//  MockAppReviewService.swift
+//  SpyAppReviewService.swift
 //  Syver
 //
 //  Created by Wiktor Drab on 22/12/2025.
@@ -8,7 +8,7 @@
 @testable import Syver
 
 @MainActor
-final class MockAppReviewService: AppReviewServiceProtocol {
+final class SpyAppReviewService: AppReviewServiceProtocol {
     // MARK: - Configuration
     var delay: UInt64 = 0
     

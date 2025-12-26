@@ -14,16 +14,16 @@ final class SummariesViewModelTests: XCTestCase {
     private var vm: SummariesViewModel!
     
     private var coordinator: SpyCoordinator!
-    private var dataStoreService: MockDataStoreService!
-    private var cloudAvailabilityService: MockCloudAvailabilityService!
-    private var cloudImportService: MockCloudImportService!
+    private var dataStoreService: FakeDataStoreService!
+    private var cloudAvailabilityService: FakeCloudAvailabilityService!
+    private var cloudImportService: StubCloudImportService!
     
     override func setUp() {
         super.setUp()
         coordinator = SpyCoordinator()
-        dataStoreService = MockDataStoreService()
-        cloudAvailabilityService = MockCloudAvailabilityService()
-        cloudImportService = MockCloudImportService()
+        dataStoreService = FakeDataStoreService()
+        cloudAvailabilityService = FakeCloudAvailabilityService()
+        cloudImportService = StubCloudImportService()
         
         vm = SummariesViewModel(
             coordinator: coordinator,
@@ -175,7 +175,7 @@ final class SummariesViewModelTests: XCTestCase {
     func test_syncPendingSummaries_doesNotReload_ifAllItemsAlreadyExist() async {
         // Arrange: simulate that the item is already in the database
         _ = try? await dataStoreService.createSummary(url: "https://example.com", text: "Existing", category: "Unknown")
-        // Retrieve the ID of the created item to match the mock
+        // Retrieve the ID of the created item from the fake data store
         let existingSummary = dataStoreService.summaries.first!
         
         let pending = PendingSummaryDTO(

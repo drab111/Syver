@@ -1,5 +1,5 @@
 //
-//  MockCloudAvailabilityService.swift
+//  FakeCloudAvailabilityService.swift
 //  Syver
 //
 //  Created by Wiktor Drab on 22/12/2025.
@@ -9,7 +9,7 @@ import Combine
 @testable import Syver
 
 @MainActor
-final class MockCloudAvailabilityService: ObservableObject, CloudAvailabilityServiceProtocol {
+final class FakeCloudAvailabilityService: ObservableObject, CloudAvailabilityServiceProtocol {
     // MARK: - Properties
     @Published private(set) var isAvailable: Bool = true
     

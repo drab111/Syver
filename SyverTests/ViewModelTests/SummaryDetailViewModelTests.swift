@@ -14,12 +14,12 @@ final class SummaryDetailViewModelTests: XCTestCase {
     private var summary: Summary!
     
     private var coordinator: SpyCoordinator!
-    private var dataStoreService: MockDataStoreService!
+    private var dataStoreService: FakeDataStoreService!
     
     override func setUp() {
         super.setUp()
         coordinator = SpyCoordinator()
-        dataStoreService = MockDataStoreService()
+        dataStoreService = FakeDataStoreService()
         
         summary = Summary(
             url: "https://example.com",

@@ -13,12 +13,12 @@ final class CookieClickerViewModelTests: XCTestCase {
     private var vm: CookieClickerViewModel!
     
     private var coordinator: SpyCoordinator!
-    private var preferencesService: MockPreferencesService!
+    private var preferencesService: FakePreferencesService!
     
     override func setUp() {
         super.setUp()
         coordinator = SpyCoordinator()
-        preferencesService = MockPreferencesService()
+        preferencesService = FakePreferencesService()
         vm = CookieClickerViewModel(coordinator: coordinator, preferencesService: preferencesService)
     }
     

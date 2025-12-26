@@ -1,5 +1,5 @@
 //
-//  MockCloudImportService.swift
+//  StubCloudImportService.swift
 //  Syver
 //
 //  Created by Wiktor Drab on 22/12/2025.
@@ -7,7 +7,7 @@
 
 @testable import Syver
 
-final class MockCloudImportService: CloudImportServiceProtocol {
+final class StubCloudImportService: CloudImportServiceProtocol {
     // MARK: - Configuration
     var pendingSummariesToReturn: [PendingSummaryDTO] = []
     var errorToThrow: Error?
