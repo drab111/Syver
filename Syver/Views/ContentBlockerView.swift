@@ -54,7 +54,7 @@ struct ContentBlockerView: View {
     // MARK: - Main Control
     private var mainControlSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            sectionTitle("Activation")
+            sectionTitle("Configuration")
             
             ToggleRow(
                 title: "Block Ads & Trackers",
@@ -64,6 +64,13 @@ struct ContentBlockerView: View {
                 sliderValue: nil,
                 isDark: isDark
             )
+            
+            Text("Requires the Syver to be enabled in Safari")
+                .font(.footnote)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 4)
         }
     }
     

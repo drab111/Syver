@@ -65,6 +65,13 @@ struct AutoScrollView: View {
                 sliderValue: $autoscrollVM.scrollSpeed,
                 isDark: isDark
             )
+            
+            Text("Requires the Syver Extension to be enabled in Safari")
+                .font(.footnote)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 4)
         }
     }
     

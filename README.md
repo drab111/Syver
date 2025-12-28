@@ -297,8 +297,8 @@ Syver Extension
 ├── TextClassifiers
 │
 Syver Content Blocker
-├── Sources
 ├── BlockerLists
+├── Sources
 │
 SyverTests
 ├── TestDoubles

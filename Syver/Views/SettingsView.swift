@@ -102,6 +102,13 @@ struct SettingsView: View {
                     isDark: isDark
                 )
             }
+            
+            Text("Requires the Syver Extension to be enabled in Safari")
+                .font(.footnote)
+                .foregroundColor(isDark ? .white : .black)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 4)
         }
     }
     

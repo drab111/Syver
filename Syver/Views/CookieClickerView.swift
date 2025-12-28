@@ -65,7 +65,7 @@ struct CookieClickerView: View {
     // MARK: - Main Control Section
     private var mainControlSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            sectionTitle("Activation")
+            sectionTitle("Configuration")
             
             ToggleRow(
                 title: "Enable Cookie Clicker",
@@ -75,6 +75,13 @@ struct CookieClickerView: View {
                 sliderValue: nil,
                 isDark: isDark
             )
+            
+            Text("Requires the Syver Extension to be enabled in Safari")
+                .font(.footnote)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 4)
         }
     }
     
