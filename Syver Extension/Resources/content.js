@@ -130,7 +130,7 @@ class AutoCookies {
             );
 
             if (found && this.isElementVisible(el)) {
-                console.log(`[AutoCookies] Clicking the element: "${el.textContent}"`);
+                console.log("[AutoCookies] Consent action executed");
                 el.click();
                 this.alreadyClicked = true;
                 return true; // click succeeded
