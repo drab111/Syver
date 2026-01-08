@@ -108,7 +108,6 @@ struct SummariesView: View {
                 .focused($isSearchFocused)
                 .textInputAutocapitalization(.never)
                 .onSubmit { isSearchFocused = false }
-                .onChange(of: summariesVM.searchText) { summariesVM.onSearchTextChanged() }
             
             if !summariesVM.searchText.isEmpty {
                 Button { summariesVM.searchText = "" } label: {
@@ -136,7 +135,6 @@ struct SummariesView: View {
                     Button {
                         UIImpactFeedbackGenerator(style: .soft).impactOccurred()
                         withAnimation { summariesVM.selectedCategory = category }
-                        summariesVM.onCategoryChanged()
                     } label: {
                         Text(category)
                             .font(.subheadline)

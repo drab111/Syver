@@ -104,34 +104,6 @@ final class SummariesViewModelTests: XCTestCase {
         XCTAssertEqual(dataStoreService.fetchSummariesPagedCalledCount, 1)
     }
     
-    // MARK: - Search & Debounce
-    func test_onSearchTextChanged_triggersDebouncedLoad() async throws {
-        // Arrange
-        _ = try? await dataStoreService.createSummary(url: "https://example.com", text: "Apple", category: "Unknown")
-        
-        // Act
-        vm.searchText = "App"
-        vm.onSearchTextChanged()
-        
-        // Wait for debounce (0.5s) + small margin
-        try await Task.sleep(nanoseconds: 600_000_000)
-        
-        // Assert
-        XCTAssertTrue(dataStoreService.fetchSummariesPagedCalled)
-        XCTAssertEqual(vm.summaries.count, 1)
-    }
-    
-    func test_onSearchTextChanged_cancelsPreviousTask() async throws {
-        // Act: fast typing
-        vm.onSearchTextChanged()
-        vm.onSearchTextChanged()
-        vm.onSearchTextChanged()
-        
-        // Assert
-        try await Task.sleep(nanoseconds: 600_000_000)
-        XCTAssertEqual(dataStoreService.fetchSummariesPagedCalledCount, 1)
-    }
-    
     // MARK: - Cloud Sync
     func test_syncPendingSummaries_success_importsAndClearsCloud() async {
         // Arrange

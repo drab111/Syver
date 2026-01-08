@@ -5,6 +5,7 @@
 //  Created by Wiktor Drab on 26/11/2025.
 //
 
+import Combine
 import SwiftUI
 
 @MainActor
@@ -20,12 +21,13 @@ final class SummariesViewModel: ObservableObject {
     // Filters
     @Published var searchText: String = ""
     @Published var selectedCategory: String = "All"
+    private var searchTask: Task<Void, Never>?
+    private var cancellables: Set<AnyCancellable> = []
     
     // Pagination
     @Published var canLoadMore = true
     private let pageSize = 20
     private var currentPage = 0
-    private var searchTask: Task<Void, Never>?
     
     // Available categories
     let categories = ["All"] + SummaryCategory.allCases.map { $0.rawValue }
@@ -42,29 +44,29 @@ final class SummariesViewModel: ObservableObject {
         self.dataStoreService = dataStoreService
         self.cloudAvailabilityService = cloudAvailabilityService
         self.cloudImportService = cloudImportService
+        
+        // React to search text and category changes with debounce
+        Publishers
+            .CombineLatest(
+                $searchText
+                    .debounce(for: .milliseconds(500), scheduler: RunLoop.main)
+                    .removeDuplicates(),
+                $selectedCategory
+                    .removeDuplicates()
+            )
+            .dropFirst() // skip first load in init
+            .sink { [weak self] _, _ in
+                self?.searchTask?.cancel()
+                self?.searchTask = Task { await self?.loadSummaries(reset: true) }
+            }
+            .store(in: &cancellables)
     }
     
     // MARK: - Data Loading
-    func onSearchTextChanged() {
-        // Cancel the previous task (if the user is typing quickly)
+    func loadMoreContent() async {
         searchTask?.cancel()
-        
-        // Create a new task
-        searchTask = Task {
-            // Wait 0.5 seconds (debounce)
-            try? await Task.sleep(nanoseconds: 500_000_000)
-            
-            // If the task has not been cancelled (because the user did not type another character), load the data
-            if !Task.isCancelled { await loadSummaries(reset: true) }
-        }
+        await loadSummaries(reset: false)
     }
-    
-    func onCategoryChanged() {
-        searchTask?.cancel()
-        Task { await loadSummaries(reset: true) }
-    }
-    
-    func loadMoreContent() async { await loadSummaries(reset: false) }
     
     func loadSummaries(reset: Bool) async {
         if reset {

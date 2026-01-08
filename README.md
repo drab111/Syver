@@ -6,7 +6,9 @@ The project was built with a strong focus on architecture, correctness, performa
 ## App Store & Demo
 
 - 📱 **App Store:** https://apps.apple.com/app/syver/id6744258944
-- 🎬 **Demo video:**  (link coming soon)
+- 🎬 **Demo video:**  https://dai.ly/k60W78DyNAsGzxEC4wK
+
+---
 
 Syver consists of three tightly integrated components:
 

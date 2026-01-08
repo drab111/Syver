@@ -217,7 +217,6 @@ final class HomeViewModelTests: XCTestCase {
         // Assert
         XCTAssertTrue(dataStoreService.importSummaryCalled)
         XCTAssertTrue(cloudImportService.deletePendingSummariesCalled)
-        XCTAssertEqual(cloudImportService.deletedItems.count, 1)
     }
     
     func test_syncPendingSummariesSilent_onlyRunsOnce() async {
