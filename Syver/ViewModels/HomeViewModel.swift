@@ -24,6 +24,7 @@ final class HomeViewModel: ObservableObject {
         }
     }
     
+    private var hasCheckedMinVersion = false
     private var hasSyncedOnLaunch = false
     var models: [AIModel] { // computed property
         switch modelsState {
@@ -150,6 +151,9 @@ final class HomeViewModel: ObservableObject {
     
     // MARK: - App Updates
     func checkForUpdates() async {
+        guard !hasCheckedMinVersion else { return }
+        hasCheckedMinVersion = true
+        
         let minVersionToCheck: String
         
         do { // fetch the latest required version from the server
