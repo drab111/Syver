@@ -116,6 +116,6 @@ struct InfoView: View {
 
 #if DEBUG
 #Preview {
-    InfoView(infoVM: InfoViewModel(coordinator: AppCoordinator()))
+    InfoView(infoVM: InfoViewModel(coordinator: PreviewCoordinator()))
 }
 #endif

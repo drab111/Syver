@@ -81,45 +81,35 @@ Key characteristics:
 
 Important design decisions:
 
-- ViewModels are created once and retained by the coordinator  
-  This intentionally allows them to preserve in-memory state across navigation.
-- **Exception:** `SummaryDetailViewModel` is created per summary instance by design, as each summary represents a distinct context.
-- No heavy work is performed in ViewModel initializers — all expensive operations are triggered from `.task` / `.onAppear`, ensuring instant application launch.
+- ViewModels are created once and retained by the coordinator, intentionally preserving in-memory state across navigation
+- **Exception:** `SummaryDetailViewModel` is created per summary instance by design, as each summary represents a distinct context
+- No heavy work is performed in ViewModel initializers — all expensive operations are triggered from `.task` / `.onAppear`, ensuring instant application launch
 
 ---
 
 ### Dependency Management & ViewModel Factory
 
-`ViewModelFactory` serves as the **single composition root** for the application and is responsible for creating:
+The application composition root lives in `SyverApp` and is responsible for creating:
 
-- Services
-- `ModelContext`
-- API clients
+- `ModelContainer`
+- `ThemeService`
+- `ViewModelFactory`
+- `AppCoordinator`
 
-Benefits of this approach:
-
-- Services are instantiated once and shared across the app
-- ViewModels have lightweight initializers
-- Full testability via protocol-based dependencies
-- No over-engineered dependency injection container
-
-This keeps the dependency graph explicit, simple, and easy to reason about.
+`ViewModelFactory` centralizes ViewModel initialization, holding shared service instances and injecting them into ViewModels, ensuring consistent configuration across the application.
 
 ---
 
 ### Theme Management
 
-Global UI theming is handled by `ThemeService`.
+Global UI theming is managed by `ThemeService`, instantiated in `SyverApp`.
 
-Key properties:
+`ThemeService` serves two roles:
 
-- Implemented as a singleton used **only** in the composition layer (`App` / SwiftUI environment)
-- Exposed to ViewModels via `ThemeServiceProtocol`
-- Backed by `@AppStorage`, providing instant persistence and live UI updates
+- It drives the root `.preferredColorScheme` modifier, ensuring immediate UI updates when the theme changes
+- It is injected into `ViewModelFactory`, allowing ViewModels to update the selected theme through `ThemeServiceProtocol`
 
-ViewModels remain fully mockable and deterministic, as the singleton does not leak into business logic.
-
-This approach avoids unnecessary DI complexity for a trivial global state while preserving testability and architectural clarity.
+Theme persistence is backed by `@AppStorage`, providing automatic storage and restoration across app launches.
 
 ---
 

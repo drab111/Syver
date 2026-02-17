@@ -9,7 +9,6 @@ import SwiftUI
 
 struct RootView: View {
     @ObservedObject var coordinator: AppCoordinator
-    @Environment(\.modelContext) private var modelContext
 
     var body: some View {
         NavigationStack(path: $coordinator.path) {
@@ -28,9 +27,5 @@ struct RootView: View {
                 ForceUpdateSheet()
             }
         })
-        .task {
-            let factory = ViewModelFactory(modelContext: modelContext)
-            coordinator.configure(vmFactory: factory)
-        }
     }
 }

@@ -305,7 +305,7 @@ import SwiftData
     let context = ModelContext(container)
     
     let vm = SummariesViewModel(
-        coordinator: AppCoordinator(),
+        coordinator: PreviewCoordinator(),
         dataStoreService: DataStoreService(context: context),
         cloudAvailabilityService: CloudAvailabilityService(),
         cloudImportService: CloudImportService()

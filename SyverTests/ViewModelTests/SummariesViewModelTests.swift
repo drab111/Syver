@@ -170,11 +170,11 @@ final class SummariesViewModelTests: XCTestCase {
     // MARK: - CRUD & navigation actions
     func test_deleteSummary_removesFromListAndStore() async {
         // Arrange
-        let s = Summary(url: "u", text: "To Delete", category: "All", createdAt: Date())
-        vm.summaries = [s]
+        let summary = Summary(url: "u", text: "To Delete", category: "All", createdAt: Date())
+        vm.summaries = [summary]
         
         // Act
-        await vm.deleteSummary(s)
+        await vm.deleteSummary(summary)
         
         // Assert
         XCTAssertTrue(vm.summaries.isEmpty)

@@ -49,7 +49,7 @@ final class SettingsViewModel: ObservableObject {
     private let themeService: ThemeServiceProtocol
     private let preferencesService: PreferencesServiceProtocol
     
-    init(coordinator: AppCoordinating, preferencesService: PreferencesServiceProtocol, themeService: ThemeServiceProtocol = ThemeService.shared) {
+    init(coordinator: AppCoordinating, preferencesService: PreferencesServiceProtocol, themeService: ThemeServiceProtocol) {
         self.coordinator = coordinator
         self.preferencesService = preferencesService
         self.themeService = themeService

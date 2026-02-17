@@ -125,6 +125,6 @@ struct SetupView: View {
 
 #if DEBUG
 #Preview {
-    SetupView(setupVM: SetupViewModel(coordinator: AppCoordinator()))
+    SetupView(setupVM: SetupViewModel(coordinator: PreviewCoordinator()))
 }
 #endif

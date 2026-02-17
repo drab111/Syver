@@ -335,7 +335,7 @@ import SwiftData
     let context = ModelContext(container)
     
     let vm = SummaryDetailViewModel(
-        coordinator: AppCoordinator(),
+        coordinator: PreviewCoordinator(),
         summary: Summary(),
         dataStoreService: DataStoreService(context: context)
     )

@@ -114,7 +114,7 @@ import SwiftData
     let context = ModelContext(container)
     
     let vm = HomeViewModel(
-        coordinator: AppCoordinator(),
+        coordinator: PreviewCoordinator(),
         dataStoreService: DataStoreService(context: context),
         aiModelService: AIModelService(apiClient: APIClient()),
         cloudImportService: CloudImportService(),

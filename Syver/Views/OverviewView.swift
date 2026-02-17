@@ -96,6 +96,6 @@ struct OverviewView: View {
 
 #if DEBUG
 #Preview {
-    OverviewView(overviewVM: OverviewViewModel(coordinator: AppCoordinator()))
+    OverviewView(overviewVM: OverviewViewModel(coordinator: PreviewCoordinator()))
 }
 #endif

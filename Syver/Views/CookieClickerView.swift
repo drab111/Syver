@@ -215,6 +215,6 @@ struct CookieClickerView: View {
 
 #if DEBUG
 #Preview {
-    CookieClickerView(clickerVM: CookieClickerViewModel(coordinator: AppCoordinator(), preferencesService: PreferencesService()))
+    CookieClickerView(clickerVM: CookieClickerViewModel(coordinator: PreviewCoordinator(), preferencesService: PreferencesService()))
 }
 #endif

@@ -149,6 +149,6 @@ struct AutoScrollView: View {
 
 #if DEBUG
 #Preview {
-    AutoScrollView(autoscrollVM: AutoScrollViewModel(coordinator: AppCoordinator(), preferencesService: PreferencesService()))
+    AutoScrollView(autoscrollVM: AutoScrollViewModel(coordinator: PreviewCoordinator(), preferencesService: PreferencesService()))
 }
 #endif

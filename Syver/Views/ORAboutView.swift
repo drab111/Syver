@@ -124,6 +124,6 @@ struct ORAboutView: View {
 
 #if DEBUG
 #Preview {
-    ORAboutView(aboutVM: ORAboutViewModel(coordinator: AppCoordinator()))
+    ORAboutView(aboutVM: ORAboutViewModel(coordinator: PreviewCoordinator()))
 }
 #endif

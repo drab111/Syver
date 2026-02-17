@@ -123,6 +123,6 @@ struct SettingsView: View {
 
 #if DEBUG
 #Preview {
-    SettingsView(settingsVM: SettingsViewModel(coordinator: AppCoordinator(), preferencesService: PreferencesService()))
+    SettingsView(settingsVM: SettingsViewModel(coordinator: PreviewCoordinator(), preferencesService: PreferencesService(), themeService: ThemeService()))
 }
 #endif

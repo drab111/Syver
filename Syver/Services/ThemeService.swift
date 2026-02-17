@@ -12,13 +12,8 @@ protocol ThemeServiceProtocol: AnyObject {
 }
 
 class ThemeService: ObservableObject, ThemeServiceProtocol {
-    static let shared = ThemeService()
-    
     @AppStorage("colorScheme", store: UserDefaults(suiteName: "group.com.drab.syver"))
     var storedScheme: String = "system"
-    
-    // Prevents the creation of other instances
-    private init() {}
     
     var selectedScheme: ColorScheme? {
         switch storedScheme {

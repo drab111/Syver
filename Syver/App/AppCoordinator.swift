@@ -28,40 +28,25 @@ final class AppCoordinator: ObservableObject, AppCoordinating {
     }
     private var childCoordinators: [Weak] = [] // for future use
     
+    private let vmFactory: ViewModelFactory
+    
     // MARK: - ViewModels
-    private var homeVM: HomeViewModel?
-    private var infoVM: InfoViewModel?
-    private var settingsVM: SettingsViewModel?
-    private var overviewVM: OverviewViewModel?
-    private var setupVM: SetupViewModel?
-    private var autoscrollVM: AutoScrollViewModel?
-    private var blockerVM: ContentBlockerViewModel?
-    private var clickerVM: CookieClickerViewModel?
-    private var summariesVM: SummariesViewModel?
-    private var aboutVM: ORAboutViewModel?
-    private var apiVM: ORAPIKeyViewModel?
-    private var modelVM: ORModelSelectionViewModel?
+    private lazy var homeVM = vmFactory.makeHomeViewModel(coordinator: self)
+    private lazy var infoVM = vmFactory.makeInfoViewModel(coordinator: self)
+    private lazy var settingsVM = vmFactory.makeSettingsViewModel(coordinator: self)
+    private lazy var overviewVM = vmFactory.makeOverviewViewModel(coordinator: self)
+    private lazy var setupVM = vmFactory.makeSetupViewModel(coordinator: self)
+    private lazy var autoscrollVM = vmFactory.makeAutoScrollViewModel(coordinator: self)
+    private lazy var blockerVM = vmFactory.makeContentBlockerViewModel(coordinator: self)
+    private lazy var clickerVM = vmFactory.makeCookieClickerViewModel(coordinator: self)
+    private lazy var summariesVM = vmFactory.makeSummariesViewModel(coordinator: self)
+    private lazy var aboutVM = vmFactory.makeORAboutViewModel(coordinator: self)
+    private lazy var apiVM = vmFactory.makeORAPIKeyViewModel(coordinator: self)
+    private lazy var modelVM = vmFactory.makeORModelSelectionViewModel(coordinator: self)
     
-    private var vmFactory: ViewModelFactory?
-    
-    // MARK: - Init (RootView convey factory with context)
-    func configure(vmFactory: ViewModelFactory) {
-        guard self.vmFactory == nil else { return }
-        
+    // MARK: - Init
+    init(vmFactory: ViewModelFactory) {
         self.vmFactory = vmFactory
-        self.homeVM = vmFactory.makeHomeViewModel(coordinator: self)
-        self.infoVM = vmFactory.makeInfoViewModel(coordinator: self)
-        self.settingsVM = vmFactory.makeSettingsViewModel(coordinator: self)
-        self.overviewVM = vmFactory.makeOverviewViewModel(coordinator: self)
-        self.setupVM = vmFactory.makeSetupViewModel(coordinator: self)
-        self.autoscrollVM = vmFactory.makeAutoScrollViewModel(coordinator: self)
-        self.blockerVM = vmFactory.makeContentBlockerViewModel(coordinator: self)
-        self.clickerVM = vmFactory.makeCookieClickerViewModel(coordinator: self)
-        self.summariesVM = vmFactory.makeSummariesViewModel(coordinator: self)
-        self.aboutVM = vmFactory.makeORAboutViewModel(coordinator: self)
-        self.apiVM = vmFactory.makeORAPIKeyViewModel(coordinator: self)
-        self.modelVM = vmFactory.makeORModelSelectionViewModel(coordinator: self)
-        
         start()
     }
     
@@ -90,70 +75,54 @@ final class AppCoordinator: ObservableObject, AppCoordinating {
     func makeView(_ route: Route) -> some View {
         switch route {
         case .home:
-            if let homeVM = homeVM {
-                HomeView(homeVM: homeVM)
-            } else { ProgressView() }
+            HomeView(homeVM: homeVM)
             
         case .info:
-            if let infoVM = infoVM {
-                InfoView(infoVM: infoVM)
-            } else { ProgressView() }
+            InfoView(infoVM: infoVM)
             
         case .settings:
-            if let settingsVM = settingsVM {
-                SettingsView(settingsVM: settingsVM)
-            } else { ProgressView() }
+            SettingsView(settingsVM: settingsVM)
             
         case .overview:
-            if let overviewVM = overviewVM {
-                OverviewView(overviewVM: overviewVM)
-            } else { ProgressView() }
+            OverviewView(overviewVM: overviewVM)
             
         case .setup:
-            if let setupVM = setupVM {
-                SetupView(setupVM: setupVM)
-            } else { ProgressView() }
+            SetupView(setupVM: setupVM)
             
         case .autoscroll:
-            if let autoscrollVM = autoscrollVM {
-                AutoScrollView(autoscrollVM: autoscrollVM)
-            } else { ProgressView() }
+            AutoScrollView(autoscrollVM: autoscrollVM)
             
         case .blocker:
-            if let blockerVM = blockerVM {
-                ContentBlockerView(blockerVM: blockerVM)
-            } else { ProgressView() }
+            ContentBlockerView(blockerVM: blockerVM)
             
         case .clicker:
-            if let clickerVM = clickerVM {
-                CookieClickerView(clickerVM: clickerVM)
-            } else { ProgressView() }
+            CookieClickerView(clickerVM: clickerVM)
             
         case .summaries:
-            if let summariesVM = summariesVM {
-                SummariesView(summariesVM: summariesVM)
-            } else { ProgressView() }
+            SummariesView(summariesVM: summariesVM)
             
         case .details(let summary): // VM must have its state reset here because each summary is different
-            if let vmFactory {
-                let detailsVM = vmFactory.makeSummaryDetailViewModel(summary: summary, coordinator: self)
-                SummaryDetailView(detailsVM: detailsVM)
-            } else { ProgressView() }
+            let detailsVM = vmFactory.makeSummaryDetailViewModel(summary: summary, coordinator: self)
+            SummaryDetailView(detailsVM: detailsVM)
             
         case .orabout:
-            if let aboutVM = aboutVM {
-                ORAboutView(aboutVM: aboutVM)
-            } else { ProgressView() }
+            ORAboutView(aboutVM: aboutVM)
             
         case .orapi:
-            if let apiVM = apiVM {
-                ORAPIKeyView(apiVM: apiVM)
-            } else { ProgressView() }
+            ORAPIKeyView(apiVM: apiVM)
             
         case .ormodel:
-            if let modelVM = modelVM {
-                ORModelSelectionView(modelVM: modelVM)
-            } else { ProgressView() }
+            ORModelSelectionView(modelVM: modelVM)
         }
     }
+}
+
+// Minimal AppCoordinating implementation used only for SwiftUI previews
+@MainActor
+final class PreviewCoordinator: AppCoordinating {
+    func start() {}
+    func push(_ route: Route) {}
+    func presentSheet(_ sheet: Sheet) {}
+    func pop() {}
+    func popToRoot() {}
 }

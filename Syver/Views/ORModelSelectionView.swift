@@ -351,7 +351,7 @@ import SwiftData
     let context = ModelContext(container)
     
     let vm = ORModelSelectionViewModel(
-        coordinator: AppCoordinator(),
+        coordinator: PreviewCoordinator(),
         dataStoreService: DataStoreService(context: context),
         aiModelService: AIModelService(apiClient: APIClient()),
         preferencesService: PreferencesService()

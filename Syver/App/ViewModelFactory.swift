@@ -11,6 +11,7 @@ import SwiftData
 @MainActor
 final class ViewModelFactory {
     private let modelContext: ModelContext
+    private let themeService: ThemeServiceProtocol
     private let dataStoreService: DataStoreServiceProtocol
     private let aiModelService: AIModelServiceProtocol
     private let preferencesService: PreferencesServiceProtocol
@@ -19,9 +20,10 @@ final class ViewModelFactory {
     private let cloudImportService: CloudImportServiceProtocol
     private let appConfigService: AppConfigServiceProtocol
     
-    init(modelContext: ModelContext) {
+    init(modelContext: ModelContext, themeService: ThemeServiceProtocol) {
         let apiClient = APIClient()
         self.modelContext = modelContext
+        self.themeService = themeService
         self.dataStoreService = DataStoreService(context: modelContext)
         self.aiModelService = AIModelService(apiClient: apiClient)
         self.preferencesService = PreferencesService()
@@ -48,7 +50,7 @@ final class ViewModelFactory {
     }
     
     func makeSettingsViewModel(coordinator: AppCoordinating) -> SettingsViewModel {
-        SettingsViewModel(coordinator: coordinator, preferencesService: preferencesService)
+        SettingsViewModel(coordinator: coordinator, preferencesService: preferencesService, themeService: themeService)
     }
     
     func makeOverviewViewModel(coordinator: AppCoordinating) -> OverviewViewModel {

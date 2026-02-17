@@ -165,6 +165,6 @@ struct ORAPIKeyView: View {
 
 #if DEBUG
 #Preview {
-    ORAPIKeyView(apiVM: ORAPIKeyViewModel(coordinator: AppCoordinator(), preferencesService: PreferencesService()))
+    ORAPIKeyView(apiVM: ORAPIKeyViewModel(coordinator: PreviewCoordinator(), preferencesService: PreferencesService()))
 }
 #endif

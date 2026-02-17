@@ -108,6 +108,6 @@ struct ContentBlockerView: View {
 
 #if DEBUG
 #Preview {
-    ContentBlockerView(blockerVM: ContentBlockerViewModel(coordinator: AppCoordinator(), preferencesService: PreferencesService()))
+    ContentBlockerView(blockerVM: ContentBlockerViewModel(coordinator: PreviewCoordinator(), preferencesService: PreferencesService()))
 }
 #endif

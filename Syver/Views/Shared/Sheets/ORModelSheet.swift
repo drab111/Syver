@@ -152,6 +152,7 @@ struct ORModelSheet: View {
     }
 }
 
+#if DEBUG
 #Preview {
     ORModelSheet(model: AIModel(
         id: "model-123",
@@ -162,3 +163,4 @@ struct ORModelSheet: View {
         pricing: ["prompt": "$0.20 / 1M tokens", "completion": "$0.60 / 1M tokens"]
     ))
 }
+#endif

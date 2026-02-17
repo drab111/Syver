@@ -10,21 +10,28 @@ import SwiftUI
 
 @main
 struct SyverApp: App {
-    @StateObject private var coordinator = AppCoordinator()
-    @StateObject private var themeService = ThemeService.shared
-    private let modelContainer: ModelContainer = {
+    @StateObject private var themeService: ThemeService
+    @StateObject private var coordinator: AppCoordinator
+    private let modelContainer: ModelContainer
+    
+    init() {
         let schema = Schema([AIModel.self, AIModelCache.self, Summary.self])
         let config = ModelConfiguration(schema: schema, cloudKitDatabase: .private("iCloud.com.drab.syver"))
         
         do {
-            return try ModelContainer(for: schema, configurations: config)
+            modelContainer = try ModelContainer(for: schema, configurations: config)
         } catch { fatalError(error.localizedDescription) }
-    }()
+        
+        let themeService = ThemeService()
+        _themeService = StateObject(wrappedValue: themeService)
+        
+        let factory = ViewModelFactory(modelContext: modelContainer.mainContext, themeService: themeService)
+        _coordinator = StateObject(wrappedValue: AppCoordinator(vmFactory: factory))
+    }
     
     var body: some Scene {
         WindowGroup {
             RootView(coordinator: coordinator)
-                .modelContainer(modelContainer)
                 .preferredColorScheme(themeService.selectedScheme)
         }
     }
