@@ -208,33 +208,33 @@ struct HomeView: View {
     // MARK: - Helpers
     @ViewBuilder
     private var contentForModelsState: some View {
-        if !homeVM.models.isEmpty {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    ForEach(homeVM.models, id: \.id) { model in
-                        ModelChip(model: model, isFree: homeVM.isModelFree(model), isDark: isDark) {
-                            homeVM.openOpenRouterModelSheet(model: model)
-                        }
-                    }
-                }
-                .padding(.vertical, 6)
-                .opacity(homeVM.isLoading ? 0.6 : 1.0)
-            }
-        } else {
-            switch homeVM.modelsState {
-            case .idle:
-                loadingView
-            case .empty:
-                emptyStatePlaceholder()
-            case .error(let msg):
-                errorPlaceholder(msg: msg)
-            case .loaded:
-                EmptyView() // should be caught by !isEmpty check above
-            }
+        switch homeVM.modelsState {
+        case .loaded:
+            modelsListView
+        case .idle:
+            loadingView
+        case .empty:
+            emptyStatePlaceholder()
+        case .error(let msg):
+            errorPlaceholder(msg: msg)
         }
     }
     
     // Subviews for states
+    private var modelsListView: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
+                ForEach(homeVM.models, id: \.id) { model in
+                    ModelChip(model: model, isFree: homeVM.isModelFree(model), isDark: isDark) {
+                        homeVM.openOpenRouterModelSheet(model: model)
+                    }
+                }
+            }
+            .padding(.vertical, 6)
+            .opacity(homeVM.isLoading ? 0.6 : 1.0)
+        }
+    }
+    
     private var loadingView: some View {
         RoundedRectangle(cornerRadius: 18)
             .fill(isDark ? Color.black.opacity(0.2) : Color.black.opacity(0.06))
@@ -252,7 +252,7 @@ struct HomeView: View {
             Text("No models found")
         }
         .font(.subheadline)
-        .foregroundColor(.white)
+        .foregroundColor(isDark ? .white : .black)
         .frame(maxWidth: .infinity, alignment: .center)
         .padding()
         .background(isDark ? Color.black.opacity(0.2) : Color.black.opacity(0.06))

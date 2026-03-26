@@ -278,15 +278,24 @@ struct SummaryDetailView: View {
             
             // Content
             if detailsVM.isEditing {
-                TextEditor(text: $detailsVM.editedText)
-                    .font(.body)
-                    .lineSpacing(6)
-                    .focused($focusedField, equals: .contentEditor)
-                    .scrollContentBackground(.hidden) // remove default white background
-                    .padding(16)
-                    .frame(minHeight: 300)
-                    .cornerRadius(18)
-                    .accessibilityLabel("Summary editor")
+                ZStack(alignment: .topLeading) {
+                    if detailsVM.editedText.isEmpty {
+                        Text("Enter summary...")
+                            .foregroundColor(.gray)
+                            .padding(.horizontal, 20)
+                            .padding(.top, 22)
+                    }
+                    
+                    TextEditor(text: $detailsVM.editedText)
+                        .font(.body)
+                        .lineSpacing(6)
+                        .focused($focusedField, equals: .contentEditor)
+                        .scrollContentBackground(.hidden) // remove default white background
+                        .padding(16)
+                        .frame(minHeight: 300)
+                        .cornerRadius(18)
+                        .accessibilityLabel("Summary editor")
+                }
             } else {
                 Text(detailsVM.summary.text)
                     .font(.body)
